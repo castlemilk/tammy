@@ -12,7 +12,7 @@ describe("Tammy public routes", () => {
     const { container } = render(<Home />);
 
     expect(screen.getByRole("heading", { level: 1 }).textContent).toMatch(
-      /Your books\.\s*On your Mac\./,
+      /Mac accounting\.\s*For Australia\./,
     );
     expect(screen.getAllByText(/macOS 14 or later, Apple silicon/i).length).toBeGreaterThan(0);
     expect(screen.getByText("BAS drafts, not lodgement")).toBeTruthy();
@@ -94,7 +94,7 @@ describe("Tammy public routes", () => {
 
   it("states availability in the hero and separates browser PDFs from native accounting", () => {
     render(<Home />);
-    const hero = within(screen.getByRole("region", { name: /Your books\.\s*On your Mac\./ }));
+    const hero = within(screen.getByRole("region", { name: /Mac accounting\.\s*For Australia\./ }));
     const availability = hero.getByText("In development. Public Mac download not yet available.");
     expect(isInaccessible(availability)).toBe(false);
     expect(availability.closest("details:not([open])")).toBeNull();

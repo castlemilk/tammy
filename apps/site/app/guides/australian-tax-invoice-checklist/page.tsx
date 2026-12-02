@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolsShell } from "../../../components/tools-shell";
 import { GuideStructuredData } from "../../../components/guide-structured-data";
 
-export const metadata: Metadata = {
-  title: "Australian tax invoice requirements: a practical checklist",
-  description: "What an Australian tax invoice needs: supplier ABN, dates, goods or services, GST, recipient details for invoices of $1,000 or more, and practical examples.",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Tax Invoice Requirements",
+  description:
+    "Check the details an Australian tax invoice needs, when to show GST and when to include the buyer’s identity or ABN.",
   alternates: { canonical: "/guides/australian-tax-invoice-checklist" },
-  keywords: ["Australian tax invoice requirements", "tax invoice checklist Australia", "ABN invoice requirements", "GST tax invoice $1000"],
-  openGraph: { type: "article", title: "Australian tax invoice checklist | Tammy", url: "/guides/australian-tax-invoice-checklist" },
-};
+  type: "article",
+});
 
 const essentials = [
   ["Supplier details", "A clear supplier identity and Australian Business Number (ABN)."],

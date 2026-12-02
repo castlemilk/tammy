@@ -927,7 +927,7 @@ function AuditPanel() {
 
 export function HeroPanels() {
   return (
-    <div className="lp-hero-panels">
+    <div className="lp-hero-panels" data-nosnippet="">
       <OverviewPanel />
       <DocumentsPanel />
       <InvoicesPanel />

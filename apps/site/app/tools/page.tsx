@@ -1,18 +1,18 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles static same-origin routes. */
 /* oxlint-disable next/no-img-element -- Local decorative SVG icons are not raster content. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site-metadata";
 import { LinkArrow } from "../../components/link-arrow";
 import { ToolsShell, origin } from "../../components/tools-shell";
 import { ToolLibrary } from "../../components/tool-library";
 import { publicTools } from "../../lib/tool-library";
 
-export const metadata: Metadata = {
-  title: "Free Australian business tools",
-  description: "Free invoice and quote generators, BAS workpaper, sole-trader tax checklist, GST, pricing and cash flow tools. No signup or upload.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free Australian Business Tools",
+  description:
+    "Use free Australian business tools for invoice and quote PDFs, GST, ABNs, BAS preparation, pricing and cash flow. No signup or upload.",
   alternates: { canonical: "/tools" },
-  keywords: ["Australian business calculators", "free invoice generator Australia", "GST calculator Australia", "ABN checker", "profit margin calculator", "break even calculator", "cash runway calculator"],
-  openGraph: { title: "Free business tools | Tammy", description: "Invoices, GST and payment terms, made clearer.", url: origin + "/tools", type: "website" },
-};
+});
 
 export default function ToolsPage() {
   const data = {

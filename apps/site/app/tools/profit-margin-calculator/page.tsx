@@ -1,15 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
 import { ProfitMarginCalculator } from "../../../components/profit-margin-calculator";
 
-export const metadata: Metadata = {
-  title: "Profit margin and markup calculator Australia",
+export const metadata: Metadata = pageMetadata({
+  title: "Profit Margin and Markup Calculator",
   description: "Calculate gross profit, margin percentage and markup percentage from cost and selling price in AUD. Free online calculator with clear GST-exclusive inputs.",
   alternates: { canonical: "/tools/profit-margin-calculator" },
-  keywords: ["profit margin calculator", "markup calculator", "gross profit calculator Australia", "margin versus markup"],
-  openGraph: { type: "website", title: "Profit margin calculator | Tammy", description: "See gross profit, margin and markup from cost and selling price.", url: "/tools/profit-margin-calculator" },
-};
+});
 
 export default function ProfitMarginCalculatorPage() {
   return <ToolsShell>

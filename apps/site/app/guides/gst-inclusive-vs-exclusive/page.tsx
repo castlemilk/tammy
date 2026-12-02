@@ -1,15 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolsShell } from "../../../components/tools-shell";
 import { GuideStructuredData } from "../../../components/guide-structured-data";
 
-export const metadata: Metadata = {
-  title: "GST inclusive vs exclusive: how to calculate 10% GST",
+export const metadata: Metadata = pageMetadata({
+  title: "GST Inclusive vs Exclusive: How It Works",
   description: "Learn how to add GST to an Australian price, extract GST from an inclusive total using 1/11, handle rounding and understand which sales are not taxable.",
   alternates: { canonical: "/guides/gst-inclusive-vs-exclusive" },
-  keywords: ["GST inclusive vs exclusive", "GST inclusive formula Australia", "GST exclusive formula", "remove GST from price", "1/11 GST"],
-  openGraph: { type: "article", title: "GST inclusive vs exclusive | Tammy", url: "/guides/gst-inclusive-vs-exclusive" },
-};
+  type: "article",
+});
 
 export default function GstGuidePage() {
   return <ToolsShell section="guides">

@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves these static same-origin routes without a Next runtime. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site-metadata";
 import { PolicyDocument, policySectionId } from "../../components/policy-document";
 import { publicContent } from "../../content/public-content.generated";
 
 const { identity, policy } = publicContent;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Privacy policy",
   description: `${identity.appStoreName}'s privacy policy for the macOS app and public website.`,
   alternates: { canonical: "/privacy" },
-};
+});
 
 export default function PrivacyPage() {
   return (

@@ -1,15 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { CashRunwayCalculator } from "../../../components/cash-runway-calculator";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Cash runway calculator for Australian small business",
+export const metadata: Metadata = pageMetadata({
+  title: "Small Business Cash Runway Calculator",
   description: "Estimate small-business cash runway using available cash, average monthly receipts and monthly payments. Free private browser calculator.",
   alternates: { canonical: "/tools/cash-runway-calculator" },
-  keywords: ["cash runway calculator Australia", "business cash burn calculator", "monthly cash flow calculator", "small business cash runway"],
-  openGraph: { title: "Cash runway calculator | Tammy", description: "Estimate how long your available cash lasts at a constant monthly net burn.", type: "website", url: "/tools/cash-runway-calculator" },
-};
+});
 
 export default function CashRunwayCalculatorPage() {
   return <ToolsShell>

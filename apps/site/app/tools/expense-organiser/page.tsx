@@ -1,22 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves same-origin static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ExpenseOrganiser } from "../../../components/expense-organiser";
 import { ToolsBreadcrumb, ToolsShell, ToolStructuredData } from "../../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Free business receipt and expense organiser Australia",
-  description: "Organise Australian small-business expenses and source receipts privately in your browser. Review categories, estimated business-use allocations and export CSV or JSON without an account.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free Business Expense and Receipt Tracker",
+  description:
+    "Organise business receipts, record expenses and review GST amounts in your browser. Export a CSV or local JSON without an account.",
   alternates: { canonical: "/tools/expense-organiser" },
-  keywords: [
-    "business expense tracker Australia", "receipt organiser free", "small business expenses spreadsheet",
-    "business expense record template", "receipt log CSV",
-  ],
-  openGraph: {
-    type: "website",
-    title: "Free expense and receipt organiser | Tammy",
-    url: "/tools/expense-organiser",
-  },
-};
+});
 
 export default function ExpenseOrganiserPage() {
   return <ToolsShell>

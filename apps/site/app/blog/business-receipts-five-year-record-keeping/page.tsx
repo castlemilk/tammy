@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "Business receipts and the 5-year record-keeping rule",
-  description: "Which business records Australians generally need to retain, the ATO five-year minimum and exceptions, and how to preserve readable electronic receipts and evidence.",
+export const metadata: Metadata = pageMetadata({
+  title: "Business Receipts and the Five-Year Rule",
+  description:
+    "Learn which Australian business records to keep, how the five-year rule works, and how to match receipts and invoices to your books.",
   alternates: { canonical: "/blog/business-receipts-five-year-record-keeping" },
-  keywords: ["ATO business records five years", "how long keep receipts Australia", "electronic business records ATO", "tax invoice records small business"],
-  openGraph: { type: "article", title: "Keep the evidence behind the entry | Tammy Journal", url: "/blog/business-receipts-five-year-record-keeping" },
-};
+  type: "article",
+});
 
 export default function RecordsArticlePage() {
   return <BlogArticle post={findBlogPost("business-receipts-five-year-record-keeping")}>

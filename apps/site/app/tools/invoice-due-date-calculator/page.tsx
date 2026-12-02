@@ -1,15 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves these static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolStructuredData, ToolsBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 import { InvoiceDueDateCalculator } from "../../../components/invoice-due-date-calculator";
 
-export const metadata: Metadata = {
-  title: "Invoice due-date calculator Australia",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Invoice Due Date Calculator",
   description: "Calculate an invoice payment due date using 7, 14, 30, 45 or 60 calendar-day terms. Accurate across month ends and leap years.",
   alternates: { canonical: "/tools/invoice-due-date-calculator" },
-  keywords: ["invoice due date calculator", "net 30 calculator", "invoice payment terms Australia", "14 day invoice calculator"],
-  openGraph: { title: "Invoice due-date calculator | Tammy", description: "Calculate the due date from an invoice date and agreed calendar-day terms.", url: "/tools/invoice-due-date-calculator", type: "website" },
-};
+});
 export default function InvoiceDueDateCalculatorPage() {
   return <ToolsShell>
     <ToolsBreadcrumb current="Invoice due-date calculator" />

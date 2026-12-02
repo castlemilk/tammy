@@ -1,15 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BreakEvenCalculator } from "../../../components/break-even-calculator";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Break-even calculator Australia | Units and sales",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Break-Even Calculator",
   description: "Free business break-even calculator. Enter fixed costs, selling price and variable cost to estimate the units and revenue needed to cover your costs.",
   alternates: { canonical: "/tools/break-even-calculator" },
-  keywords: ["break even calculator Australia", "break even units formula", "fixed costs variable cost calculator", "contribution margin"],
-  openGraph: { title: "Break-even calculator | Tammy", description: "Calculate break-even units and revenue from your costs and price.", type: "website", url: "/tools/break-even-calculator" },
-};
+});
 
 export default function BreakEvenCalculatorPage() {
   return <ToolsShell>

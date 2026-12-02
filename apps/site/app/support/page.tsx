@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves these static same-origin routes without a Next runtime. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site-metadata";
 import { publicContent } from "../../content/public-content.generated";
 
 const { deletionGuidance, identity, marketingVersion } = publicContent;
 const minimumMacOSLabel = identity.minimumMacOSVersion.replace(/\.0$/, "");
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
   title: "Support",
   description: `Support, diagnostics, and safe local-data removal guidance for ${identity.appStoreName}.`,
   alternates: { canonical: "/support" },
-};
+});
 
 export default function SupportPage() {
   return (

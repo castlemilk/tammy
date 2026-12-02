@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "../lib/site-metadata";
 import { publicContent } from "../content/public-content.generated";
 import { SITE_ORIGIN } from "../lib/site-config";
 import "./landing.css";
@@ -33,21 +34,12 @@ import { Closing } from "../components/landing/closing";
 const { identity, marketingVersion } = publicContent;
 const minimumMacOSLabel = identity.minimumMacOSVersion.replace(/\.0$/, "");
 
-export const metadata: Metadata = {
-  title: "Local-first accounting for Australian businesses",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Mac Accounting Software",
   description:
-    "Meet Tammy, a private macOS accounting workspace for Australian businesses. Review source documents, reconcile imported bank statements, post journals, issue invoices and prepare local GST workpapers, with twelve free business tools that run in your browser.",
-  alternates: { canonical: "/" },
-  keywords: [
-    "local-first accounting Australia",
-    "Mac accounting software",
-    "Australian small business bookkeeping",
-    "private accounting for macOS",
-    "GST workpaper software",
-    "BAS draft preparation",
-    "free GST calculator",
-  ],
-};
+    "Explore private Mac accounting for Australian small businesses. Issue invoices, reconcile imported bank statements and prepare GST workpapers locally.",
+  alternates: { canonical: "/", types: { "application/rss+xml": "/rss.xml" } },
+});
 
 const structuredData = {
   "@context": "https://schema.org",
@@ -60,6 +52,15 @@ const structuredData = {
     "Local-first Australian accounting software for journals, source-document review, purchases, imported bank-statement reconciliation, invoicing and GST workpaper drafts.",
   url: SITE_ORIGIN + "/",
   publisher: { "@type": "Organization", name: identity.publisher },
+};
+
+const websiteData = {
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  name: identity.appStoreName,
+  alternateName: identity.installedName,
+  url: SITE_ORIGIN + "/",
+  inLanguage: identity.locale,
 };
 
 /*
@@ -75,6 +76,7 @@ export default function Home() {
       <a className="skip-link" href="#main-content">Skip to content</a>
       {/* First in the document so it stays the first JSON-LD block on the page. */}
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteData) }} />
       <LandingHeader />
       <main id="main-content">
         <Hero />

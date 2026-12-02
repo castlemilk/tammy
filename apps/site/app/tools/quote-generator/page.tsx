@@ -1,27 +1,22 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves same-origin static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { LinkArrow } from "../../../components/link-arrow";
 import { QuoteGenerator } from "../../../components/quote-generator";
 import { ToolStructuredData, ToolsBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Free Australian quote and estimate generator",
-  description: "Create an itemised Australian business quote with GST treatment, reference and validity date. Download a PDF directly or save a local draft JSON. No signup or upload.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free Australian Quote Generator (PDF)",
+  description:
+    "Create an itemised Australian business quote, set GST treatment and a validity date, and download a PDF. Free to use without signup or upload.",
   alternates: { canonical: "/tools/quote-generator" },
-  keywords: ["free quote generator Australia", "small business estimate template", "GST quote template", "print quote as PDF"],
-  openGraph: {
-    type: "website",
-    title: "Australian quote generator | Tammy",
-    description: "Itemised quotes with GST, direct PDF export and user-controlled local drafts.",
-    url: "/tools/quote-generator",
-  },
-};
+});
 
 export default function QuoteGeneratorPage() {
   return <ToolsShell>
     <ToolsBreadcrumb current="Quote generator" />
     <header className="tools-page-heading">
-      <h1>A clear quote, before the work begins.</h1>
+      <h1>Free Australian quote generator</h1>
       <p>Set out your proposed work, GST treatment and validity date. Print it or save as a PDF in your browser. No signup and no data upload.</p>
     </header>
     <QuoteGenerator />
