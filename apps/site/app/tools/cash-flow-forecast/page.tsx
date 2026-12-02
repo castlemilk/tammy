@@ -1,15 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { CashFlowForecast } from "../../../components/cash-flow-forecast";
 import { ToolStructuredData, ToolsBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Free 12-week cash flow forecast and CSV export Australia",
-  description: "Build a dated 12-week Australian business cash forecast from opening cash and expected payments. Explore shortfalls and download the weekly CSV in your browser.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free 12-Week Cash Flow Forecast",
+  description:
+    "Build a 12-week cash flow forecast from expected receipts and payments, spot weeks with a cash shortfall, and export a CSV from your browser.",
   alternates: { canonical: "/tools/cash-flow-forecast" },
-  keywords: ["12 week cash flow forecast", "free cash flow forecast Australia", "weekly business cash flow", "cash forecast CSV"],
-  openGraph: { type:"website",title:"12-week cash flow forecast | Tammy",url:"/tools/cash-flow-forecast" },
-};
+});
 
 export default function CashFlowForecastPage() {
   return <ToolsShell>

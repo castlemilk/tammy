@@ -1,21 +1,21 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves these static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { LinkArrow } from "../../../components/link-arrow";
 import { ToolStructuredData, ToolsBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 import { InvoiceGenerator } from "../../../components/invoice-generator";
 
-export const metadata: Metadata = {
-  title: "Free Australian invoice generator | PDF",
-  description: "Create a professional Australian invoice online. Add your ABN, client details, line items, GST and payment terms; download an A4 PDF. No account or upload.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free Australian Invoice Generator (PDF)",
+  description:
+    "Create a regular invoice or Australian tax invoice with your ABN, itemised GST and payment terms. Download an A4 PDF with no signup or upload.",
   alternates: { canonical: "/tools/invoice-generator" },
-  keywords: ["free invoice generator Australia", "Australian tax invoice PDF", "ABN invoice template", "invoice maker GST Australia"],
-  openGraph: { title: "Australian invoice generator | Tammy", description: "Make a tax invoice or regular invoice and save a PDF privately.", url: "/tools/invoice-generator", type: "website" },
-};
+});
 export default function InvoiceGeneratorPage() {
   return <ToolsShell>
     <ToolsBreadcrumb current="Invoice generator" />
     <header className="tools-page-heading">
-      <h1>Make an invoice worth keeping.</h1>
+      <h1>Free Australian invoice generator</h1>
       <p>Prepare a regular invoice or an Australian tax invoice, check the totals and download a PDF. Your details stay in your browser, with no account or data upload.</p>
     </header>
     <InvoiceGenerator />
@@ -26,6 +26,7 @@ export default function InvoiceGeneratorPage() {
       <p>The PDF uses Tammy’s existing pdfcn-adapted Forme renderer and is created within your browser. Downloading it does not issue an invoice in the Tammy desktop app, post accounting entries or send anything to your customer.</p>
     </section>
     <aside className="tools-related" aria-label="Related calculators">
+      <a href="/guides/australian-tax-invoice-checklist">Check Australian tax invoice requirements <LinkArrow /></a>
       <a href="/tools/gst-calculator">Calculate GST <LinkArrow /></a>
       <a href="/tools/invoice-due-date-calculator">Work out payment terms <LinkArrow /></a>
     </aside>

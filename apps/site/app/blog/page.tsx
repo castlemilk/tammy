@@ -1,19 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 /* oxlint-disable next/no-img-element -- Static abstract vector artwork. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site-metadata";
 import { ToolsShell, origin } from "../../components/tools-shell";
 import { blogPath, blogPosts } from "../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "Tammy Journal | Australian accounting, invoicing and cash flow",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Small Business Accounting Blog",
   description: "Australian guides to lodging your own BAS, using myTax as a sole trader, BAS due dates, GST, reconciliation and cash flow, with source-backed examples.",
-  alternates: { canonical: "/blog" },
-  openGraph: {
-    type: "website", title: "The Tammy Journal",
-    description: "Australian GST, bookkeeping, pricing and cash flow explained through genuine worked examples.",
-    url: "/blog",
-  },
-};
+  alternates: { canonical: "/blog", types: { "application/rss+xml": "/rss.xml" } },
+});
 const lead = blogPosts[0];
 const others = blogPosts.slice(1);
 

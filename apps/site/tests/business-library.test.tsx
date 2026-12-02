@@ -84,7 +84,10 @@ describe("new calculators and articles are usable and indexable", () => {
     expect(screen.getByRole("link", { name: /An invoice is not cash/i })).toBeTruthy();
     expect(blogPosts.length).toBeGreaterThanOrEqual(13);
     expect(new Set(blogPosts.map(blogPath)).size).toBe(blogPosts.length);
-    expect(blogMetadata.alternates).toEqual({ canonical: "/blog" });
+    expect(blogMetadata.alternates).toEqual({
+      canonical: "/blog",
+      types: { "application/rss+xml": "/rss.xml" },
+    });
   });
 
   it("publishes original worked examples and dated structured data", () => {

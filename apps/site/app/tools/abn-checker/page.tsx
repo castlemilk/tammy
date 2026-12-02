@@ -1,15 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
 import { AbnChecker } from "../../../components/abn-checker";
 
-export const metadata: Metadata = {
-  title: "Free ABN checker Australia | Validate ABN format",
-  description: "Check an Australian Business Number using the official 11-digit ABN checksum. Free, private browser tool with a link to ABN Lookup for status and GST registration.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free Australian ABN Checker",
+  description:
+    "Check the format and checksum of an Australian Business Number (ABN), then verify its registration and GST details using the official ABN Lookup.",
   alternates: { canonical: "/tools/abn-checker" },
-  keywords: ["ABN checker", "ABN validation", "check ABN Australia", "ABN number format"],
-  openGraph: { type: "website", title: "ABN checker | Tammy", description: "Validate an ABN checksum before checking official registration details.", url: "/tools/abn-checker" },
-};
+});
 
 export default function AbnCheckerPage() {
   return <ToolsShell>

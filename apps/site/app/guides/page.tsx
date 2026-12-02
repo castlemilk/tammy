@@ -1,13 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../lib/site-metadata";
 import { ToolsShell, origin } from "../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Australian invoicing and GST guides",
-  description: "Plain-language Australian small business guides: tax invoice requirements, GST inclusive and exclusive calculations, with practical examples and free tools.",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Invoicing and GST Guides",
+  description:
+    "Read Australian guides to tax invoices and GST calculations, with worked examples, official references and links to free browser tools.",
   alternates: { canonical: "/guides" },
-  openGraph: { type: "website", title: "Australian accounting guides | Tammy", url: origin + "/guides", description: "Useful GST and invoicing explainers with examples and references." },
-};
+});
 
 const guides = [
   { href: "/guides/australian-tax-invoice-checklist", type: "Invoicing", title: "Australian tax invoice checklist", description: "What a tax invoice needs to contain, when to show GST and how the $1,000 recipient threshold works." },

@@ -22,9 +22,9 @@ export function Hero() {
         <div className="lp-grid lp-hero-top">
           <div className="lp-hero-statement">
             <h1 className="lp-h1" id="landing-heading">
-              Your books.{" "}
+              Mac accounting.{" "}
               <br />
-              <span>On your Mac.</span>
+              <span>For Australia.</span>
             </h1>
           </div>
           <div className="lp-hero-intro">

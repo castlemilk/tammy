@@ -1,14 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves same-origin static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { TaxReturnChecklist } from "../../../components/tax-return-checklist";
 import { ToolsBreadcrumb, ToolsShell, ToolStructuredData } from "../../../components/tools-shell";
-export const metadata: Metadata = {
-  title: "Free sole trader tax return preparation checklist Australia",
-  description: "Prepare your sole trader income tax records before lodging with ATO myTax. Printable self-lodgement checklist for income, expenses, GST, PAYG and supporting evidence.",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Sole Trader Tax Checklist",
+  description:
+    "Use a printable Australian sole trader tax checklist to organise income, expenses and records before preparing your individual tax return in myTax.",
   alternates: { canonical: "/tools/sole-trader-tax-checklist" },
-  keywords: ["sole trader tax return checklist", "myTax sole trader prepare", "Australian sole trader income tax", "self lodge tax return"],
-  openGraph: { type: "website", title: "Sole trader tax preparation | Tammy", url: "/tools/sole-trader-tax-checklist" },
-};
+});
 export default function TaxReturnChecklistPage() {
   return <ToolsShell>
     <ToolsBreadcrumb current="Sole trader tax checklist" />

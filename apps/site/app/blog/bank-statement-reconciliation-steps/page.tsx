@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "How to reconcile a bank statement with your ledger",
-  description: "A practical small-business bank reconciliation with a worked opening-balance example, unmatched transactions, a $40 fee difference and retained accounting evidence.",
+export const metadata: Metadata = pageMetadata({
+  title: "How to Reconcile a Bank Statement",
+  description:
+    "Follow a worked example to reconcile an Australian bank statement with your ledger. Review unmatched transactions and confirm the closing balance.",
   alternates: { canonical: "/blog/bank-statement-reconciliation-steps" },
-  keywords: ["how to reconcile bank statements", "bank reconciliation example Australia", "bank statement ledger difference", "manual bookkeeping reconciliation"],
-  openGraph: { type: "article", title: "Make the bank and ledger agree | Tammy Journal", url: "/blog/bank-statement-reconciliation-steps" },
-};
+  type: "article",
+});
 
 export default function BankReconciliationArticlePage() {
   return <BlogArticle post={findBlogPost("bank-statement-reconciliation-steps")}>

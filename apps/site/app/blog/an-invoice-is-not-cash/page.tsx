@@ -1,15 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "Invoice payment terms: why an invoice is not cash",
+export const metadata: Metadata = pageMetadata({
+  title: "Invoice Payment Terms and Cash Flow",
   description: "Understand the difference between issuing an invoice, its payment due date and receiving cash. Practical Australian small-business payment-term examples.",
   alternates: { canonical: "/blog/an-invoice-is-not-cash" },
-  keywords: ["invoice payment terms Australia", "30 day invoice terms", "invoice due date", "receivables cash flow"],
-  openGraph: { type: "article", title: "An invoice is not cash | Tammy Journal", url: "/blog/an-invoice-is-not-cash" },
-};
+  type: "article",
+});
 
 export default function InvoiceCashArticlePage() {
   return <BlogArticle post={findBlogPost("an-invoice-is-not-cash")}>

@@ -1,14 +1,14 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves same-origin static routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BasWorkpaper } from "../../../components/bas-workpaper";
 import { ToolsBreadcrumb, ToolsShell, ToolStructuredData } from "../../../components/tools-shell";
-export const metadata: Metadata = {
-  title: "Free Simpler BAS GST workpaper | G1, 1A and 1B",
-  description: "Illustrative Australian Simpler BAS workpaper: review G1 total sales, 1A GST on sales, 1B eligible GST credits and standard quarterly dates. No account or lodgement.",
+export const metadata: Metadata = pageMetadata({
+  title: "Simpler BAS GST Workpaper",
+  description:
+    "Prepare a Simpler BAS workpaper for G1, 1A and 1B. See how reported sales and GST amounts are calculated before reviewing your official statement.",
   alternates: { canonical: "/tools/bas-workpaper" },
-  keywords: ["BAS calculator Australia", "simpler BAS G1 1A 1B", "BAS workpaper", "GST on sales GST on purchases"],
-  openGraph: { type: "website", title: "Simpler BAS GST workpaper | Tammy", url: "/tools/bas-workpaper" },
-};
+});
 export default function BasWorkpaperPage() {
   return <ToolsShell>
     <ToolsBreadcrumb current="Simpler BAS workpaper" />
