@@ -30,9 +30,7 @@ export function WorkspaceEntryLayout({
               <TammyWordmark className="[&_.tm-wordmark]:h-7" label="tammy" />
             </div>
             <div className="mt-7 max-w-md lg:mt-16">
-              <p className="work-eyebrow text-muted-foreground">
-                Your local accounting desk
-              </p>
+              <p className="work-eyebrow text-muted-foreground">Your local accounting desk</p>
               <h2 className="mt-3 max-w-sm font-serif text-[26px] leading-[1.12] tracking-[-0.035em] text-foreground sm:text-[32px]">
                 Clear records, kept close.
               </h2>
