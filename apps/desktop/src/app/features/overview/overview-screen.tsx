@@ -7,12 +7,12 @@ import {
   GetAttentionSummaryResponseSchema,
   ReportingPeriodSchema,
 } from "@tammy/connect-client/tammy/v1/overview_pb.js";
-import { Building2, Calculator, FileText, LoaderCircle } from "lucide-react";
 import { useMemo } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import paperLoop from "../../assets/paper-loop.png";
+import { Building2, Calculator, FileText, LoaderCircle } from "../../components/icons";
 import { ScreenHeading, SurfaceHeading } from "../../components/workspace-primitives";
 import type { ReportOrganisationApi } from "../reporting/report-export-actions";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
@@ -96,7 +96,7 @@ export function OverviewScreen({
         <img
           alt=""
           aria-hidden="true"
-          className="h-24 w-32 shrink-0 object-contain max-[700px]:hidden"
+          className="tm-art-pending h-24 w-32 shrink-0 object-contain max-[700px]:hidden"
           src={paperLoop}
         />
       </div>
@@ -148,11 +148,7 @@ function OverviewAttention({
             <div className="flex min-w-0 items-center justify-between gap-4 py-4" key={card.label}>
               <dt className="min-w-0">
                 <span className="flex items-center gap-2 text-[14px] font-semibold">
-                  <Icon
-                    aria-hidden="true"
-                    className="size-4 shrink-0 text-forest"
-                    strokeWidth={1.7}
-                  />
+                  <Icon aria-hidden="true" className="size-4 shrink-0 text-forest" />
                   {card.label}
                 </span>
                 <span className="mt-1 block text-[12px] leading-5 text-muted-foreground">
@@ -169,7 +165,7 @@ function OverviewAttention({
       <div className="grid min-w-0 gap-2 border-t border-border bg-muted p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-[14px] font-semibold">
-            <Calculator aria-hidden="true" className="size-4 text-forest" strokeWidth={1.7} />
+            <Calculator aria-hidden="true" className="size-4 text-forest" />
             GST &amp; BAS
           </h3>
           <span className="text-[12px] font-semibold">{basCard?.value}</span>

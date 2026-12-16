@@ -21,11 +21,11 @@ import {
   UnlockWorkspaceResponseSchema,
   WorkspaceUnlockProofSchema,
 } from "@tammy/connect-client/tammy/v1/workspace_pb.js";
-import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { LoaderCircle } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import { WorkspaceEntryLayout } from "../../components/workspace-entry-layout";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
@@ -124,7 +124,7 @@ interface UnlockScreenProps {
 }
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full rounded-xl border border-border bg-surface px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
+  return "focus-ring h-11 w-full rounded-[4px] border border-border bg-surface px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
 }
 
 export function UnlockScreen({

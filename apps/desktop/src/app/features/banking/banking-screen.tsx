@@ -19,12 +19,12 @@ import {
   MoneySchema,
   PageRequestSchema,
 } from "@tammy/connect-client/tammy/v1/common_pb.js";
-import { Check, FileInput, RefreshCw, Upload, X } from "lucide-react";
 import { type FormEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { Check, FileInput, RefreshCw, Upload, X } from "../../components/icons";
 import {
   WorkFilters,
   WorkHeading,

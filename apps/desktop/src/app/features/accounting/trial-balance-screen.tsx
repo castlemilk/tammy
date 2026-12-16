@@ -5,12 +5,12 @@ import {
   GetTrialBalanceResponseSchema,
 } from "@tammy/connect-client/tammy/v1/accounting_pb.js";
 import { CivilDateSchema } from "@tammy/connect-client/tammy/v1/common_pb.js";
-import { CheckCircle2, LoaderCircle, RefreshCw } from "lucide-react";
 import { useMemo } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { CheckCircle2, LoaderCircle, RefreshCw } from "../../components/icons";
 import { WorkState } from "../../components/review-workspace";
 import { Button } from "../../components/ui/button";
 import { ScreenHeading } from "../../components/workspace-primitives";

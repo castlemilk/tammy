@@ -1,6 +1,7 @@
-import { Leaf, LockKeyhole } from "lucide-react";
 import type { ReactNode } from "react";
 
+import { TammyMark, TammyWordmark } from "../components/brand";
+import { LockKeyhole } from "../components/icons";
 import { Navigation, PRIMARY_NAVIGATION } from "./navigation";
 
 interface AppShellProps {
@@ -28,20 +29,17 @@ export function AppShell({
       >
         Skip to content
       </a>
-      <aside className="sticky top-0 flex h-dvh flex-col border-r border-border bg-surface">
+      <aside className="sticky top-0 flex h-dvh flex-col border-r border-rail-border bg-rail">
         <div className="flex h-20 shrink-0 items-center gap-2 px-6 max-[900px]:justify-center max-[900px]:px-2">
-          <span className="font-serif text-[36px] font-bold tracking-[-0.04em] text-forest max-[900px]:hidden">
-            tammy
-          </span>
-          <Leaf
+          <TammyWordmark className="text-foreground max-[900px]:hidden" label="tammy" />
+          <TammyMark
             aria-hidden="true"
-            className="hidden size-6 text-forest max-[900px]:block"
-            strokeWidth={1.8}
+            className="hidden size-7 text-foreground max-[900px]:block"
           />
         </div>
         <Navigation activePath={activePath} onNavigate={onNavigate} />
-        <div className="mx-3 mb-4 rounded-xl bg-background p-3 max-[900px]:hidden">
-          <p className="flex items-center gap-2 text-[12px] font-semibold text-forest">
+        <div className="mx-3 mb-4 rounded-xl border border-border bg-surface p-3 max-[900px]:hidden">
+          <p className="work-eyebrow flex items-center gap-2 text-foreground">
             <LockKeyhole aria-hidden="true" className="size-3.5" />
             Local workspace
           </p>
@@ -62,7 +60,7 @@ export function AppShell({
             <span className="font-semibold text-foreground">{current?.label ?? "Workspace"}</span>
           </div>
           <div className="flex items-center gap-2 text-[12px] text-muted-foreground">
-            <LockKeyhole aria-hidden="true" className="size-4 text-forest" strokeWidth={1.8} />
+            <LockKeyhole aria-hidden="true" className="size-4 text-foreground" />
             <span>Local data</span>
           </div>
         </header>

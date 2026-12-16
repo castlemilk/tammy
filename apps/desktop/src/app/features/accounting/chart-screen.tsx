@@ -14,12 +14,12 @@ import {
   CommandContextSchema,
   PageRequestSchema,
 } from "@tammy/connect-client/tammy/v1/common_pb.js";
-import { ChevronDown, LockKeyhole, Plus, RefreshCw } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { ChevronDown, LockKeyhole, Plus, RefreshCw } from "../../components/icons";
 import { WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -521,7 +521,7 @@ const knownAccountTypes = new Set<number>(
 );
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full rounded-xl border border-border bg-surface px-3 text-[14px] text-foreground outline-none";
+  return "focus-ring h-11 w-full rounded-[4px] border border-border bg-surface px-3 text-[14px] text-foreground outline-none";
 }
 
 function normalBalanceFor(type: AccountType): NormalBalance {

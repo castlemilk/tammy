@@ -21,11 +21,18 @@ import {
   GetCurrentBasDraftRequestSchema,
   GetCurrentBasDraftResponseSchema,
 } from "@tammy/connect-client/tammy/v1/tax_pb.js";
-import { BookOpenCheck, Calculator, ChevronRight, FileText, Info, Landmark } from "lucide-react";
 import { useId, useMemo, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import {
+  BookOpenCheck,
+  Calculator,
+  ChevronRight,
+  FileText,
+  Info,
+  Landmark,
+} from "../../components/icons";
 import { WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { ScreenHeading } from "../../components/workspace-primitives";
 import { aud } from "../documents/purchase-command-state";
