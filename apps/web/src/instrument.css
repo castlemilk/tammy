@@ -1,0 +1,630 @@
+/*
+  Instrument layer for Tammy web app.
+  Source: the Tammy design system (Instrument direction): graphite and one
+  orange key, Geist for words, Geist Mono for figures, radii 2/4/8, flat
+  panels with a 1px rule, keycap buttons. Loaded after the surface's own
+  stylesheet so its tokens and rules win. Fonts are self-hosted (SIL OFL 1.1).
+*/
+@font-face {
+  font-family: "Geist";
+  src: url("./fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("./fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="light"] {
+  --bg: #f4f4f1;
+  --surface: #ffffff;
+  --surface-sunken: #fafaf8;
+  --surface-chrome: #ecece8;
+  --surface-inverse: #1b1c1e;
+  --on-inverse: #ffffff;
+  --fg: #1b1c1e;
+  --fg-muted: #5e6166;
+  --rule: #d9dad6;
+  --rule-strong: #b9bbb6;
+  --border-control: #84878c;
+  --signal: #ff5a1f;
+  --on-signal: #1b1c1e;
+  --signal-edge: #b83c0f;
+  --signal-ink: #c2410c;
+  --positive: #1f7a4d;
+  --positive-surface: #e3f1e8;
+  --positive-ink: #1f6b45;
+  --warning-surface: #fff0d6;
+  --warning-ink: #7a4a00;
+  --danger: #b42318;
+  --danger-surface: #fdecea;
+  --focus-ring: #1b1c1e;
+  --scrim: rgba(27, 28, 30, 0.48);
+  --shadow-hairline: 0 1px 0 #d9dad6;
+  --shadow-raised: 0 1px 0 #b9bbb6, 0 1px 3px rgba(27, 28, 30, 0.06);
+  --shadow-overlay: 0 1px 0 #b9bbb6, 0 24px 48px rgba(27, 28, 30, 0.16);
+  --shadow-key: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+  --shadow-key-pressed: inset 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+:root {
+  --space-0: 0px;
+  --space-0\.5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-0: 0px;
+  --radius-chip: 2px;
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --size-icon-sm: 16px;
+  --size-icon: 20px;
+  --size-icon-lg: 24px;
+  --size-control-sm: 32px;
+  --size-target: 44px;
+  --stroke-icon: 1.5px;
+  --rule-total: 2px;
+  --measure: 68ch;
+  --font-sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* ---- shared Instrument rules */
+html,
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+
+.tm-mark {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.tm-mark .tm-mark-key {
+  fill: currentColor;
+}
+
+.tm-mark .tm-mark-signal {
+  fill: var(--signal);
+}
+
+.tm-wordmark {
+  display: block;
+  height: 1em;
+  width: auto;
+}
+
+.tm-icon {
+  fill: none;
+}
+
+.tm-icon .tm-nav-accent {
+  display: none;
+  fill: var(--signal);
+  stroke: none;
+}
+
+.tm-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+::selection {
+  background: var(--warning-surface);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+svg.tm-icon :is(path, line, polyline, polygon, circle, rect, ellipse):not(.tm-nav-accent) {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 1.5;
+  vector-effect: none;
+}
+
+/* Record states: an icon and a fixed word, never colour alone */
+.tm-state {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  padding: 0 8px 0 6px !important;
+  border-radius: 2px !important;
+  font-family: var(--font-sans) !important;
+  font-size: 12px !important;
+  line-height: 16px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.01em !important;
+  text-transform: none !important;
+  white-space: nowrap;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+}
+
+.tm-state::before {
+  display: none !important;
+}
+
+.tm-state > .lp-pill-dot {
+  display: none !important;
+}
+
+.tm-state .tm-state-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+}
+
+.tm-state--suggested {
+  color: var(--fg-muted) !important;
+  background: transparent !important;
+  border: 1px dashed var(--border-control) !important;
+}
+
+.tm-state--reviewed {
+  color: var(--fg) !important;
+  background: var(--surface) !important;
+  border-color: var(--border-control) !important;
+}
+
+.tm-state--matched {
+  color: var(--fg) !important;
+  background: var(--surface-chrome) !important;
+}
+
+.tm-state--reconciled {
+  color: var(--positive-ink) !important;
+  background: var(--positive-surface) !important;
+}
+
+.tm-state--draft {
+  color: var(--warning-ink) !important;
+  background: var(--warning-surface) !important;
+}
+
+/* ---- tammy web app on Instrument */
+:root {
+  --font-serif: var(--font-sans);
+  --radius-tag: 2px;
+  --radius-control: 4px;
+  --radius-card: 8px;
+  --radius-sheet: 8px;
+  --page: var(--bg);
+  --raised: var(--surface-sunken);
+  --tint: var(--surface-chrome);
+  --hairline: var(--rule);
+  --hairline-strong: var(--rule-strong);
+  --text: var(--fg);
+  --text-secondary: var(--fg-muted);
+  --text-muted: var(--fg-muted);
+  --forest: var(--fg);
+  --forest-deep: var(--fg);
+  --forest-hover: #2e3033;
+  --live: var(--positive);
+  --warning-text: var(--warning-ink);
+  --error-text: var(--danger);
+  --error-surface: var(--danger-surface);
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 14px;
+  line-height: 22px;
+}
+
+h1 {
+  font-size: 32px;
+  line-height: 40px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
+h2 {
+  font-size: 18px;
+  line-height: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+h3 {
+  font-size: 14px;
+  line-height: 22px;
+  font-weight: 600;
+}
+
+/* shell */
+.sidebar {
+  background: var(--surface-sunken);
+  border-right: 1px solid var(--rule);
+}
+
+.wordmark {
+  color: var(--fg);
+  font-size: 22px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.brand-row {
+  min-height: 64px;
+}
+
+.nav-link {
+  min-height: 44px;
+  height: auto;
+  padding: 0 12px;
+  gap: 12px;
+  border-radius: var(--radius-control);
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.nav-link svg {
+  width: 20px;
+  height: 20px;
+}
+
+.nav-link:hover {
+  background: var(--surface-chrome);
+  color: var(--fg);
+}
+
+.nav-link.active {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  font-weight: 600;
+}
+
+.nav-link.active .tm-nav-accent {
+  display: inline;
+}
+
+.nav-link.nav-section::before {
+  border-top-color: var(--rule);
+}
+
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--rule);
+}
+
+.breadcrumbs strong {
+  font-weight: 600;
+}
+
+.local-status {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.local-status i {
+  border-radius: 1px;
+  background: var(--positive);
+}
+
+.avatar {
+  border-radius: var(--radius-control);
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  font: 600 12px/16px var(--font-mono);
+}
+
+.account-popover {
+  border-radius: var(--radius-panel);
+  box-shadow: var(--shadow-overlay);
+  border: 1px solid var(--rule-strong);
+}
+
+.icon-button {
+  border-radius: var(--radius-control);
+}
+
+/* buttons: one orange keycap per screen */
+.button {
+  min-height: 44px;
+  height: auto;
+  border-radius: var(--radius-control);
+  font-weight: 600;
+  font-size: 14px;
+  line-height: 22px;
+  transition: background-color var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), transform var(--duration-fast) var(--ease-standard);
+}
+
+.button.primary {
+  background: var(--signal);
+  color: var(--on-signal);
+  border-color: var(--signal-edge);
+  box-shadow: var(--shadow-key);
+}
+
+.button.primary:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--signal) 88%, #ffffff);
+}
+
+.button.primary:active {
+  box-shadow: var(--shadow-key-pressed);
+  transform: translateY(1px);
+}
+
+.button.secondary {
+  background: var(--surface);
+  color: var(--fg);
+  border-color: var(--border-control);
+  box-shadow: none;
+}
+
+.button.secondary:hover:not(:disabled) {
+  background: var(--surface-chrome);
+}
+
+.button.subtle {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  box-shadow: var(--shadow-key);
+}
+
+.button:disabled {
+  background: var(--surface-chrome);
+  color: var(--fg-muted);
+  border-color: var(--rule-strong);
+  box-shadow: none;
+}
+
+.text-button,
+.text-link {
+  color: var(--fg);
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-underline-offset: 3px;
+  font-weight: 500;
+}
+
+.text-button:hover,
+.text-link:hover {
+  text-decoration-color: var(--fg);
+}
+
+/* surfaces: flat, 1px rule */
+.panel,
+.summary-card,
+.table-panel,
+.auth-card,
+.document-list,
+.insight-panel {
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+  background: var(--surface);
+}
+
+.auth-card {
+  box-shadow: var(--shadow-raised);
+}
+
+.summary-card:hover {
+  border-color: var(--rule-strong);
+  background: var(--surface-sunken);
+}
+
+.summary-card strong {
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.summary-card b {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 36px;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+}
+
+.panel-heading h2,
+.page-heading h1 {
+  letter-spacing: -0.02em;
+}
+
+/* inputs */
+input,
+select,
+textarea {
+  border-radius: var(--radius-control);
+  border-color: var(--border-control);
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* ledger tables: figures in Geist Mono, right aligned */
+table {
+  font-size: 14px;
+}
+
+thead th,
+th[scope="col"] {
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+thead th {
+  background: var(--surface-sunken);
+}
+
+.numeric,
+td.numeric,
+th.numeric,
+.summary-list dd,
+.step-number {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+tbody tr:hover td {
+  background: var(--surface-sunken);
+}
+
+tbody tr.total-row td {
+  border-top: 1px solid var(--fg);
+  border-bottom: 3px double var(--fg);
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+.summary-list .total-row {
+  font-family: var(--font-mono);
+  font-weight: 600;
+}
+
+/* record states: icon + fixed word, chips radius 2 */
+.status {
+  border-radius: var(--radius-chip);
+  height: 24px;
+  font: 500 12px/16px var(--font-sans);
+  letter-spacing: 0.01em;
+  gap: 4px;
+  color: var(--fg);
+  border-color: var(--border-control);
+  background: var(--surface);
+}
+
+.status.ready {
+  color: var(--positive-ink);
+  background: var(--positive-surface);
+  border-color: transparent;
+}
+
+.status.pending {
+  color: var(--warning-ink);
+  background: var(--warning-surface);
+  border-color: transparent;
+}
+
+.notice {
+  border-radius: var(--radius-control);
+  border-color: transparent;
+  border-left: 2px solid var(--warning-ink);
+  background: var(--warning-surface);
+  color: var(--warning-ink);
+}
+
+.notice.error {
+  border-left-color: var(--danger);
+  background: var(--danger-surface);
+  color: var(--danger);
+}
+
+.form-error {
+  color: var(--danger);
+}
+
+/* entry */
+.auth-page {
+  background: var(--bg);
+}
+
+.auth-card > .wordmark,
+.auth-heading .wordmark {
+  font-size: 28px;
+}
+
+.recovery-code {
+  border-radius: var(--radius-control);
+  background: var(--surface-sunken);
+  border: 1px solid var(--rule);
+}
+
+.recovery-code strong {
+  color: var(--fg);
+  font-family: var(--font-mono);
+  letter-spacing: 0.04em;
+}
+
+.field-group legend {
+  font: 500 11px/16px var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.document-list li button.selected {
+  background: var(--surface-chrome);
+}
+
+.extracted-text pre {
+  font-family: var(--font-mono);
+  background: var(--surface-sunken);
+  border-radius: var(--radius-control);
+}
+
+/* brand */
+.tm-wordmark-lockup {
+  display: inline-flex;
+  align-items: center;
+  color: var(--fg);
+}
+
+.wordmark .tm-wordmark {
+  height: 1em;
+  width: auto;
+}
+
+.tm-mark-key {
+  fill: currentColor;
+}
+
+.tm-mark-signal {
+  fill: var(--signal);
+}
