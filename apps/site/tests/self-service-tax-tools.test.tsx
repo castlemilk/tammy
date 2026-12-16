@@ -90,16 +90,17 @@ describe("Tools and article routes", () => {
       "quarterly-bas-due-dates-australia",
     ]);
   });
-  it("includes indexable source and lightweight original vectors", () => {
+  it("includes indexable source and lightweight local illustrations", () => {
     const rss=readFileSync("public/rss.xml","utf8");
     const sitemap=readFileSync("public/sitemap.xml","utf8");
     for(const post of blogPosts.slice(0,3)) {
       const root="https://tammy.tax/blog/"+post.slug;
       expect(rss).toContain("<link>"+root+"</link>");
       expect(sitemap).toContain("<loc>"+root+"</loc>");
-      const svg=readFileSync("public"+post.cover,"utf8");
-      expect(svg).toContain("<svg");
-      expect(svg).not.toMatch(/<script|<text\b|<foreignObject/i);
+      const art=readFileSync("public"+post.cover);
+      expect(art.subarray(0,4).toString("latin1")).toBe("RIFF");
+      expect(art.subarray(8,12).toString("latin1")).toBe("WEBP");
+      expect(art.length).toBeLessThan(200_000);
     }
   });
 });

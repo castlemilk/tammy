@@ -80,9 +80,9 @@ These changes do not alter desktop software, issue real invoices, contact any re
 - `/blog/simpler-bas-g1-1a-1b-explained` covers Simpler BAS fields G1, 1A and 1B using a consistent fictional $22,000 taxable-sales / $7,150 purchase example. Clearly distinguishes the GST amount from other BAS obligations and from actual lodgement.
 - `/blog/bank-statement-reconciliation-steps` covers matching source statement rows and ledger entries, verifying an illustrative $40 bank fee difference, then retaining the review trail.
 - Each route has distinct canonical metadata, a shared BlogPosting JSON-LD article template, four semantic section anchors and sourced references.
-- New indexed illustrations are `public/assets/journal-gst-threshold.svg`, `journal-records-archive.svg`, `journal-bas-workpaper.svg`, `journal-bank-reconciliation.svg`; all vector, local, text-free, decorative, without external embeds.
+- Journal illustrations are local 1200 × 720 WebP files in `public/assets/journal-*.webp`, redrawn in the Instrument style (graphite line work with one orange key). Each is used for the article hero, the Journal index thumbnail and the landing Journal card. They carry short drawn labels, so the alt text names what they show.
 - `lib/blog/posts.ts` is the curated article inventory. Blog index, RSS feed, sitemap, `llms.txt`, homepage journal links and site tests are updated.
-- A separate set of 4 original editorial raster illustrations (PNG and WebP plus thumbnails) is available as an asset package for future visual exploration; blog source remains crisp self-contained SVG until an intentional raster integration.
+- A separate set of 4 original editorial raster illustrations (PNG and WebP plus thumbnails) is available as an asset package for future visual exploration.
 
 ### Review boundaries
 The tax content was checked against relevant ATO and Australian Government sources on 5 November 2026. Examples are hypothetical, not client data. Neither the blog nor Tammy's development app submits a BAS, syncs with bank accounts, automatically backs up an encrypted workspace or verifies GST registration.

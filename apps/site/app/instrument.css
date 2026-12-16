@@ -588,8 +588,9 @@ th.text-right,
   align-items: center;
 }
 
-/* Older vector art and photos stay in graphite until their Instrument redraws land. */
-img[src^="/assets/"] {
+/* Older vector art and photos stay in graphite until their Instrument redraws land.
+   The Journal art is already redrawn, so it keeps its orange key. */
+img[src^="/assets/"]:not([src^="/assets/journal-"]) {
   filter: grayscale(1) contrast(1.04);
 }
 

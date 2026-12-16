@@ -1,13 +1,15 @@
 # Tammy Journal: four additional articles and illustrated asset kit
 
+> 16 December 2026: the Journal art is now the Instrument redraw (1200 × 720 WebP, graphite with one orange key). The art direction below describes the earlier Soft Precision set.
+
 Created 5 November 2026. This change extends the existing Soft Precision editorial visual system and stacks on the prior site/resource PRs.
 
-| Post | Canonical route (relative) | Source SVG included in website |
+| Post | Canonical route (relative) | Illustration in website |
 | --- | --- | --- |
-| GST registration | `/blog/when-to-register-for-gst-australia` | `public/assets/journal-gst-threshold.svg` |
-| Receipts and records | `/blog/business-receipts-five-year-record-keeping` | `public/assets/journal-records-archive.svg` |
-| Simpler BAS workpaper | `/blog/simpler-bas-g1-1a-1b-explained` | `public/assets/journal-bas-workpaper.svg` |
-| Bank statement reconciliation | `/blog/bank-statement-reconciliation-steps` | `public/assets/journal-bank-reconciliation.svg` |
+| GST registration | `/blog/when-to-register-for-gst-australia` | `public/assets/journal-gst-threshold.webp` |
+| Receipts and records | `/blog/business-receipts-five-year-record-keeping` | `public/assets/journal-records-archive.webp` |
+| Simpler BAS workpaper | `/blog/simpler-bas-g1-1a-1b-explained` | `public/assets/journal-bas-workpaper.webp` |
+| Bank statement reconciliation | `/blog/bank-statement-reconciliation-steps` | `public/assets/journal-bank-reconciliation.webp` |
 
 ## Art direction
 

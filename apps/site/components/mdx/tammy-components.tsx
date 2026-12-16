@@ -112,8 +112,8 @@ export function Figure({ src, alt, caption }: {
   readonly alt: string;
   readonly caption: string;
 }) {
-  if (!/^\/assets\/[a-z0-9-]+\.svg$/.test(src))
-    throw new Error("Figure expects a local /assets/*.svg illustration");
+  if (!/^\/assets\/[a-z0-9-]+\.(?:svg|webp)$/.test(src))
+    throw new Error("Figure expects a local /assets/*.svg or *.webp illustration");
   return <figure className="tammy-mdx-figure">
     <img src={src} alt={alt} width="1200" height="720" loading="lazy"/>
     <figcaption>{caption}</figcaption>
