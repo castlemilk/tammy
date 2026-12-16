@@ -589,8 +589,8 @@ th.text-right,
 }
 
 /* Older vector art and photos stay in graphite until their Instrument redraws land.
-   The Journal art is already redrawn, so it keeps its orange key. */
-img[src^="/assets/"]:not([src^="/assets/journal-"]) {
+   The Journal art and the footer plate are already redrawn, so they keep their orange key. */
+img[src^="/assets/"]:not([src^="/assets/journal-"]):not([src^="/assets/footer-"]) {
   filter: grayscale(1) contrast(1.04);
 }
 
@@ -598,4 +598,192 @@ img[src^="/assets/"]:not([src^="/assets/journal-"]) {
   width: 1em;
   height: 1em;
   margin-right: 6px;
+}
+
+/* ---- site footer: links and small print over Plate 01, the salt lake.
+   Colours are the plate's own ground, checked at 4.5:1 or better over every
+   frame of the loop behind the text. */
+.tm-art-footer {
+  --ftr-ground: #121314;
+  --ftr-fg: #ecece8;
+  --ftr-muted: #a3a6ab;
+  --ftr-rule: #2e3033;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--ftr-ground);
+  color: var(--ftr-fg);
+  font-family: var(--font-sans);
+}
+
+.tm-art-footer[data-tone="light"] {
+  --ftr-ground: #f4f4f1;
+  --ftr-fg: #1b1c1e;
+  --ftr-muted: #5e6166;
+  --ftr-rule: #d9dad6;
+}
+
+.tm-art-footer-scene {
+  grid-area: 1 / 1;
+  align-self: end;
+  line-height: 0;
+}
+
+.tm-art-footer-scene :is(video, img) {
+  display: block;
+  width: 100%;
+  height: max(560px, 65.1vw);
+  object-fit: cover;
+  object-position: 70% 100%;
+  pointer-events: none;
+}
+
+.tm-art-footer-still {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-art-footer-motion {
+    display: none !important;
+  }
+
+  .tm-art-footer-still {
+    display: block !important;
+  }
+}
+
+.tm-art-footer-content {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1312px;
+  margin-inline: auto;
+  padding: 56px clamp(24px, 5vw, 64px) 330px;
+}
+
+.tm-art-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px clamp(32px, 6vw, 96px);
+}
+
+.tm-art-footer-brand {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+}
+
+.tm-art-footer .tammy-brand,
+.tm-art-footer .tammy-brand:hover {
+  align-self: flex-start;
+  color: var(--ftr-fg);
+}
+
+.tm-art-footer p {
+  margin: 0;
+}
+
+.tm-art-footer-brand p {
+  color: var(--ftr-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tm-art-footer-nav {
+  display: flex;
+  flex: 999 1 520px;
+  flex-wrap: wrap;
+  gap: 28px 24px;
+}
+
+.tm-art-footer-nav > div {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+}
+
+.tm-art-footer-nav h2 {
+  margin: 0 0 8px;
+  color: var(--ftr-muted);
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tm-art-footer-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-art-footer-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--ftr-fg);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.tm-art-footer-nav a:hover {
+  color: var(--ftr-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.tm-art-footer :where(a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.tm-art-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ftr-rule);
+  color: var(--ftr-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tm-art-footer-note {
+  max-width: 62ch;
+}
+
+.tm-art-footer-plate {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tm-art-footer p.tm-art-footer-statement {
+  max-width: 15em;
+  margin-top: 4px;
+  color: var(--ftr-fg);
+  font-size: clamp(40px, 4.45vw, 64px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+@media print {
+  .tm-art-footer {
+    display: none !important;
+  }
 }
