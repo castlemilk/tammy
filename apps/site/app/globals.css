@@ -4,6 +4,7 @@
 @import "./tokens.css";
 @import "./design-system.css";
 @import "./site-brand.css";
+@import "./instrument.css";
 
 @theme inline {
   --color-background: var(--background);
@@ -122,11 +123,7 @@ a:focus-visible {
 
 .wordmark,
 h1 {
-  font-family:
-    Iowan Old Style,
-    Baskerville,
-    "Times New Roman",
-    serif;
+  font-family: var(--tammy-font-display);
 }
 
 .wordmark {
@@ -134,8 +131,8 @@ h1 {
   display: inline-flex;
   align-items: center;
   font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
+  font-weight: 600;
+  letter-spacing: -0.04em;
 }
 
 .site-header nav {
