@@ -31,8 +31,14 @@ node scripts/check-clean-tree.mjs
 pnpm check:toolchain
 TAMMY_EVIDENCE_SUBJECT_REVISION="$target" pnpm proto:descriptors:verify
 pnpm lint
-if [ "$platform" = Darwin ]; then
+if [ "$platform" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+  # The local Go suite authenticates this network-disabled simulator fixture.
+  pnpm sbr-helper:build
   pnpm test
+  # Exercise this revision's core rather than an old binary from another branch.
+  unset TAMMY_CORE_BINARY
+  pnpm core:build
+  pnpm web:test
 else
   # pnpm test includes the macOS packager's /usr/bin/plutil fixtures.
   node --test scripts/ci-feedback.test.mjs scripts/check-foundation-evidence.test.mjs scripts/verify-descriptor-evidence.test.mjs scripts/site-ci.test.mjs
@@ -41,13 +47,6 @@ else
   pnpm --filter @tammy/reporting test
   pnpm --filter @tammy/local-api test
   pnpm desktop:test
-fi
-if [ "$platform" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
-  # Exercise this revision's core rather than an old binary from another branch.
-  unset TAMMY_CORE_BINARY
-  pnpm core:build
-  pnpm web:test
-else
   pnpm --dir apps/web test
   pnpm --dir apps/web exec node --import tsx --test 'server/*.test.mjs'
 fi

@@ -116,6 +116,7 @@ test("macOS resolves the private temp alias before testing the checked-out commi
     "check:toolchain",
     `proto:descriptors:verify ${sha}`,
     "lint",
+    "sbr-helper:build",
     "test",
     "core:build",
     "web:test",
