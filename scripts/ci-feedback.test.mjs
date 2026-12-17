@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  mkdtempSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join } from "node:path";
 import { test } from "node:test";
@@ -30,7 +38,7 @@ for (const [file, count] of [
   });
 }
 
-function fixture(t) {
+function fixture(t, platform = "Darwin") {
   const cwd = mkdtempSync(join(tmpdir(), "tammy-pre-push-"));
   t.after(() => rmSync(cwd, { recursive: true, force: true }));
   const bin = join(cwd, ".git");
@@ -55,11 +63,18 @@ function fixture(t) {
   const log = join(bin, "checks");
   writeFileSync(log, "");
   // Keep the actual Git checks and isolate all expensive commands.
-  for (const tool of ["node", "pnpm"]) {
+  const alias = join(bin, "temporary directory");
+  symlinkSync(realpathSync(cwd), alias, "junction");
+  writeFileSync(
+    join(bin, "uname"),
+    '#!/bin/sh\nif [ "$1" = -m ]; then echo arm64; else echo "$PLATFORM"; fi\n',
+    { mode: 0o755 },
+  );
+  for (const tool of ["node", "pnpm", "go"]) {
     const file = join(bin, tool);
     writeFileSync(
       file,
-      '#!/bin/sh\necho "$* $TAMMY_EVIDENCE_SUBJECT_REVISION" >> "$LOG"\n[ "$*" != "$FAIL" ]\n',
+      '#!/bin/sh\nif [ "$PLATFORM" = Darwin ] && [ "$TMPDIR" != "$EXPECTED_TMP" ]; then exit 42; fi\necho "$* $TAMMY_EVIDENCE_SUBJECT_REVISION" >> "$LOG"\n[ "$*" != "$FAIL" ]\n',
     );
     chmodSync(file, 0o755);
   }
@@ -72,6 +87,9 @@ function fixture(t) {
         ...process.env,
         PATH: bin + delimiter + process.env.PATH,
         LOG: log,
+        PLATFORM: platform,
+        TMPDIR: alias,
+        EXPECTED_TMP: realpathSync(cwd),
         FAIL: fail,
         TAMMY_EVIDENCE_SUBJECT_REVISION: "",
       },
@@ -89,7 +107,7 @@ function fixture(t) {
   };
 }
 
-test("one local test pass for multiple refs at the checked-out commit", (t) => {
+test("macOS resolves the private temp alias before testing the checked-out commit once", (t) => {
   const { sha, run, pushed, checks } = fixture(t);
   const result = run(pushed + pushed.replace("refs/heads/test", "refs/heads/another"));
   assert.equal(result.status, 0, result.stderr);
@@ -99,6 +117,7 @@ test("one local test pass for multiple refs at the checked-out commit", (t) => {
     `proto:descriptors:verify ${sha}`,
     "lint",
     "test",
+    "core:build",
     "web:test",
     "--dir apps/site test",
     "scripts/check-clean-tree.mjs",
@@ -122,4 +141,22 @@ test("a failed check blocks the push and stops subsequent checks", (t) => {
   const { run, pushed, checks } = fixture(t);
   assert.equal(run(pushed, "test").status, 1);
   assert.equal(checks().at(-1), "test");
+});
+
+test("portable checks retain the packages, Go, desktop, web and site without macOS plist tools", (t) => {
+  const { run, pushed, checks } = fixture(t, "Linux");
+  const result = run(pushed);
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(checks().slice(4), [
+    "--test scripts/ci-feedback.test.mjs scripts/check-foundation-evidence.test.mjs scripts/verify-descriptor-evidence.test.mjs scripts/site-ci.test.mjs",
+    "test ./services/core/...",
+    "--filter @tammy/invoices test",
+    "--filter @tammy/reporting test",
+    "--filter @tammy/local-api test",
+    "desktop:test",
+    "--dir apps/web test",
+    "--dir apps/web exec node --import tsx --test server/*.test.mjs",
+    "--dir apps/site test",
+    "scripts/check-clean-tree.mjs",
+  ]);
 });

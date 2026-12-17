@@ -19,12 +19,38 @@ done
 # Tests create their own Git repositories. Never leak this worktree's Git context.
 git_vars=$(git rev-parse --local-env-vars)
 unset $git_vars
+
+platform=$(uname -s)
+if [ "$platform" = Darwin ]; then
+  # macOS exports /var/folders/... via a symlink. Keep the selected private
+  # directory but use its physical path before creating any test fixtures.
+  TMPDIR=$(CDPATH= cd -P "${TMPDIR:-/tmp}" && pwd -P)
+  export TMPDIR
+fi
 node scripts/check-clean-tree.mjs
 pnpm check:toolchain
 TAMMY_EVIDENCE_SUBJECT_REVISION="$target" pnpm proto:descriptors:verify
 pnpm lint
-pnpm test
-pnpm web:test
+if [ "$platform" = Darwin ]; then
+  pnpm test
+else
+  # pnpm test includes the macOS packager's /usr/bin/plutil fixtures.
+  node --test scripts/ci-feedback.test.mjs scripts/check-foundation-evidence.test.mjs scripts/verify-descriptor-evidence.test.mjs scripts/site-ci.test.mjs
+  go test ./services/core/...
+  pnpm --filter @tammy/invoices test
+  pnpm --filter @tammy/reporting test
+  pnpm --filter @tammy/local-api test
+  pnpm desktop:test
+fi
+if [ "$platform" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+  # Exercise this revision's core rather than an old binary from another branch.
+  unset TAMMY_CORE_BINARY
+  pnpm core:build
+  pnpm web:test
+else
+  pnpm --dir apps/web test
+  pnpm --dir apps/web exec node --import tsx --test 'server/*.test.mjs'
+fi
 pnpm --dir apps/site test
 node scripts/check-clean-tree.mjs
 test "$target" = "$(git rev-parse --verify HEAD)"

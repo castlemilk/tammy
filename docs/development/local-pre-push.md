@@ -22,6 +22,12 @@ The hook requires a clean worktree at every outgoing branch tip. It runs pinned
 toolchain and descriptor verification, lint, the repository test suite (including
 Go, packages and desktop), web and website tests once, and checks the tree and
 tip again. It stops on error. Use separate worktrees for different tips. Tag
-and deletion-only pushes don't exercise a branch. Git for Windows supplies the
+and deletion-only pushes don't exercise a branch. On macOS, the hook resolves
+the existing temporary directory to its physical path for packaging fixtures.
+Keep the checkout under a private parent, not /tmp: the sandbox tests reject
+writable ancestors. Apple silicon builds a fresh core for the web integration
+tests. Other targets run the web unit, gateway, facade and security tests.
+Other platforms run portable script tests and the Go, package and desktop
+suites instead of invoking macOS plist tools. Git for Windows supplies the
 shell; on headless Linux, use a virtual display for Electron. Local checks
 cannot substitute for hosted packaged acceptance or Windows 11 release evidence.
