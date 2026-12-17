@@ -205,8 +205,8 @@ func (service *Service) CreateWorkspace(ctx context.Context, request *connect.Re
 		request.Msg.AdministratorDisplayName, request.Msg.AdministratorPassword.Utf8); err != nil {
 		return nil, faults.New(faults.CodeValidation, nil)
 	}
-	if err := service.requireRuntimeAdmission("", false); err != nil {
-		return nil, err
+	if err := service.passwords.Validate(request.Msg.WorkspacePassphrase.Utf8); err != nil {
+		return nil, faults.New(faults.CodeValidation, nil)
 	}
 	directory, err := service.capabilities.Resolve(ctx, request.Msg.Destination, CapabilityDirectory)
 	if err != nil || !filepath.IsAbs(directory) || filepath.Clean(directory) != directory {
@@ -217,6 +217,10 @@ func (service *Service) CreateWorkspace(ctx context.Context, request *connect.Re
 		return nil, faults.New(faults.CodeValidation, nil)
 	}
 	databasePath := filepath.Join(directory, "tammy-workspace.db")
+	// A new desktop submission has a fresh setup ID, even after a crash.
+	if err := service.prepareSetupDestination(ctx, databasePath); err != nil {
+		return nil, faults.New(faults.CodeValidation, nil)
+	}
 	if _, err := os.Lstat(databasePath); !os.IsNotExist(err) {
 		return nil, faults.New(faults.CodeValidation, nil)
 	}
@@ -2203,6 +2207,11 @@ func (service *Service) expirePendingSetup(ctx context.Context, record workspace
 }
 
 func (service *Service) finishExpiredSetupCleanup(ctx context.Context, record workspaceRecord) error {
+	// A retry can follow successful file removal and a failed final save.
+	// A new setup may already own the same paths, even after confirmation.
+	if _, err := service.repository.ByPath(ctx, record.SetupCleanupDatabasePath); !errors.Is(err, ErrWorkspaceNotFound) {
+		return faults.New(faults.CodeValidation, nil)
+	}
 	service.closeRuntime(record.ID)
 	if err := os.Remove(record.SetupCleanupHeaderPath); err != nil && !os.IsNotExist(err) {
 		return err

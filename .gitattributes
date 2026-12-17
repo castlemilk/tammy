@@ -61,3 +61,6 @@ output/tammy-purchase-payments-gst-preacceptance-755a36d6-2026-10-10/artifacts/n
 output/tammy-purchase-payments-gst-preacceptance-755a36d6-2026-10-10/artifacts/non-cash/reconciliation.json -text
 output/tammy-purchase-payments-gst-preacceptance-755a36d6-2026-10-10/sbr-e2e-result.json -text
 compliance/retained-output-lint.json text eol=lf
+
+# Git for Windows invokes the opt-in pre-push script through sh.
+.githooks/pre-push text eol=lf
