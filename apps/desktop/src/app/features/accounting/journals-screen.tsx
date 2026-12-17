@@ -19,12 +19,12 @@ import {
   MoneySchema,
   PageRequestSchema,
 } from "@tammy/connect-client/tammy/v1/common_pb.js";
-import { ArrowLeft, Plus, RefreshCw } from "lucide-react";
 import { type FormEvent, type Ref, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { ArrowLeft, Plus, RefreshCw } from "../../components/icons";
 import { WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -802,7 +802,7 @@ function JournalDetail({
 }
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-[14px] outline-none";
+  return "focus-ring h-11 w-full min-w-0 rounded-[4px] border border-border bg-surface px-3 text-[14px] outline-none";
 }
 function amountToMinor(value: string): bigint {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return 0n;

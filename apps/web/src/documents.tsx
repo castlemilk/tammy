@@ -1,7 +1,7 @@
-import { FileText, Upload } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useRef, useState } from "react";
 import { PageLimit } from "./accounting";
 import { api } from "./api";
+import { FileText, Upload } from "./icons";
 import { amountInput, formatAmount, parseAmount } from "./money";
 import { extractNativePdfText } from "./pdf-text";
 import type { DocumentRecord } from "./types";

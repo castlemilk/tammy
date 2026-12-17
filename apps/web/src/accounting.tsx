@@ -1,6 +1,6 @@
-import { Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { ApiError, api, type JournalInput } from "./api";
+import { Plus } from "./icons";
 import { amountInput, formatAmount, parseAmount, sumAmounts } from "./money";
 import { AppLink } from "./shell";
 import type { ListPage } from "./types";

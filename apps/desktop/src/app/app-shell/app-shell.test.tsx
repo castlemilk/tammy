@@ -114,7 +114,7 @@ it("renders the walkthrough app shell", async () => {
       .filter((link) => link.getAttribute("aria-current") === "page"),
   ).toHaveLength(1);
   expect(within(navigation).getByRole("link", { name: "Settings" }).className).toContain(
-    "bg-forest",
+    "tm-nav-active",
   );
 
   await user.click(within(navigation).getByRole("link", { name: "Journals" }));

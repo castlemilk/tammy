@@ -6,7 +6,6 @@ import {
   validateInvoiceForIssue,
 } from "@tammy/invoices/model";
 import { assertInvoicePdfReady } from "@tammy/invoices/pdf-policy";
-import { ArrowLeft, Download, Eye, Plus } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { normalizeAbnInput } from "../../../shared/abn";
 import type {
@@ -14,6 +13,7 @@ import type {
   InvoiceLogoPreview,
   InvoiceTemplateDefaults,
 } from "../../../shared/invoice-template";
+import { ArrowLeft, Download, Eye, Plus } from "../../components/icons";
 import { WorkNotice } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";

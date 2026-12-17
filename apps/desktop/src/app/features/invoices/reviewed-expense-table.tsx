@@ -1,7 +1,7 @@
 import { formatAud } from "@tammy/invoices/model";
-import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { RefreshCw } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import { SurfaceHeading } from "../../components/workspace-primitives";
 import type { InvoiceExpense } from "./invoice-editor";

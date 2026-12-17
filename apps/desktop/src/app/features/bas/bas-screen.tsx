@@ -15,11 +15,11 @@ import {
   GetCurrentBasDraftResponseSchema,
 } from "@tammy/connect-client/tammy/v1/tax_pb.js";
 import { validateBasSnapshot } from "@tammy/reporting/model";
-import { Calculator, FileCheck2 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { Calculator, FileCheck2 } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import { aud } from "../documents/purchase-command-state";
 import {
@@ -407,7 +407,7 @@ function Workpaper({ value, ...controls }: { readonly value: BasWorkpaper } & Ba
           value={abs(value.netGstPayable?.minorUnits)}
         />
       </section>
-      <section className="overflow-x-auto rounded-[20px] border border-border bg-surface">
+      <section className="overflow-x-auto rounded-[8px] border border-border bg-surface">
         <div className="border-b border-border px-3 py-3">
           <h2 className="text-[14px] font-semibold">Invoice sales sources</h2>
           <p className="mt-1 text-[12px] text-muted-foreground">
@@ -457,7 +457,7 @@ function Workpaper({ value, ...controls }: { readonly value: BasWorkpaper } & Ba
           </div>
         )}
       </section>
-      <section className="overflow-x-auto rounded-[20px] border border-border bg-surface">
+      <section className="overflow-x-auto rounded-[8px] border border-border bg-surface">
         <div className="flex items-center justify-between border-b border-border px-3 py-3">
           <div>
             <h2 className="text-[14px] font-semibold">Reviewed source documents</h2>

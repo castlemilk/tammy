@@ -1,5 +1,5 @@
-import { ArrowRight, ChevronRight, FilePlus2, FileText } from "lucide-react";
 import { api } from "./api";
+import { ArrowRight, ChevronRight, FilePlus2, FileText } from "./icons";
 import { formatAmount, sumAmounts } from "./money";
 import { AppLink } from "./shell";
 import { useRemote } from "./use-remote";

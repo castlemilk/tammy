@@ -11,7 +11,6 @@ import {
   GetOrganisationResponseSchema,
   OrganisationVerificationState,
 } from "@tammy/connect-client/tammy/v1/organisation_pb.js";
-import { AlertTriangle, LoaderCircle, RefreshCw } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type TammyConveyor, tammyConveyor } from "../conveyor/client";
 import type { DesktopLaunchScenario } from "../shared/launch-scenario";
@@ -23,6 +22,7 @@ import {
   type WorkspaceAccess,
 } from "./app-shell/router";
 import { SimulatorBanner } from "./app-shell/simulator-banner";
+import { AlertTriangle, LoaderCircle, RefreshCw } from "./components/icons";
 import { Button } from "./components/ui/button";
 import { ScreenHeading, SurfaceHeading } from "./components/workspace-primitives";
 import { ChartScreen } from "./features/accounting/chart-screen";

@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import { TammyWordmark } from "./brand";
+
 interface WorkspaceEntryLayoutProps {
   readonly children: ReactNode;
   readonly description: string;
@@ -24,18 +26,11 @@ export function WorkspaceEntryLayout({
       <div className="mx-auto grid w-full max-w-6xl gap-7 lg:grid-cols-[minmax(250px,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
         <aside className="flex min-w-0 flex-col justify-between gap-7 lg:py-5">
           <div>
-            <div className="flex items-center gap-3">
-              <span className="grid size-10 place-items-center rounded-xl bg-forest text-[15px] font-semibold text-primary-foreground">
-                t
-              </span>
-              <span className="font-serif text-[30px] font-bold tracking-[-0.045em] text-foreground">
-                tammy
-              </span>
+            <div className="flex items-center gap-3 text-foreground">
+              <TammyWordmark className="[&_.tm-wordmark]:h-7" label="tammy" />
             </div>
             <div className="mt-7 max-w-md lg:mt-16">
-              <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-forest">
-                Your local accounting desk
-              </p>
+              <p className="work-eyebrow text-muted-foreground">Your local accounting desk</p>
               <h2 className="mt-3 max-w-sm font-serif text-[26px] leading-[1.12] tracking-[-0.035em] text-foreground sm:text-[32px]">
                 Clear records, kept close.
               </h2>

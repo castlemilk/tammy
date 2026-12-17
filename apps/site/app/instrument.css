@@ -1,0 +1,789 @@
+/*
+  Instrument layer for Tammy site.
+  Source: the Tammy design system (Instrument direction): graphite and one
+  orange key, Geist for words, Geist Mono for figures, radii 2/4/8, flat
+  panels with a 1px rule, keycap buttons. Loaded after the surface's own
+  stylesheet so its tokens and rules win. Fonts are self-hosted (SIL OFL 1.1).
+*/
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/Geist-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono-Variable.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root,
+[data-theme="light"] {
+  --bg: #f4f4f1;
+  --surface: #ffffff;
+  --surface-sunken: #fafaf8;
+  --surface-chrome: #ecece8;
+  --surface-inverse: #1b1c1e;
+  --on-inverse: #ffffff;
+  --fg: #1b1c1e;
+  --fg-muted: #5e6166;
+  --rule: #d9dad6;
+  --rule-strong: #b9bbb6;
+  --border-control: #84878c;
+  --signal: #ff5a1f;
+  --on-signal: #1b1c1e;
+  --signal-edge: #b83c0f;
+  --signal-ink: #c2410c;
+  --positive: #1f7a4d;
+  --positive-surface: #e3f1e8;
+  --positive-ink: #1f6b45;
+  --warning-surface: #fff0d6;
+  --warning-ink: #7a4a00;
+  --danger: #b42318;
+  --danger-surface: #fdecea;
+  --focus-ring: #1b1c1e;
+  --scrim: rgba(27, 28, 30, 0.48);
+  --shadow-hairline: 0 1px 0 #d9dad6;
+  --shadow-raised: 0 1px 0 #b9bbb6, 0 1px 3px rgba(27, 28, 30, 0.06);
+  --shadow-overlay: 0 1px 0 #b9bbb6, 0 24px 48px rgba(27, 28, 30, 0.16);
+  --shadow-key: inset 0 -2px 0 rgba(0, 0, 0, 0.25);
+  --shadow-key-pressed: inset 0 2px 0 rgba(0, 0, 0, 0.18);
+}
+
+:root {
+  --space-0: 0px;
+  --space-0\.5: 2px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --radius-0: 0px;
+  --radius-chip: 2px;
+  --radius-control: 4px;
+  --radius-panel: 8px;
+  --duration-instant: 0ms;
+  --duration-fast: 120ms;
+  --duration-base: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+  --size-icon-sm: 16px;
+  --size-icon: 20px;
+  --size-icon-lg: 24px;
+  --size-control-sm: 32px;
+  --size-target: 44px;
+  --stroke-icon: 1.5px;
+  --rule-total: 2px;
+  --measure: 68ch;
+  --font-sans: Geist, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+/* ---- shared Instrument rules */
+html,
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  font-synthesis: none;
+}
+
+.tm-mark {
+  display: inline-block;
+  flex: none;
+  vertical-align: middle;
+}
+
+.tm-mark .tm-mark-key {
+  fill: currentColor;
+}
+
+.tm-mark .tm-mark-signal {
+  fill: var(--signal);
+}
+
+.tm-wordmark {
+  display: block;
+  height: 1em;
+  width: auto;
+}
+
+.tm-icon {
+  fill: none;
+}
+
+.tm-icon .tm-nav-accent {
+  display: none;
+  fill: var(--signal);
+  stroke: none;
+}
+
+.tm-sr-only {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+::selection {
+  background: var(--warning-surface);
+  color: var(--fg);
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+svg.tm-icon :is(path,
+line,
+polyline,
+polygon,
+circle,
+rect,
+ellipse):not(.tm-nav-accent) {
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  stroke-width: 1.5;
+  vector-effect: none;
+}
+
+/* Record states: an icon and a fixed word, never colour alone */
+/* ---- tammy site on Instrument */
+:root {
+  --tammy-font-body: var(--font-sans);
+  --tammy-font-display: var(--font-sans);
+  --tammy-font-mono: var(--font-mono);
+  --tammy-radius-control: 4px;
+  --tammy-radius-surface: 8px;
+  --tammy-radius-arrival: 8px;
+  --gamma-radius-pill: 2px;
+  --gamma-focus-ring: 0 0 0 2px var(--surface), 0 0 0 4px var(--focus-ring);
+}
+
+.landing {
+  --l-r-chip: 2px;
+  --l-r-control: 4px;
+  --l-r-surface: 8px;
+  --l-r-arrival: 8px;
+  --l-sans: var(--font-sans);
+  --l-serif: var(--font-sans);
+  --l-mono: var(--font-mono);
+  --l-accent: var(--signal-ink);
+  --l-focus: var(--focus-ring);
+  --l-shadow-sheet: var(--shadow-raised);
+  --l-shadow-lift: var(--shadow-overlay);
+  --l-sage-edge: var(--rule);
+  --l-apricot-soft: var(--surface-chrome);
+  --l-butter-soft: var(--warning-surface);
+  font-family: var(--font-sans);
+}
+
+/* dark bands: graphite ground, the orange reads lighter */
+.landing .lp-section[data-tone="ink"],
+.landing .lp-section[data-tone="forest"],
+.landing .lp-section[data-tone="deep"] {
+  --l-ground: var(--surface-inverse);
+  --l-text: #ecece8;
+  --l-text-muted: #a3a6ab;
+  --l-hairline: #3a3c40;
+  --l-on-deep: #ecece8;
+  --l-on-deep-muted: #a3a6ab;
+  --l-on-deep-rule: #3a3c40;
+  --l-deep-raised: #232427;
+  --l-accent: #ff8a5c;
+  --l-focus: #ecece8;
+}
+
+.landing .lp-section[data-tone="sage"],
+.landing .lp-section[data-tone="oat"] {
+  --l-ground: var(--surface-chrome);
+  --l-hairline: var(--rule-strong);
+}
+
+.landing .lp-section[data-tone="draft"] {
+  --l-ground: var(--warning-surface);
+}
+
+/* type: Geist display, tight tracking; display sizes only here on the site */
+.landing :where(h1,
+h2,
+h3,
+h4) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+}
+
+.lp-h1 {
+  letter-spacing: -0.045em;
+  line-height: 0.96;
+}
+
+.lp-h2 {
+  letter-spacing: -0.04em;
+  line-height: 1.04;
+}
+
+.lp-h3 {
+  letter-spacing: -0.025em;
+}
+
+.lp-app-title,
+.lp-hero-card-title--serif,
+.lp-hero-note-claim,
+.lp-workflow-serif,
+.lp-invoicing-statement,
+.lp-features-ov-sheet-title,
+.lp-features-also-item dt,
+.lp-bas-ato,
+.lp-integrations-readout-title,
+.lp-integrations-cannot,
+.lp-tools-name,
+.lp-journal-guide-title,
+.lp-answers-q {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.lp-gst-line,
+.lp-num,
+.landing [data-num],
+.landing td[data-num],
+.landing .lp-table td {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tools-shell :is(h1,
+h2) {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+}
+
+.tools-shell h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.tools-result-list dd,
+.tools-date-result,
+.tools-check-result,
+.blog-feature-ledger strong,
+.blog-story-figure > strong,
+.blog-feature-key-figure > strong,
+.blog-story-copy .tammy-mdx-formula-expression,
+.blog-story-copy .tammy-mdx-scenario-data dd {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.blog-index-intro h1,
+.blog-story-copy blockquote,
+.blog-story-copy .tammy-mdx-example h3,
+.blog-story-copy .tammy-mdx-callout-title,
+.blog-story-copy .tammy-mdx-scenarios-heading h3,
+.blog-story-copy .tammy-mdx-review-heading h3,
+.tools-form-section legend,
+.tools-quote-paper-header h2,
+.tools-checker-header h2,
+.tools-library-empty h3 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* brand */
+.tammy-brand {
+  font: 600 24px/1 var(--font-sans);
+  color: var(--fg);
+  gap: 0;
+}
+
+.tammy-brand .tm-wordmark {
+  height: 24px;
+}
+
+.tammy-brand:hover {
+  color: var(--fg);
+}
+
+.tammy-brand:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 4px;
+}
+
+.lp-workflow-wordmark {
+  display: inline-flex;
+  color: var(--fg);
+  font-size: 18px;
+  padding: 4px 8px 6px;
+}
+
+/* buttons: the primary action is the orange key, graphite text */
+.lp-btn {
+  border-radius: var(--radius-control);
+  font: 600 0.9375rem/1 var(--font-sans);
+  letter-spacing: 0;
+  min-height: 48px;
+}
+
+.lp-btn--solid,
+.lp-workflow-btn[data-tone="solid"] {
+  background: var(--signal);
+  color: var(--on-signal);
+  border-color: var(--signal-edge);
+  box-shadow: var(--shadow-key);
+}
+
+.lp-btn--solid:hover {
+  background: color-mix(in srgb, var(--signal) 88%, #ffffff);
+}
+
+.lp-btn--solid:active {
+  box-shadow: var(--shadow-key-pressed);
+  translate: 0 1px;
+}
+
+.lp-btn--light {
+  background: #ecece8;
+  color: var(--fg);
+  box-shadow: var(--shadow-key);
+}
+
+.lp-btn--outline {
+  border-color: var(--border-control);
+  color: var(--l-text);
+}
+
+.lp-section[data-tone="ink"] .lp-btn--outline,
+.lp-section[data-tone="deep"] .lp-btn--outline,
+.lp-section[data-tone="forest"] .lp-btn--outline {
+  border-color: #7e8187;
+}
+
+.lp-btn--ghost {
+  border-color: var(--rule-strong);
+}
+
+.lp-workflow-btn {
+  border-radius: var(--radius-control);
+}
+
+.lp-workflow-key {
+  font-family: var(--font-mono);
+  font-size: 0.85em;
+  font-weight: 500;
+  padding: 1px 6px;
+  border: 1px solid var(--border-control);
+  border-radius: var(--radius-chip);
+  box-shadow: inset 0 -1px 0 var(--border-control);
+  background: var(--surface);
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.lp-link {
+  color: var(--l-text);
+  text-decoration-color: var(--l-accent);
+}
+
+/* chips: record states as icon + word, radius 2 */
+.lp-pill {
+  border-radius: var(--radius-chip);
+  font: 500 0.75rem/1.4 var(--font-sans);
+  letter-spacing: 0.01em;
+  padding: 3px 8px 3px 6px;
+  border-color: var(--border-control);
+  background: var(--surface);
+  color: var(--fg);
+}
+
+.lp-pill[data-tone="ok"] {
+  background: var(--positive-surface);
+  color: var(--positive-ink);
+  border-color: transparent;
+}
+
+.lp-pill[data-tone="warn"] {
+  background: var(--warning-surface);
+  color: var(--warning-ink);
+  border-color: transparent;
+}
+
+.lp-pill[data-tone="deep"] {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  border-color: transparent;
+}
+
+.lp-pill-dot {
+  border-radius: 1px;
+}
+
+/* surfaces: flat panels, one rule */
+.lp-window {
+  border-radius: var(--radius-panel);
+  border: 1px solid var(--rule-strong);
+  box-shadow: var(--shadow-overlay);
+  background: var(--surface);
+}
+
+.lp-window-bar {
+  background: var(--surface-chrome);
+  border-bottom: 1px solid var(--rule);
+}
+
+.lp-workflow-rail {
+  background: var(--surface-sunken);
+  border-right: 1px solid var(--rule);
+}
+
+.lp-workflow-rail-item {
+  border-radius: var(--radius-control);
+}
+
+.lp-workflow-rail-item[data-current] {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+  font-weight: 600;
+}
+
+.lp-workflow-rail-item[data-current] .tm-nav-accent {
+  display: inline;
+}
+
+.lp-app-eyebrow,
+.lp-window-label,
+.lp-workflow-where span,
+.lp-workflow-filekind {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.lp-table thead th,
+.lp-table th[scope="col"] {
+  font-family: var(--font-mono);
+  font-weight: 500;
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+.lp-hero-card,
+.lp-workflow-card {
+  border-radius: var(--radius-panel);
+  box-shadow: none;
+}
+
+/* header and nav */
+.lp-header {
+  background: color-mix(in srgb, var(--bg) 92%, transparent);
+  border-bottom: 1px solid var(--rule);
+}
+
+.lp-header-nav a {
+  color: var(--fg);
+  font-weight: 500;
+}
+
+.lp-header-nav a[aria-current] {
+  text-decoration: underline 2px var(--signal);
+  text-underline-offset: 6px;
+}
+
+/* tools, guides and journal pages share the shell */
+.tools-shell {
+  --t-body: var(--font-sans);
+  --t-display: var(--font-sans);
+}
+
+.tools-shell button,
+.tools-shell input,
+.tools-shell select,
+.tools-shell textarea {
+  border-radius: var(--radius-control);
+}
+
+.tools-shell input:focus-visible,
+.tools-shell select:focus-visible,
+.tools-shell textarea:focus-visible,
+.tools-shell button:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.primary-link,
+.tools-primary-link,
+.tools-download,
+.tools-checker-actions button:first-child {
+  background: var(--signal) !important;
+  color: var(--on-signal) !important;
+  border: 1px solid var(--signal-edge) !important;
+  box-shadow: var(--shadow-key);
+  border-radius: var(--radius-control) !important;
+  font-weight: 600;
+}
+
+.tools-library-filter[aria-pressed="true"],
+.blog-story-copy .tammy-mdx-scenario-options button[aria-pressed="true"] {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+.skip-link {
+  background: var(--surface-inverse);
+  color: var(--on-inverse);
+}
+
+/* Every amount in Geist Mono, tabular, right aligned where it sits in a column */
+.tools-result-list dd,
+.tools-result-total dd,
+.tabular-nums,
+[class~="tabular-nums"],
+.lp-amount,
+.lp-tools-fig,
+.lp-trace-target,
+.lp-gst-fig,
+.lp-journal-figure,
+.lp-bench-bar-amount,
+.lp-bench-flash,
+.lp-invoicing-ink,
+td.text-right,
+th.text-right,
+.text-right.align-middle {
+  font-family: var(--font-mono) !important;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.tools-result-list dd {
+  font-weight: 500;
+}
+
+.tm-wordmark-lockup {
+  display: inline-flex;
+  align-items: center;
+}
+
+/* Older vector art and photos stay in graphite until their Instrument redraws land.
+   The Journal art and the footer plate are already redrawn, so they keep their orange key. */
+img[src^="/assets/"]:not([src^="/assets/journal-"]):not([src^="/assets/footer-"]) {
+  filter: grayscale(1) contrast(1.04);
+}
+
+.lp-workflow-wordmark .tm-mark {
+  width: 1em;
+  height: 1em;
+  margin-right: 6px;
+}
+
+/* ---- site footer: links and small print over Plate 01, the salt lake.
+   Colours are the plate's own ground, checked at 4.5:1 or better over every
+   frame of the loop behind the text. */
+.tm-art-footer {
+  --ftr-ground: #121314;
+  --ftr-fg: #ecece8;
+  --ftr-muted: #a3a6ab;
+  --ftr-rule: #2e3033;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--ftr-ground);
+  color: var(--ftr-fg);
+  font-family: var(--font-sans);
+}
+
+.tm-art-footer[data-tone="light"] {
+  --ftr-ground: #f4f4f1;
+  --ftr-fg: #1b1c1e;
+  --ftr-muted: #5e6166;
+  --ftr-rule: #d9dad6;
+}
+
+.tm-art-footer-scene {
+  grid-area: 1 / 1;
+  align-self: end;
+  line-height: 0;
+}
+
+.tm-art-footer-scene :is(video, img) {
+  display: block;
+  width: 100%;
+  height: max(560px, 65.1vw);
+  object-fit: cover;
+  object-position: 70% 100%;
+  pointer-events: none;
+}
+
+.tm-art-footer-still {
+  display: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tm-art-footer-motion {
+    display: none !important;
+  }
+
+  .tm-art-footer-still {
+    display: block !important;
+  }
+}
+
+.tm-art-footer-content {
+  grid-area: 1 / 1;
+  align-self: start;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 1312px;
+  margin-inline: auto;
+  padding: 56px clamp(24px, 5vw, 64px) 330px;
+}
+
+.tm-art-footer-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 40px clamp(32px, 6vw, 96px);
+}
+
+.tm-art-footer-brand {
+  display: flex;
+  flex: 1 1 300px;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 420px;
+}
+
+.tm-art-footer .tammy-brand,
+.tm-art-footer .tammy-brand:hover {
+  align-self: flex-start;
+  color: var(--ftr-fg);
+}
+
+.tm-art-footer p {
+  margin: 0;
+}
+
+.tm-art-footer-brand p {
+  color: var(--ftr-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.tm-art-footer-nav {
+  display: flex;
+  flex: 999 1 520px;
+  flex-wrap: wrap;
+  gap: 28px 24px;
+}
+
+.tm-art-footer-nav > div {
+  display: flex;
+  flex: 1 1 150px;
+  flex-direction: column;
+}
+
+.tm-art-footer-nav h2 {
+  margin: 0 0 8px;
+  color: var(--ftr-muted);
+  font: 500 11px/1.3 var(--font-mono);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tm-art-footer-nav ul {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tm-art-footer-nav a {
+  display: flex;
+  align-items: center;
+  min-height: 32px;
+  color: var(--ftr-fg);
+  font-size: 15px;
+  text-decoration: none;
+}
+
+.tm-art-footer-nav a:hover {
+  color: var(--ftr-fg);
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.tm-art-footer :where(a):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.tm-art-footer-legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px 32px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ftr-rule);
+  color: var(--ftr-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.tm-art-footer-note {
+  max-width: 62ch;
+}
+
+.tm-art-footer-plate {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tm-art-footer p.tm-art-footer-statement {
+  max-width: 15em;
+  margin-top: 4px;
+  color: var(--ftr-fg);
+  font-size: clamp(40px, 4.45vw, 64px);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.045em;
+}
+
+@media print {
+  .tm-art-footer {
+    display: none !important;
+  }
+}

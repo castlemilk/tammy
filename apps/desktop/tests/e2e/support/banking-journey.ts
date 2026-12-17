@@ -123,7 +123,7 @@ export async function runBankingReviewJourney(
     expect(reviewBounds.x).toBeGreaterThanOrEqual(listBounds.x + listBounds.width);
     await expect(
       page.getByRole("region", { name: "Reconciliation summary", exact: true }),
-    ).toHaveCSS("background-color", "rgb(231, 237, 226)");
+    ).toHaveCSS("background-color", "rgb(236, 236, 232)");
   }
   await reference.fill("Cancelled synthetic reference");
   if (bankingCapturePhase !== "before") {

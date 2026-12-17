@@ -1,7 +1,7 @@
 import { calculateInvoice, formatAud } from "@tammy/invoices/model";
-import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { ChevronLeft, ChevronRight, RefreshCw } from "../../components/icons";
 import { WorkFilters, WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
