@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", title: "Simpler BAS GST workpaper | Tammy", url: "/tools/bas-workpaper" },
 };
 export default function BasWorkpaperPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Simpler BAS workpaper" />
+  return <ToolsShell path="/tools/bas-workpaper">
+    <ToolsBreadcrumb current="Simpler BAS workpaper" path="/tools/bas-workpaper" />
     <header className="tools-page-heading">
       <p className="tools-overline">Free Australian GST preparation</p>
       <h1>Prepare the figures. Keep the evidence.</h1>

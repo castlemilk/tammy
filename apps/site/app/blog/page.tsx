@@ -1,7 +1,7 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 /* oxlint-disable next/no-img-element -- Static abstract vector artwork. */
 import type { Metadata } from "next";
-import { ToolsShell, origin } from "../../components/tools-shell";
+import { SiteBreadcrumb, ToolsShell, origin } from "../../components/tools-shell";
 import { blogPath, blogPosts } from "../../lib/blog/posts";
 
 export const metadata: Metadata = {
@@ -18,10 +18,8 @@ const lead = blogPosts[0];
 const others = blogPosts.slice(1);
 
 export default function BlogPage() {
-  return <ToolsShell section="journal">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Journal</span>
-    </nav>
+  return <ToolsShell section="journal" path="/blog">
+    <SiteBreadcrumb current="Journal" />
     <header className="blog-index-intro">
       <div><h1>Tammy Journal</h1></div>
       <p>Australian accounting guides and worked examples, with sources you can check.</p>

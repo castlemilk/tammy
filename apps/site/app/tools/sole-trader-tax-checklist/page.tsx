@@ -10,8 +10,8 @@ export const metadata: Metadata = {
   openGraph: { type: "website", title: "Sole trader tax preparation | Tammy", url: "/tools/sole-trader-tax-checklist" },
 };
 export default function TaxReturnChecklistPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Sole trader tax checklist" />
+  return <ToolsShell path="/tools/sole-trader-tax-checklist">
+    <ToolsBreadcrumb current="Sole trader tax checklist" path="/tools/sole-trader-tax-checklist" />
     <header className="tools-page-heading"><p className="tools-overline">Free tax preparation resource</p>
       <h1>Organise the tax return before you open myTax.</h1>
       <p>Work through the business records and review steps for an Australian sole trader&apos;s individual income-tax return.</p>

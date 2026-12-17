@@ -1,6 +1,7 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 /* oxlint-disable next/no-img-element -- The reduced-motion still is a committed local WebP; Vinext needs no image loader. */
 import { publicContent } from "../content/public-content.generated";
+import { footerGroups } from "../lib/site-nav";
 import { SiteBrand } from "./site-brand";
 
 const { identity } = publicContent;
@@ -13,37 +14,6 @@ const PLATES: Record<Tone, { readonly name: string; readonly media: string }> = 
   dark: { name: "Plate 01 · Salt lake, blue hour", media: "/assets/footer-art-dark" },
   light: { name: "Plate 01 · Salt lake, first light", media: "/assets/footer-art-light" },
 };
-
-function groups(home: string) {
-  return [
-    {
-      title: "Tammy for Mac",
-      links: [
-        { href: `${home}#workflow`, label: "How it works" },
-        { href: `${home}#features`, label: "Features" },
-        { href: `${home}#privacy-first`, label: "Privacy and encryption" },
-        { href: `${home}#questions`, label: "Questions" },
-      ],
-    },
-    {
-      title: "Free to use",
-      links: [
-        { href: "/tools", label: "All free tools" },
-        { href: "/guides", label: "Guides" },
-        { href: "/blog", label: "Journal" },
-        { href: "/rss.xml", label: "Journal RSS" },
-      ],
-    },
-    {
-      title: "The small print",
-      links: [
-        { href: "/privacy", label: "Privacy policy" },
-        { href: "/support", label: "Support" },
-        { href: `${home}#availability`, label: "Release status" },
-      ],
-    },
-  ] as const;
-}
 
 /**
  * The site footer: links and small print set over a looping salt lake scene.
@@ -94,7 +64,7 @@ export function ArtFooter({
             <p>Private accounting for Australian businesses, kept on your Mac.</p>
           </div>
           <nav className="tm-art-footer-nav" aria-label="Footer navigation">
-            {groups(onHome ? "" : "/").map((group) => (
+            {footerGroups(onHome).map((group) => (
               <div key={group.title}>
                 <h2>{group.title}</h2>
                 <ul>

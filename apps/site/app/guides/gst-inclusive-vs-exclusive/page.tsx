@@ -1,6 +1,6 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
 import type { Metadata } from "next";
-import { ToolsShell } from "../../../components/tools-shell";
+import { SiteBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 import { GuideStructuredData } from "../../../components/guide-structured-data";
 
 export const metadata: Metadata = {
@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function GstGuidePage() {
-  return <ToolsShell section="guides">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><span aria-current="page">GST inclusive vs exclusive</span></nav>
+  return <ToolsShell section="guides" path="/guides/gst-inclusive-vs-exclusive">
+    <SiteBreadcrumb trail={[{ href: "/guides", label: "Guides" }]} current="GST inclusive vs exclusive" />
     <article className="tools-editorial">
       <header className="tools-editorial-heading">
         <p className="tools-overline">Australian GST explained</p>

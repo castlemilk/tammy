@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function ProfitMarginCalculatorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Profit margin calculator" />
+  return <ToolsShell path="/tools/profit-margin-calculator">
+    <ToolsBreadcrumb current="Profit margin calculator" path="/tools/profit-margin-calculator" />
     <header className="tools-page-heading">
       <p className="tools-overline">Pricing and profitability</p>
       <h1>A better sense of the margin.</h1>
