@@ -1,0 +1,55 @@
+#!/bin/sh
+# Opt-in only. Test the commit being pushed, not another branch or uncommitted work.
+set -eu
+target=
+while read -r local_ref local_oid remote_ref remote_oid; do
+  case "$remote_ref" in
+    refs/heads/*) ;;
+    *) continue ;;
+  esac
+  [ "$local_ref" != "(delete)" ] || continue
+  if [ "$local_oid" != "$(git rev-parse --verify HEAD)" ]; then
+    echo "Tammy: run this push in a worktree checked out at $local_oid." >&2
+    exit 1
+  fi
+  target=$local_oid
+done
+[ -n "$target" ] || exit 0
+
+# Tests create their own Git repositories. Never leak this worktree's Git context.
+git_vars=$(git rev-parse --local-env-vars)
+unset $git_vars
+
+platform=$(uname -s)
+if [ "$platform" = Darwin ]; then
+  # macOS exports /var/folders/... via a symlink. Keep the selected private
+  # directory but use its physical path before creating any test fixtures.
+  TMPDIR=$(CDPATH= cd -P "${TMPDIR:-/tmp}" && pwd -P)
+  export TMPDIR
+fi
+node scripts/check-clean-tree.mjs
+pnpm check:toolchain
+TAMMY_EVIDENCE_SUBJECT_REVISION="$target" pnpm proto:descriptors:verify
+pnpm lint
+if [ "$platform" = Darwin ] && [ "$(uname -m)" = arm64 ]; then
+  # The local Go suite authenticates this network-disabled simulator fixture.
+  pnpm sbr-helper:build
+  pnpm test
+  # Exercise this revision's core rather than an old binary from another branch.
+  unset TAMMY_CORE_BINARY
+  pnpm core:build
+  pnpm web:test
+else
+  # pnpm test includes the macOS packager's /usr/bin/plutil fixtures.
+  node --test scripts/ci-feedback.test.mjs scripts/check-foundation-evidence.test.mjs scripts/verify-descriptor-evidence.test.mjs scripts/site-ci.test.mjs
+  go test ./services/core/...
+  pnpm --filter @tammy/invoices test
+  pnpm --filter @tammy/reporting test
+  pnpm --filter @tammy/local-api test
+  pnpm desktop:test
+  pnpm --dir apps/web test
+  pnpm --dir apps/web exec node --import tsx --test 'server/*.test.mjs'
+fi
+pnpm --dir apps/site test
+node scripts/check-clean-tree.mjs
+test "$target" = "$(git rev-parse --verify HEAD)"
