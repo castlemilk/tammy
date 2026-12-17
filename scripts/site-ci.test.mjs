@@ -467,3 +467,34 @@ test("the Vercel summary distinguishes publication from failed or absent accepta
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test("sparse checkout covers the exporter, workflow and test inputs", async () => {
+  const { SOURCE_PATHS } = await import("./site-release.mjs");
+  const checkout = named(verifySteps, "Check out source");
+  const dirs = checkout.split("sparse-checkout: |\n")[1].trim().split(/\s+/);
+  for (const file of [...SOURCE_PATHS, ".github/workflows/tammy-site.yml", "scripts/site-ci.test.mjs"]) {
+    // Cone mode also includes every file in the repository root.
+    if (file.includes("/") || file === "patches")
+      assert.ok(dirs.some((dir) => file === dir || file.startsWith(dir + "/")), file);
+  }
+});
+
+test("only an explicit master Vercel-only release skips Worker preparation", () => {
+  const only = expression(/VERCEL_ONLY: \$\{\{ (.+) \}\}/.exec(verifyJob)[1]);
+  for (const event_name of ["push", "pull_request", "workflow_dispatch"])
+    for (const ref of ["refs/heads/master", "refs/heads/feature"])
+      for (const deploy_vercel of [true, false])
+        for (const deploy_cloudflare of [true, false])
+          assert.equal(
+            only({ event_name, ref }, { deploy_vercel, deploy_cloudflare }),
+            event_name === "workflow_dispatch" && ref === "refs/heads/master" &&
+              deploy_vercel && !deploy_cloudflare,
+          );
+  const start = verifySteps.findIndex((step) => step.name === "Export the exact checked-out source and workspace dependencies");
+  assert.ok(start > verifySteps.findIndex((step) => step.name === "Retain the Vercel preparation artifact"));
+  for (const [index, step] of verifySteps.entries()) {
+    const worker = index >= start && step.name !== "Record the preparation boundary";
+    assert.equal(/^ +if: env.VERCEL_ONLY != 'true'$/m.test(step.text), worker, step.name);
+    if (!worker) assert.doesNotMatch(step.text, /tammy-(site|cloudflare)-source|^ +if:/m);
+  }
+});

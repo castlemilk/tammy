@@ -62,6 +62,9 @@ jobs:
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
     runs-on: [self-hosted, linux, ARM64, tammy-linux-ci]
     timeout-minutes: 30
+    env:
+      # A manual tammy.tax-only release needs no Worker artifacts.
+      VERCEL_ONLY: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master' && inputs.deploy_vercel && !inputs.deploy_cloudflare }}
     steps:
       - name: Verify Cuttlefish Linux runner identity
         shell: bash
@@ -78,6 +81,13 @@ jobs:
         uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
         with:
           persist-credentials: false
+          # Cone mode includes root lockfiles, workspace and toolchain inputs.
+          sparse-checkout: |
+            .github/workflows
+            apps/site
+            packages/invoices
+            patches
+            scripts
       - name: Use pinned Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
@@ -90,85 +100,35 @@ jobs:
           corepack prepare pnpm@11.15.0 --activate
       - name: Release preparation and provenance tests
         run: node --test scripts/site-release.test.mjs scripts/site-ci.test.mjs
-      - name: Export the exact checked-out source and workspace dependencies
-        run: node scripts/site-release.mjs prepare --output "$RUNNER_TEMP/tammy-site-source"
-      - name: Install site dependencies from lockfile
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm install --frozen-lockfile --filter sites-project...
-      - name: Site typecheck
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir apps/site typecheck
-      - name: Site lint
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir apps/site lint
-      - name: Shared invoice package typecheck
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir packages/invoices typecheck
-      - name: Invoice and quote PDF model tests
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir packages/invoices test
-      - name: Site tests
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir apps/site test
-      - name: Editorial MDX prose audit
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir apps/site editorial:lint
-      - name: SEO and canonical audit
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm --dir apps/site seo:check
-      - name: Sites publication preflight contract tests
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: node --test apps/site/scripts/live-site-preflight.test.mjs apps/site/scripts/verify-direct-deployment.test.mjs
-      - name: Build and stage the Worker from the exported source
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: pnpm build
-      - name: Verify source and Worker provenance
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: node scripts/site-release.mjs verify
-      - name: Bundle source, Worker output and provenance
-        working-directory: ${{ runner.temp }}/tammy-site-source
-        run: node scripts/site-release.mjs bundle --output "$RUNNER_TEMP/tammy-site-artifact"
-      - name: Retain deployment preparation artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: tammy-site-preparation-${{ github.sha }}
-          path: ${{ runner.temp }}/tammy-site-artifact/
-          # Includes dist/.openai/hosting.json; the bundle excludes credentials,
-          # Git metadata, dependency stores and node_modules.
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
-      - name: Export a separate direct Cloudflare source candidate
-        run: node scripts/site-release.mjs prepare --target cloudflare --output "$RUNNER_TEMP/tammy-cloudflare-source"
-      - name: Install direct Worker dependencies without deployment credentials
-        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
-        run: pnpm install --frozen-lockfile --filter sites-project...
-      - name: Build and verify the direct Worker
-        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
-        run: |
-          pnpm build
-          node scripts/site-release.mjs verify
-      - name: Validate the direct Worker with Wrangler without deployment credentials
-        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
-        run: node scripts/site-release.mjs cloudflare-dry-run --output "$RUNNER_TEMP/tammy-cloudflare-dry-run"
-      - name: Bundle the direct Worker source, build and dry-run evidence
-        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
-        run: |
-          node scripts/site-release.mjs bundle --output "$RUNNER_TEMP/tammy-cloudflare-artifact"
-          cp "$RUNNER_TEMP/tammy-cloudflare-dry-run/dry-run-record.json" "$RUNNER_TEMP/tammy-cloudflare-artifact/dry-run-record.json"
-      - name: Retain the direct Cloudflare preparation artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
-        with:
-          name: tammy-cloudflare-preparation-${{ github.sha }}
-          path: ${{ runner.temp }}/tammy-cloudflare-artifact/
-          include-hidden-files: true
-          if-no-files-found: error
-          retention-days: 14
       - name: Export a separate Vercel static candidate
         run: node scripts/site-release.mjs prepare --target vercel --output "$RUNNER_TEMP/tammy-vercel-source"
       - name: Install Vercel candidate dependencies without deployment credentials
         working-directory: ${{ runner.temp }}/tammy-vercel-source
         run: pnpm install --frozen-lockfile --filter sites-project...
+      - name: Site typecheck
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir apps/site typecheck
+      - name: Site lint
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir apps/site lint
+      - name: Shared invoice package typecheck
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir packages/invoices typecheck
+      - name: Invoice and quote PDF model tests
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir packages/invoices test
+      - name: Site tests
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir apps/site test
+      - name: Editorial MDX prose audit
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir apps/site editorial:lint
+      - name: SEO and canonical audit
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: pnpm --dir apps/site seo:check
+      - name: Sites publication preflight contract tests
+        working-directory: ${{ runner.temp }}/tammy-vercel-source
+        run: node --test apps/site/scripts/live-site-preflight.test.mjs apps/site/scripts/verify-direct-deployment.test.mjs
       - name: Build and verify the Vercel static export
         working-directory: ${{ runner.temp }}/tammy-vercel-source
         run: |
@@ -186,6 +146,68 @@ jobs:
           include-hidden-files: true
           if-no-files-found: error
           retention-days: 14
+      - name: Export the exact checked-out source and workspace dependencies
+        if: env.VERCEL_ONLY != 'true'
+        run: node scripts/site-release.mjs prepare --output "$RUNNER_TEMP/tammy-site-source"
+      - name: Install site dependencies from lockfile
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-site-source
+        run: pnpm install --frozen-lockfile --filter sites-project...
+      - name: Build and stage the Worker from the exported source
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-site-source
+        run: pnpm build
+      - name: Verify source and Worker provenance
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-site-source
+        run: node scripts/site-release.mjs verify
+      - name: Bundle source, Worker output and provenance
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-site-source
+        run: node scripts/site-release.mjs bundle --output "$RUNNER_TEMP/tammy-site-artifact"
+      - name: Retain deployment preparation artifact
+        if: env.VERCEL_ONLY != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: tammy-site-preparation-${{ github.sha }}
+          path: ${{ runner.temp }}/tammy-site-artifact/
+          # Includes dist/.openai/hosting.json; the bundle excludes credentials,
+          # Git metadata, dependency stores and node_modules.
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
+      - name: Export a separate direct Cloudflare source candidate
+        if: env.VERCEL_ONLY != 'true'
+        run: node scripts/site-release.mjs prepare --target cloudflare --output "$RUNNER_TEMP/tammy-cloudflare-source"
+      - name: Install direct Worker dependencies without deployment credentials
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
+        run: pnpm install --frozen-lockfile --filter sites-project...
+      - name: Build and verify the direct Worker
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
+        run: |
+          pnpm build
+          node scripts/site-release.mjs verify
+      - name: Validate the direct Worker with Wrangler without deployment credentials
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
+        run: node scripts/site-release.mjs cloudflare-dry-run --output "$RUNNER_TEMP/tammy-cloudflare-dry-run"
+      - name: Bundle the direct Worker source, build and dry-run evidence
+        if: env.VERCEL_ONLY != 'true'
+        working-directory: ${{ runner.temp }}/tammy-cloudflare-source
+        run: |
+          node scripts/site-release.mjs bundle --output "$RUNNER_TEMP/tammy-cloudflare-artifact"
+          cp "$RUNNER_TEMP/tammy-cloudflare-dry-run/dry-run-record.json" "$RUNNER_TEMP/tammy-cloudflare-artifact/dry-run-record.json"
+      - name: Retain the direct Cloudflare preparation artifact
+        if: env.VERCEL_ONLY != 'true'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: tammy-cloudflare-preparation-${{ github.sha }}
+          path: ${{ runner.temp }}/tammy-cloudflare-artifact/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 14
       - name: Record the preparation boundary
         shell: bash
         run: |
@@ -193,7 +215,7 @@ jobs:
             printf '## Tammy release preparation\n\n'
             printf 'Source commit: %s\n\n' "$GITHUB_SHA"
             printf 'Cuttlefish runner: %s (%s / %s)\n\n' "$RUNNER_NAME" "$RUNNER_OS" "$RUNNER_ARCH"
-            printf 'Separate Sites and direct Cloudflare artifacts contain their source closure, Worker output and provenance.\n\n'
+            printf 'Each prepared target has its own verified source, build and provenance.\n\n'
             printf 'This job does not publish. The separate Cloudflare and Vercel deployment jobs are restricted to trusted master runs. Only the Vercel job changes what tammy.tax serves; neither publishes through Sites.\n'
           } >> "$GITHUB_STEP_SUMMARY"
 
