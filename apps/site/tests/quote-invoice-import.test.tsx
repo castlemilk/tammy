@@ -40,17 +40,20 @@ describe("anonymous quote to editable invoice", () => {
     const json = serializeQuoteDraft(quote);
     choose(json);
     const review = await screen.findByRole("region", { name: "Review quote" });
-    expect(document.activeElement).toBe(review);
+    expect(document.activeElement).toBe(button("Cancel"));
     expect(review.textContent).toContain("QUO-014");
-    expect(review.textContent).toContain("$248.02 total · $18.00 GST");
+    expect(within(review).getByText("31 Oct 2026").getAttribute("datetime")).toBe("2026-10-31");
+    expect(within(review).getByText("$248.02").classList.contains("tabular-nums")).toBe(true);
+    expect(within(review).getByText("$18.00").classList.contains("tabular-nums")).toBe(true);
     expect(field("Customer or business name *").value).toBe("Old customer");
-    fireEvent.click(button("Cancel"));
+    fireEvent.keyDown(button("Cancel"), { key: "Escape" });
     expect(field("Invoice number *").value).toBe("INV-009");
     expect(field("Payment instructions").value).toBe("Previous reference");
     expect(document.activeElement).toBe(button("Start from a quote"));
 
     choose(json);
     fireEvent.click(await screen.findByRole("button", { name: "Use quote details" }));
+    expect(document.activeElement).toBe(field("Invoice number *"));
     expect(field("Business name *").value).toBe(quote.sellerName);
     expect(field("ABN *").value).toBe("51824753556");
     expect(field("Customer or business name *").value).toBe(quote.customerName);
@@ -67,6 +70,18 @@ describe("anonymous quote to editable invoice", () => {
     expect(preview.getByText("$182.01")).toBeTruthy();
     fireEvent.click(button("Download invoice PDF"));
     expect(screen.getByText(/number.*required/i)).toBeTruthy();
+  });
+
+  it("Escape cancels from the replace action without applying quote details", async () => {
+    render(<InvoiceGenerator />);
+    fill("Invoice number *", "INV-888");
+    choose(serializeQuoteDraft(quote));
+    const replace = await screen.findByRole("button", { name: "Use quote details" });
+    replace.focus();
+    fireEvent.keyDown(replace, { key: "Escape" });
+    expect(screen.queryByRole("region", { name: "Review quote" })).toBeNull();
+    expect(field("Invoice number *").value).toBe("INV-888");
+    expect(document.activeElement).toBe(button("Start from a quote"));
   });
 
   it("does not invent a seller ABN or charge GST on a non-registered quote", async () => {

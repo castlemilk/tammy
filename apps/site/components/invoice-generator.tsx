@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { InvoiceDraftData, InvoiceTaxTreatment } from "@tammy/invoices/model";
 import { calculateInvoice, formatAud, validateAbn, validateInvoiceDraft, validateInvoiceForIssue } from "@tammy/invoices/model";
 import { parseAudCents, parseQuantityMilli } from "../lib/tools/calculations";
@@ -41,6 +41,7 @@ export function InvoiceGenerator() {
   const [customerName, setCustomerName] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerAbn, setCustomerAbn] = useState("");
+  const invoiceNumberInput = useRef<HTMLInputElement>(null);
   const [number, setNumber] = useState("INV-001");
   const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -106,6 +107,7 @@ export function InvoiceGenerator() {
     setPaymentInstructions("");
     setPdfStatus("idle");
     setPdfMessage("");
+    invoiceNumberInput.current?.focus();
   }
 
   async function downloadPdf() {
@@ -170,7 +172,7 @@ export function InvoiceGenerator() {
 
       <fieldset className="tools-form-section"><legend>Invoice</legend>
         <div className="tools-form-three">
-          <label className="tools-field"><span>Invoice number *</span><input maxLength={40} value={number} onChange={e => setNumber(e.target.value)} /></label>
+          <label className="tools-field"><span>Invoice number *</span><input ref={invoiceNumberInput} maxLength={40} value={number} onChange={e => setNumber(e.target.value)} /></label>
           <label className="tools-field"><span>Issue date *</span><input type="date" value={issueDate} onChange={e => setIssueDate(e.target.value)} /><button className="tools-plain-action" type="button" onClick={() => setIssueDate(todayLocalIso())}>Use today</button></label>
           <label className="tools-field"><span>Due date *</span><input type="date" value={dueDate} min={issueDate || undefined} onChange={e => setDueDate(e.target.value)} /></label>
         </div>

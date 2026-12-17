@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent } from "react";
+import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { formatAud } from "@tammy/invoices/model";
 import { readQuoteDraft } from "../lib/tools/local-quote-draft";
 import { compileQuote, type QuoteInput } from "../lib/tools/quote";
@@ -10,6 +10,10 @@ export type InvoiceSource = Pick<QuoteInput,
   "sellerName" | "sellerAbn" | "sellerAddress" | "customerName" | "customerAddress" |
   "gstRegistered" | "lines"
 >;
+
+const reviewDate = new Intl.DateTimeFormat("en-AU", {
+  day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+});
 
 type Review = {
   source: InvoiceSource;
@@ -25,14 +29,14 @@ export function QuoteInvoiceImport({ disabled, onConfirm }: {
 }) {
   const fileInput = useRef<HTMLInputElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
-  const reviewPanel = useRef<HTMLElement>(null);
+  const cancel = useRef<HTMLButtonElement>(null);
   const [reading, setReading] = useState(false);
   const [review, setReview] = useState<Review | null>(null);
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
 
   useEffect(() => {
-    if (review) reviewPanel.current?.focus();
+    if (review) cancel.current?.focus();
   }, [review]);
 
   async function selectFile(event: ChangeEvent<HTMLInputElement>) {
@@ -67,6 +71,12 @@ export function QuoteInvoiceImport({ disabled, onConfirm }: {
     trigger.current?.focus();
   }
 
+  function cancelOnEscape(event: KeyboardEvent<HTMLButtonElement>) {
+    if (event.key !== "Escape") return;
+    event.preventDefault();
+    dismiss();
+  }
+
   return <div className="mb-4 grid min-w-0 gap-2 wrap-anywhere">
     <div className="flex flex-wrap items-center gap-2">
       <Button ref={trigger} variant="outline" size="sm" disabled={disabled} loading={reading}
@@ -78,21 +88,34 @@ export function QuoteInvoiceImport({ disabled, onConfirm }: {
       <span id="quote-file-hint" className="tools-help">Choose a Tammy draft JSON file, not a PDF.</span>
     </div>
     {error && <p className="tools-error" role="alert">{error} Your invoice hasn’t changed.</p>}
-    {review && <section ref={reviewPanel} tabIndex={-1} aria-label="Review quote" aria-describedby="quote-summary replace-warning"
-      className="grid min-w-0 gap-2 rounded-md border border-border p-3 text-sm">
-      <div id="quote-summary">
-        <strong>Quote {review.reference}</strong> · Valid until {review.validUntil}
-        <p>{review.source.sellerName} → {review.source.customerName}</p>
-        <p>{review.source.lines.length} {review.source.lines.length === 1 ? "item" : "items"} · {formatAud(review.totalMinor)} total · {formatAud(review.gstMinor)} GST</p>
+    {review && <section aria-label="Review quote" className="grid min-w-0 gap-3 border-t border-border pt-3 text-sm">
+      <div id="quote-summary" className="grid gap-1">
+        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <strong>Quote <span className="tabular-nums">{review.reference}</span></strong>
+          <p className="text-xs text-muted-foreground">Valid until{" "}
+            <time className="tabular-nums whitespace-nowrap" dateTime={review.validUntil}>
+              {reviewDate.format(new Date(review.validUntil))}
+            </time>
+          </p>
+        </div>
+        <p>{review.source.sellerName} to {review.source.customerName}</p>
+        <p className="text-xs text-muted-foreground">{review.source.lines.length} {review.source.lines.length === 1 ? "item" : "items"}</p>
+        <dl className="grid grid-cols-2 gap-x-3 border-b border-border pb-3">
+          <div><dt className="text-xs text-muted-foreground">Quote total</dt><dd className="tabular-nums font-semibold">{formatAud(review.totalMinor)}</dd></div>
+          <div><dt className="text-xs text-muted-foreground">GST included</dt><dd className="tabular-nums">{formatAud(review.gstMinor)}</dd></div>
+        </dl>
       </div>
       <p id="replace-warning">This replaces the current invoice details. Only the business, customer and line items carry over. Your quote file stays unchanged.</p>
       <div className="flex flex-wrap gap-2">
-        <Button size="sm" disabled={disabled} aria-describedby="replace-warning" onClick={() => {
-          onConfirm(review.source);
-          setCopied(review.reference);
-          dismiss();
-        }}>Use quote details</Button>
-        <Button variant="outline" size="sm" onClick={dismiss}>Cancel</Button>
+        <Button ref={cancel} variant="outline" size="sm" aria-describedby="quote-summary replace-warning"
+          onClick={dismiss} onKeyDown={cancelOnEscape}>Cancel</Button>
+        <Button size="sm" disabled={disabled} aria-describedby="replace-warning"
+          onKeyDown={cancelOnEscape} onClick={() => {
+            const { source, reference } = review;
+            setReview(null);
+            setCopied(reference);
+            onConfirm(source);
+          }}>Use quote details</Button>
       </div>
     </section>}
     {copied && !review && !error && <output className="tools-success">
