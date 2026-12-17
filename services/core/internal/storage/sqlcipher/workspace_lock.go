@@ -3,6 +3,7 @@
 package sqlcipher
 
 import (
+	"context"
 	"errors"
 	"os"
 	"sync"
@@ -59,4 +60,44 @@ func (lock *workspaceFileLock) close() error {
 		lock.closeErr = errors.Join(unlockWorkspaceFile(lock.handle), lock.handle.Close())
 	})
 	return lock.closeErr
+}
+
+// WithSetupExpiryLock excludes other workspace users from the proof of expiry
+// through cleanup. Ordinary opens take a shared lock and may migrate a file;
+// here the inspection must neither create nor upgrade a database. Close the
+// database before cleanup (required on Windows), retaining the sidecar lock.
+func WithSetupExpiryLock(ctx context.Context, path string, key []byte, inspect func(*Database) error, cleanup func() error) (result error) {
+	cleaned, err := validateDatabasePath(path)
+	if err != nil {
+		return err
+	}
+	lock, err := acquireWorkspaceFileLock(cleaned, true)
+	if err != nil {
+		return err
+	}
+	defer func() { result = errors.Join(result, lock.close()) }()
+	if _, err := os.Lstat(cleaned); os.IsNotExist(err) {
+		if err := inspect(nil); err != nil {
+			return err
+		}
+	} else {
+		db, err := openDatabase(ctx, cleaned, key, openBoundaryHooks{withoutWorkspaceLock: true, existingOnly: true})
+		if err != nil {
+			return err
+		}
+		err = db.IntegrityCheck(ctx)
+		if err == nil {
+			err = inspect(db)
+		}
+		if err = errors.Join(err, db.Close()); err != nil {
+			return err
+		}
+		if err := verifyDatabaseIdentity(cleaned, db.identity.file, db.identity.parent); err != nil {
+			return err
+		}
+	}
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	return cleanup()
 }
