@@ -853,12 +853,12 @@ func TestRestoreServiceActivatesVerifiedSQLCipherWorkspaceEndToEnd(t *testing.T)
 		t.Fatal(err)
 	}
 	passphrase := []byte("correct horse battery staple")
+	objects, headerHash := restoreFixtureMembers(archivedBytes)
 	archive, err := backup.Seal(backup.ArchiveInput{WorkspaceID: workspaceID, SchemaVersion: schemaVersion,
 		AppVersion: "0.1.0", AuditGeneration: 2, AuditSequence: 0, AuditHead: archivedHead[:], AuditRoot: auditRoot[:],
 		SigningKeyID: signingKey.KeyID, SigningKeyEpoch: signingKey.Epoch,
-		WorkspaceHeaderHash: bytes.Repeat([]byte{0x44}, sha256.Size), MigrationManifestHash: migrationHash,
-		Objects: []backup.Object{{Path: "database/workspace.db", Provider: "workspace", ProviderVersion: 1,
-			Bytes: archivedBytes}}}, passphrase, privateKey, bytes.NewReader(bytes.Repeat([]byte{0x7d}, 256)))
+		WorkspaceHeaderHash: headerHash, MigrationManifestHash: migrationHash,
+		Objects: objects}, passphrase, privateKey, bytes.NewReader(bytes.Repeat([]byte{0x7d}, 256)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -882,7 +882,8 @@ func TestRestoreServiceActivatesVerifiedSQLCipherWorkspaceEndToEnd(t *testing.T)
 	defer journal.Close()
 	registry, err := NewProviderRegistry([]ProviderRegistration{{Name: "workspace", Version: 1,
 		Validator: concreteValidatorFunc(func(_ context.Context, input ValidationInput) error {
-			if len(input.Objects) != 1 || input.Objects[0].Path != "database/workspace.db" {
+			if len(input.Objects) != 2 || input.Objects[0].Path != "database/workspace.db" ||
+				input.Objects[1].Path != "workspace/header.pb" {
 				return ErrProviderRegistry
 			}
 			return nil
