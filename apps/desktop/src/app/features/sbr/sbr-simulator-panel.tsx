@@ -12,11 +12,11 @@ import {
   SbrReadinessFixtureOutcome,
   SbrReadinessState,
 } from "@tammy/connect-client/tammy/v1/sbr_pb.js";
-import { FlaskConical, LoaderCircle, RotateCcw } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { FlaskConical, LoaderCircle, RotateCcw } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
 import { assertFreshFactor, commandContext, fieldClassName, SBR_PURPOSE } from "./sbr-form-support";

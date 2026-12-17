@@ -123,33 +123,48 @@ export function FigNote({ children, className }: { children?: ReactNode; classNa
 }
 
 const iconPaths = {
-  lock: "M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z",
-  check: "m5 12.5 4.5 4.5L19 7.5",
-  overview: "M4 5h7v7H4zM13 5h7v4h-7zM13 11h7v8h-7zM4 14h7v5H4z",
-  document: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
-  invoice: "M6 3h12v18l-3-2-3 2-3-2-3 2zM9 8h6M9 12h6",
-  bank: "M4 10h16M6 10v8M10 10v8M14 10v8M18 10v8M3 20h18M12 4l8 5H4z",
-  chart: "M5 5h14M5 10h9M5 15h14M5 20h6",
-  journal: "M6 4h12v16H6zM6 9h12M6 14h12M12 9v11",
-  balance: "M12 4v16M7 20h10M5 8h14M5 8l-2 6h4zM19 8l-2 6h4z",
-  gst: "M6 3h12v18H6zM9 7h6M9 12h1.5M13.5 12H15M9 16h1.5M13.5 16H15",
-  audit: "M5 6h14M5 12h14M5 18h9M18 16l1.5 1.5L22 15",
-  upload: "M12 16V5M7.5 9.5 12 5l4.5 4.5M5 19h14",
-  download: "M12 5v11M7.5 11.5 12 16l4.5-4.5M5 19h14",
-  plus: "M12 5v14M5 12h14",
-  replay: "M4 12a8 8 0 1 0 2.6-5.9M4 4v5h5",
+  lock: "M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  check: "M5 12.5l4.5 4.5L19 7.5",
+  overview: "M4 4h7v7H4z M13 4h7v7h-7z M4 13h7v7H4z M13 13h7v7h-7z",
+  document: "M3 6h6l2 2h10v12H3z M3 11h18",
+  invoice: "M6 3h9l3 3v15H6z M15 3v3h3 M9 10h6 M9 13h6 M9 16h3",
+  bank: "M3 9l9-5 9 5 M5 9v9 M9.5 9v9 M14.5 9v9 M19 9v9 M3 20h18",
+  chart: "M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3V4z M5 17a3 3 0 0 1 3-3h11 M9 8h6",
+  journal: "M5 3h14v18H5z M8 7h8 M8 11h8 M8 15h4",
+  balance: "M12 4v16 M7 20h10 M5 7h14 M5 7l-3 6a3 3 0 0 0 6 0z M19 7l-3 6a3 3 0 0 0 6 0z",
+  gst: "M5 3h14v18H5z M7.5 6.5h3v3h-3z M13 8h3 M7.5 11.5h3v3h-3z M13 13h3 M8 18h8",
+  audit: "M6 11h12v9H6z M8.5 11V8a3.5 3.5 0 0 1 7 0v3",
+  upload: "M12 16V5 M7 10l5-5 5 5 M5 20h14",
+  download: "M12 4v11 M7 10l5 5 5-5 M5 20h14",
+  plus: "M12 5v14 M5 12h14",
+  replay: "M4 12a8 8 0 0 1 14-5.3 M18 3v4h-4 M20 12a8 8 0 0 1-14 5.3 M6 21v-4h4",
   mac: "M4 5h16v11H4zM9 20h6M12 16v4",
-  eye: "M2.5 12s3.5-6.5 9.5-6.5 9.5 6.5 9.5 6.5-3.5 6.5-9.5 6.5S2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z",
-  calendar: "M5 6h14v14H5zM5 10h14M9 3v5M15 3v5",
+  eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 9a3 3 0 1 0 0 6a3 3 0 1 0 0-6z",
+  calendar: "M4 6h16v14H4z M4 10h16 M8 3v5 M16 3v5",
 } as const;
+
+/** Where each section icon carries its orange nav accent (shown on the current item). */
+const iconAccents: Partial<Record<keyof typeof iconPaths, readonly [number, number]>> = {
+  overview: [14.75, 5.75],
+  document: [15.25, 13.75],
+  invoice: [13.25, 14.25],
+  bank: [10.25, 4.75],
+  chart: [13.25, 9.25],
+  journal: [14.25, 13.25],
+  balance: [10.25, 2.25],
+  gst: [7.25, 6.25],
+  audit: [10.25, 13.75],
+  calendar: [13.75, 13.25],
+};
 
 export type IconName = keyof typeof iconPaths;
 
-/** 24px-grid line icons at the app's 1.8px stroke. Decorative by default. */
+/** Instrument line icons: 24px grid, 1.5px stroke, square ends. Decorative by default. */
 export function Icon({ name, className, label }: { name: IconName; className?: string; label?: string }) {
+  const accent = iconAccents[name];
   return (
     <svg
-      className={cx("lp-icon", className)}
+      className={cx("lp-icon tm-icon", className)}
       viewBox="0 0 24 24"
       role={label ? "img" : undefined}
       aria-label={label}
@@ -157,6 +172,9 @@ export function Icon({ name, className, label }: { name: IconName; className?: s
       focusable="false"
     >
       <path d={iconPaths[name]} />
+      {accent ? (
+        <rect className="tm-nav-accent" x={accent[0]} y={accent[1]} width="3.5" height="3.5" />
+      ) : null}
     </svg>
   );
 }

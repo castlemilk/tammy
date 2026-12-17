@@ -19,7 +19,6 @@ import {
   SaveDocumentReviewRequestSchema,
   SaveDocumentReviewResponseSchema,
 } from "@tammy/connect-client/tammy/v1/documents_pb.js";
-import { Check, FileText, RefreshCw, Upload, X } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
@@ -30,6 +29,7 @@ import {
 } from "../../../shared/document-limits";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { Check, FileText, RefreshCw, Upload, X } from "../../components/icons";
 import {
   WorkFilters,
   WorkHeading,

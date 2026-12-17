@@ -1,6 +1,6 @@
 import { useComposedRefs } from "@radix-ui/react-compose-refs";
-import { AlertCircle, CheckCircle2, FileSearch, LoaderCircle, Search, X } from "lucide-react";
 import { type ReactNode, type Ref, useRef } from "react";
+import { AlertCircle, CheckCircle2, FileSearch, LoaderCircle, Search, X } from "./icons";
 import { Button } from "./ui/button";
 import { ScreenHeading } from "./workspace-primitives";
 

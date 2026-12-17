@@ -1,31 +1,48 @@
-/* Public-site implementation of DESIGN.md's Soft Precision system.
+/* Public-site implementation of DESIGN.md's Instrument system.
+ * Token names predate Instrument: "forest" is now the graphite action colour and
+ * "signal" is the one orange key. Geist and Geist Mono are self-hosted in public/fonts.
  * Runtime owner: this file. Tailwind, Gamma and route CSS consume aliases.
  * The desktop implementation remains independently owned by desktop/styles.css.
  */
+@font-face {
+  font-family: 'Geist';
+  src: url('/fonts/Geist-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono-Variable.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 :root {
-  --tammy-canvas: #f7f3ea;
-  --tammy-paper: #fffcf6;
-  --tammy-ink: #302a25;
-  --tammy-forest: #235c4b;
-  --tammy-forest-deep: #102f27;
-  --tammy-muted: #6c6258;
-  --tammy-rule: #dcd3c5;
-  --tammy-field-border: #8d8275;
-  --tammy-oat: #eee8dc;
-  --tammy-sage: #e7ede2;
-  --tammy-warning: #845020;
-  --tammy-warning-soft: #fbecd6;
-  --tammy-danger: #a1352b;
-  --tammy-apricot: #f2bfa5;
-  --tammy-butter: #f4dc91;
-  --tammy-font-body:
-    'Avenir Next', 'Segoe UI Variable', 'Helvetica Neue', sans-serif;
-  --tammy-font-display: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
-  --tammy-font-mono:
-    'SFMono-Regular', 'Cascadia Mono', 'Roboto Mono', monospace;
-  --tammy-radius-control: 12px;
-  --tammy-radius-surface: 20px;
-  --tammy-radius-arrival: 28px;
+  --tammy-canvas: #f4f4f1;
+  --tammy-paper: #ffffff;
+  --tammy-ink: #1b1c1e;
+  --tammy-forest: #1b1c1e;
+  --tammy-forest-deep: #2e3033;
+  --tammy-muted: #5e6166;
+  --tammy-rule: #d9dad6;
+  --tammy-field-border: #84878c;
+  --tammy-oat: #ecece8;
+  --tammy-sage: #e3f1e8;
+  --tammy-warning: #7a4a00;
+  --tammy-warning-soft: #fff0d6;
+  --tammy-danger: #b42318;
+  --tammy-apricot: #d9dad6;
+  --tammy-butter: #fff0d6;
+  --tammy-signal: #ff5a1f;
+  --tammy-signal-edge: #b83c0f;
+  --tammy-signal-ink: #c2410c;
+  --tammy-font-body: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tammy-font-display: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --tammy-font-mono: 'Geist Mono', ui-monospace, Menlo, Consolas, monospace;
+  --tammy-radius-control: 4px;
+  --tammy-radius-surface: 8px;
+  --tammy-radius-arrival: 8px;
   --tammy-duration-fast: 140ms;
   --tammy-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Spring step responses as linear() curves. Settle has no overshoot; snap

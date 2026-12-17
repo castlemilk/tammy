@@ -1,6 +1,7 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static same-origin routes. */
 import type { ReactNode } from "react";
 import { SITE_ORIGIN } from "../lib/site-config";
+import { ArtFooter } from "./art-footer";
 import { SiteBrand } from "./site-brand";
 
 export const origin = SITE_ORIGIN;
@@ -10,26 +11,25 @@ export function ToolsShell({ children, section = "tools" }: {
   readonly section?: "tools" | "guides" | "journal";
 }) {
   return (
-    <div className="tools-shell">
-      <a href="#tools-main" className="skip-link">Skip to content</a>
-      <header className="tools-header">
-        <SiteBrand />
-        <nav aria-label="Tools navigation">
-          <a href="/tools" aria-current={section === "tools" ? "location" : undefined}>All tools</a>
-          <a href="/guides" aria-current={section === "guides" ? "location" : undefined}>Guides</a>
-          <a href="/blog" aria-current={section === "journal" ? "location" : undefined}>Journal</a>
-        </nav>
-        <a href="/" className="tools-back">About Tammy</a>
-      </header>
-      <main id="tools-main">{children}</main>
-      <footer className="tools-footer">
-        <div><SiteBrand /><p>Business tools and accounting guides for Australia.</p></div>
-        <nav aria-label="Tools footer">
-          <a href="/tools">All tools</a><a href="/guides">Guides</a><a href="/blog">Journal</a><a href="/privacy">Privacy</a><a href="/support">Support</a>
-        </nav>
-        <small>Tools run locally in your browser. Nothing here files a BAS, issues an invoice in Tammy, or sends business records to a server.</small>
-      </footer>
-    </div>
+    <>
+      <div className="tools-shell">
+        <a href="#tools-main" className="skip-link">Skip to content</a>
+        <header className="tools-header">
+          <SiteBrand />
+          <nav aria-label="Tools navigation">
+            <a href="/tools" aria-current={section === "tools" ? "location" : undefined}>All tools</a>
+            <a href="/guides" aria-current={section === "guides" ? "location" : undefined}>Guides</a>
+            <a href="/blog" aria-current={section === "journal" ? "location" : undefined}>Journal</a>
+          </nav>
+          <a href="/" className="tools-back">About Tammy</a>
+        </header>
+        <main id="tools-main">{children}</main>
+      </div>
+      <ArtFooter
+        tone="light"
+        note="Tools run locally in your browser. Nothing here files a BAS, issues an invoice in Tammy, or sends business records to a server."
+      />
+    </>
   );
 }
 
