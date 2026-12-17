@@ -1,7 +1,9 @@
 name: Offline desktop foundation
 
 on:
+  # A branch push is validated by its pull request run; only master runs on push.
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -35,6 +37,8 @@ jobs:
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
 
       - name: Activate pinned pnpm
         run: |
@@ -92,6 +96,8 @@ jobs:
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
 
       - name: Activate pinned pnpm
         run: |
@@ -202,6 +208,8 @@ jobs:
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
 
       - name: Activate pinned pnpm
         run: |
