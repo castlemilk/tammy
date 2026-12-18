@@ -8,8 +8,9 @@ const { identity } = publicContent;
 
 type Tone = "dark" | "light";
 
-// Plate 01: a desk calculator resting on a salt lake. The loop is six
-// seconds of ripples from its orange key; the still is its first frame.
+// Plate 01: a desk calculator resting on a salt lake. The loop is a slow
+// twelve-second ripple from its orange key that plays forward and back, so it
+// has no seam; the still is its first frame.
 const PLATES: Record<Tone, { readonly name: string; readonly media: string }> = {
   dark: { name: "Plate 01 · Salt lake, blue hour", media: "/assets/footer-art-dark" },
   light: { name: "Plate 01 · Salt lake, first light", media: "/assets/footer-art-light" },
@@ -40,8 +41,8 @@ export function ArtFooter({
           playsInline
           preload="metadata"
           poster={`${plate.media}-still.webp`}
-          width={1440}
-          height={938}
+          width={1536}
+          height={1000}
           tabIndex={-1}
         >
           <source src={`${plate.media}.webm`} type="video/webm" />
@@ -51,8 +52,8 @@ export function ArtFooter({
           className="tm-art-footer-still"
           src={`${plate.media}-still.webp`}
           alt=""
-          width={1440}
-          height={938}
+          width={1536}
+          height={1000}
           loading="lazy"
           decoding="async"
         />
