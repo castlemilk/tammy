@@ -1,0 +1,102 @@
+{
+  "scope": "Synthetic offline review only. Proposed identifiers from Tammy #74, not approved settings, schema digests or endpoints.",
+  "message_pattern": "Single-Sync-Chatty",
+  "interactions": {
+    "as.0004.2025.get": {
+      "service_id": "as.fixture.invalid",
+      "service_uri": "http://sbr.gov.au/ato/as/2025",
+      "wire_action": "Get.004.00"
+    },
+    "as.0004.2025.validate": {
+      "service_id": "as.fixture.invalid",
+      "service_uri": "http://sbr.gov.au/ato/as/2025",
+      "wire_action": "Validate.004.00"
+    },
+    "as.0004.2025.submit": {
+      "service_id": "as.fixture.invalid",
+      "service_uri": "http://sbr.gov.au/ato/as/2025",
+      "wire_action": "Submit.004.00"
+    },
+    "ldg.0005.2023.list": {
+      "service_id": "ldg.fixture.invalid",
+      "service_uri": "http://sbr.gov.au/ato/ldg/2023",
+      "wire_action": "List.005.00"
+    }
+  },
+  "manifest_sha256": "7d065bff2e16459b51de939b02b8f73429dd138eb8458ec7b2738c055f6275ca",
+  "manifest": {
+    "schema_version": 1,
+    "environment": "EVTE",
+    "target": "darwin/arm64",
+    "product_id_scope": {
+      "product_identifier": "placeholder.product.invalid",
+      "service_id": "as.fixture.invalid"
+    },
+    "dsp_registration": {
+      "state": "APPROVED",
+      "external_reference": "synthetic.invalid",
+      "decision_date": "2026-08-01",
+      "expires_at": null
+    },
+    "product_registration": {
+      "state": "APPROVED",
+      "external_reference": "synthetic.invalid",
+      "decision_date": "2026-08-01",
+      "expires_at": null
+    },
+    "osf_assessment": {
+      "category": "synthetic",
+      "state": "APPROVED",
+      "external_reference": "synthetic.invalid",
+      "decision_date": "2026-08-01",
+      "revalidation_date": "2026-08-31"
+    },
+    "component": {
+      "name": "synthetic-helper",
+      "version": "0.0.0-fixture",
+      "component_manifest_sha256": "8db07fbcae6a3cd2ca81d09f4107d1e85d8f555b9d94508152db4c8725cb008b",
+      "licence_state": "APPROVED",
+      "target": "darwin/arm64"
+    },
+    "services": [
+      {
+        "service_id": "as.fixture.invalid",
+        "taxonomy_version": "synthetic.taxonomy",
+        "release_version": "synthetic.r1",
+        "artefact_sha256s": [
+          "152fe86f57936b6e3203eac0f7069926f2b135f4839d776f13c89aea284b422f",
+          "1963033498625a26cfc5333cd696878366e72b4d64b34936f87152704bccdabe",
+          "f29ae5b078bc376260a89b3e62497ceeeff5fea629bdfa895b8db12900d31a6a"
+        ],
+        "enrolment_state": "APPROVED",
+        "conformance_state": "PASSED"
+      },
+      {
+        "service_id": "ldg.fixture.invalid",
+        "taxonomy_version": "synthetic.taxonomy",
+        "release_version": "synthetic.r1",
+        "artefact_sha256s": ["1188632feef101ef10a4d82e6faf9376f1f53f7d1cd6f0dd4c3e4e3f3d90dcfb"],
+        "enrolment_state": "APPROVED",
+        "conformance_state": "PASSED"
+      }
+    ],
+    "evte_access": {
+      "state": "APPROVED",
+      "external_reference": "synthetic.invalid",
+      "issued_at": "2026-08-01T00:00:00Z",
+      "expires_at": "2026-08-22T00:00:00Z"
+    },
+    "endpoint_profile": {
+      "id": "synthetic.invalid",
+      "revision": 1,
+      "endpoint_profile_sha256": "3fc6638b483ccd288ba7eb1ababb0636c5b4ba883ba235dfbe1827fb47896660",
+      "issued_at": "2026-08-01T00:00:00Z",
+      "expires_at": "2026-08-22T00:00:00Z"
+    },
+    "review": {
+      "reviewer_identity": "synthetic@tammy.invalid",
+      "approved_at": "2026-08-20T00:00:00Z",
+      "revalidation_date": "2026-08-21"
+    }
+  }
+}

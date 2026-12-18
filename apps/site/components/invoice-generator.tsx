@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { InvoiceDraftData, InvoiceTaxTreatment } from "@tammy/invoices/model";
 import { calculateInvoice, formatAud, validateAbn, validateInvoiceDraft, validateInvoiceForIssue } from "@tammy/invoices/model";
 import { parseAudCents, parseQuantityMilli } from "../lib/tools/calculations";
+import { QuoteInvoiceImport, type InvoiceSource } from "./quote-invoice-import";
 import { useBrowserReady } from "./use-browser-ready";
 
 type EditableLine = {
@@ -40,6 +41,7 @@ export function InvoiceGenerator() {
   const [customerName, setCustomerName] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerAbn, setCustomerAbn] = useState("");
+  const invoiceNumberInput = useRef<HTMLInputElement>(null);
   const [number, setNumber] = useState("INV-001");
   const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -85,6 +87,29 @@ export function InvoiceGenerator() {
     }]);
   };
 
+  function copyQuote(source: InvoiceSource) {
+    setSellerName(source.sellerName);
+    setSellerAbn(source.sellerAbn);
+    setSellerAddress(source.sellerAddress);
+    setCustomerName(source.customerName);
+    setCustomerAddress(source.customerAddress);
+    setGstRegistered(source.gstRegistered);
+    setLines(source.lines.map((line, index) => ({
+      id: index + 1, description: line.description, quantity: line.quantity,
+      price: line.unitPrice, treatment: line.treatment,
+    })));
+    // Neither quote validity nor a previous customer's payment details belong on a new invoice.
+    setNumber("");
+    setIssueDate("");
+    setDueDate("");
+    setCustomerAbn("");
+    setNotes("");
+    setPaymentInstructions("");
+    setPdfStatus("idle");
+    setPdfMessage("");
+    invoiceNumberInput.current?.focus();
+  }
+
   async function downloadPdf() {
     setPdfMessage("");
     try {
@@ -127,6 +152,7 @@ export function InvoiceGenerator() {
     <fieldset className="tools-invoice-form tools-document-fields" disabled={!ready} aria-busy={!ready} aria-labelledby="invoice-editor-heading">
       <div className="tools-form-heading"><div><h2 id="invoice-editor-heading">Invoice details</h2></div><span className="tools-local-indicator">{ready ? "On-device only" : "Preparing form…"}</span></div>
       <noscript><p className="tools-help">Enable JavaScript to prepare and download an invoice in your browser.</p></noscript>
+      <QuoteInvoiceImport disabled={pdfStatus === "generating"} onConfirm={copyQuote} />
       <fieldset className="tools-form-section"><legend>From</legend>
         <div className="tools-form-two">
           <label className="tools-field"><span>Business name *</span><input value={sellerName} maxLength={256} onChange={e => setSellerName(e.target.value)} placeholder="Your business name" /></label>
@@ -146,7 +172,7 @@ export function InvoiceGenerator() {
 
       <fieldset className="tools-form-section"><legend>Invoice</legend>
         <div className="tools-form-three">
-          <label className="tools-field"><span>Invoice number *</span><input maxLength={40} value={number} onChange={e => setNumber(e.target.value)} /></label>
+          <label className="tools-field"><span>Invoice number *</span><input ref={invoiceNumberInput} maxLength={40} value={number} onChange={e => setNumber(e.target.value)} /></label>
           <label className="tools-field"><span>Issue date *</span><input type="date" value={issueDate} onChange={e => setIssueDate(e.target.value)} /><button className="tools-plain-action" type="button" onClick={() => setIssueDate(todayLocalIso())}>Use today</button></label>
           <label className="tools-field"><span>Due date *</span><input type="date" value={dueDate} min={issueDate || undefined} onChange={e => setDueDate(e.target.value)} /></label>
         </div>
