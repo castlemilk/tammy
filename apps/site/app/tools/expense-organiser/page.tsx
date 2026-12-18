@@ -19,8 +19,8 @@ export const metadata: Metadata = {
 };
 
 export default function ExpenseOrganiserPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Expense organiser" />
+  return <ToolsShell path="/tools/expense-organiser">
+    <ToolsBreadcrumb current="Expense organiser" path="/tools/expense-organiser" />
     <header className="tools-page-heading">
       <p className="tools-overline">Free local-only business utility</p>
       <h1>Keep a clear trail of what you spent.</h1>

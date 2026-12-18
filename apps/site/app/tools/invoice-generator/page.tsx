@@ -12,8 +12,8 @@ export const metadata: Metadata = {
   openGraph: { title: "Australian invoice generator | Tammy", description: "Make a tax invoice or regular invoice and save a PDF privately.", url: "/tools/invoice-generator", type: "website" },
 };
 export default function InvoiceGeneratorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Invoice generator" />
+  return <ToolsShell path="/tools/invoice-generator">
+    <ToolsBreadcrumb current="Invoice generator" path="/tools/invoice-generator" />
     <header className="tools-page-heading">
       <h1>Make an invoice worth keeping.</h1>
       <p>Prepare a regular invoice or an Australian tax invoice, check the totals and download a PDF. Your details stay in your browser, with no account or data upload.</p>

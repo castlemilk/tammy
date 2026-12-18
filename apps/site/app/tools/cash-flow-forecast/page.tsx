@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function CashFlowForecastPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Cash flow forecast" />
+  return <ToolsShell path="/tools/cash-flow-forecast">
+    <ToolsBreadcrumb current="Cash flow forecast" path="/tools/cash-flow-forecast" />
     <header className="tools-page-heading">
       <p className="tools-overline">Free Australian business planning</p>
       <h1>Put expected cash on the calendar.</h1>
