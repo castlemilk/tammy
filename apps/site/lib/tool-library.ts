@@ -13,15 +13,23 @@ export interface PublicTool {
   readonly featured?: boolean;
 }
 
-export const toolCategories: ReadonlyArray<{ id: ToolCategory | "all"; label: string }> = [
-  { id: "all", label: "All tools" },
-  { id: "invoicing", label: "Invoicing" },
-  { id: "gst", label: "GST & BAS" },
-  { id: "tax", label: "Tax returns" },
-  { id: "bookkeeping", label: "Bookkeeping" },
-  { id: "pricing", label: "Pricing" },
-  { id: "cashflow", label: "Cash flow" },
+export const toolCategories: ReadonlyArray<{ id: ToolCategory | "all"; label: string; description: string }> = [
+  { id: "all", label: "All tools", description: "Every free tool, grouped by business task." },
+  { id: "invoicing", label: "Invoicing", description: "Invoices, quotes and payment terms." },
+  { id: "gst", label: "GST & BAS", description: "GST amounts, ABNs and a BAS workpaper." },
+  { id: "tax", label: "Tax returns", description: "Records to gather before an individual return." },
+  { id: "bookkeeping", label: "Bookkeeping", description: "Receipts and expenses, kept in your browser." },
+  { id: "pricing", label: "Pricing", description: "Margin, markup and break-even." },
+  { id: "cashflow", label: "Cash flow", description: "Weekly forecasts and cash runway." },
 ];
+
+/** Category groups in display order, each with its tools. Used by the tools hub. */
+export function toolGroups(): Array<{ id: ToolCategory; label: string; description: string; tools: PublicTool[] }> {
+  return toolCategories.flatMap((item) => item.id === "all" ? [] : [{
+    id: item.id, label: item.label, description: item.description,
+    tools: publicTools.filter((tool) => tool.category === item.id),
+  }]).filter((group) => group.tools.length > 0);
+}
 
 export const publicTools: readonly PublicTool[] = [
   {
@@ -42,7 +50,7 @@ export const publicTools: readonly PublicTool[] = [
     href: "/tools/gst-calculator",
     name: "GST calculator",
     summary: "Add GST or extract the 10% component from an inclusive amount.",
-    category: "gst", categoryLabel: "Tax & GST", icon: "gst-bas",
+    category: "gst", categoryLabel: "GST & BAS", icon: "gst-bas",
     note: "Inclusive and exclusive", keywords: "tax gst inclusive exclusive 10 percent",
   },
   {
@@ -63,7 +71,7 @@ export const publicTools: readonly PublicTool[] = [
     href: "/tools/abn-checker",
     name: "ABN checker",
     summary: "Validate an 11-digit ABN checksum before consulting the official register.",
-    category: "gst", categoryLabel: "Tax & GST", icon: "abn-form",
+    category: "gst", categoryLabel: "GST & BAS", icon: "abn-form",
     note: "Format check only", keywords: "ABR australian business number validate",
   },
   {

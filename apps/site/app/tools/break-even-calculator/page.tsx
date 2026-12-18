@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function BreakEvenCalculatorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Break-even calculator" />
+  return <ToolsShell path="/tools/break-even-calculator">
+    <ToolsBreadcrumb current="Break-even calculator" path="/tools/break-even-calculator" />
     <header className="tools-page-heading">
       <p className="tools-overline">Pricing and profitability</p>
       <h1>Know the point where costs are covered.</h1>

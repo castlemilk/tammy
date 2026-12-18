@@ -1,6 +1,6 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
 import type { Metadata } from "next";
-import { ToolsShell, origin } from "../../components/tools-shell";
+import { SiteBreadcrumb, ToolsShell, origin } from "../../components/tools-shell";
 
 export const metadata: Metadata = {
   title: "Australian invoicing and GST guides",
@@ -15,8 +15,8 @@ const guides = [
 ] as const;
 
 export default function GuidesIndexPage() {
-  return <ToolsShell section="guides">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Guides</span></nav>
+  return <ToolsShell section="guides" path="/guides">
+    <SiteBreadcrumb current="Guides" />
     <header className="tools-page-heading tools-guides-intro"><p className="tools-overline">A clearer way through the details</p><h1>Useful notes for the books.</h1><p>Practical Australian business explanations with worked examples, links to primary sources and free tools you can use directly.</p></header>
     <section className="tools-guide-index" aria-label="Available guides">
       {guides.map((guide, index) => <a href={guide.href} className="tools-guide-card" key={guide.href}>

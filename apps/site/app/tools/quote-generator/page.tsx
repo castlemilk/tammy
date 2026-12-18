@@ -18,8 +18,8 @@ export const metadata: Metadata = {
 };
 
 export default function QuoteGeneratorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Quote generator" />
+  return <ToolsShell path="/tools/quote-generator">
+    <ToolsBreadcrumb current="Quote generator" path="/tools/quote-generator" />
     <header className="tools-page-heading">
       <h1>A clear quote, before the work begins.</h1>
       <p>Set out your proposed work, GST treatment and validity date. Print it or save as a PDF in your browser. No signup and no data upload.</p>

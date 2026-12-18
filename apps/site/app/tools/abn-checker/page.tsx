@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function AbnCheckerPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="ABN checker" />
+  return <ToolsShell path="/tools/abn-checker">
+    <ToolsBreadcrumb current="ABN checker" path="/tools/abn-checker" />
     <header className="tools-page-heading">
       <p className="tools-overline">Australian business identifiers</p>
       <h1>Check the number. Then check the register.</h1>

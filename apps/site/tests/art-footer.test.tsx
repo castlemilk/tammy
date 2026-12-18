@@ -45,8 +45,9 @@ describe("Site footer with Plate 01", () => {
       expect(still.subarray(0, 4).toString("latin1")).toBe("RIFF");
       expect(still.subarray(8, 12).toString("latin1")).toBe("WEBP");
       expect(still.length).toBeLessThan(120_000);
-      expect(statSync(`public/assets/${name}.webm`).size).toBeLessThan(320_000);
-      expect(statSync(`public/assets/${name}.mp4`).size).toBeLessThan(320_000);
+      // Twelve seconds of slow motion at 1536x1000; each loop stays under 640 KB.
+      expect(statSync(`public/assets/${name}.webm`).size).toBeLessThan(640_000);
+      expect(statSync(`public/assets/${name}.mp4`).size).toBeLessThan(640_000);
     }
     const css = readFileSync("app/instrument.css", "utf8");
     expect(css).toMatch(
