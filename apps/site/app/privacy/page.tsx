@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { PolicyDocument, policySectionId } from "../../components/policy-document";
 import { publicContent } from "../../content/public-content.generated";
+import { SiteBreadcrumb, ToolsShell } from "../../components/tools-shell";
 
 const { identity, policy } = publicContent;
 
@@ -13,23 +14,9 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="site-shell">
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <header className="site-header">
-        <a className="wordmark" href="/" aria-label={`${identity.installedName} home`}>
-          {identity.installedName}
-        </a>
-        <nav aria-label="Primary navigation">
-          <a aria-current="page" href="/privacy">
-            Privacy
-          </a>
-          <a href="/support">Support</a>
-        </nav>
-      </header>
-
-      <main className="document-page" id="main-content">
+    <ToolsShell section="help" path="/privacy">
+      <SiteBreadcrumb current="Privacy policy" />
+      <div className="document-page">
         <header className="document-heading">
           <p className="eyebrow">Your data, clearly explained</p>
           <h1>Privacy policy</h1>
@@ -51,12 +38,7 @@ export default function PrivacyPage() {
         <p className="document-contact">
           Questions about this policy? Visit <a href="/support">Support</a>.
         </p>
-      </main>
-
-      <footer className="site-footer">
-        <span>{identity.publisher}</span>
-        <span>{identity.copyright}</span>
-      </footer>
-    </div>
+      </div>
+    </ToolsShell>
   );
 }

@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function CashRunwayCalculatorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Cash runway calculator" />
+  return <ToolsShell path="/tools/cash-runway-calculator">
+    <ToolsBreadcrumb current="Cash runway calculator" path="/tools/cash-runway-calculator" />
     <header className="tools-page-heading">
       <p className="tools-overline">Cash flow planning</p>
       <h1>How far will the cash carry you?</h1>

@@ -38,7 +38,7 @@ The public hierarchy is surface-specific: the shared wordmark is the four-key ma
 | Single choice | Existing Gamma `SegmentedControl` | Native radio group, controlled state, keyboard arrows, 44px faces, reduced motion |
 | Record labels | `components/accounting-status.tsx` | Draft, Reviewed, Posted, Not matched and Issued stay distinct; static labels do not announce a mutation |
 | Search recovery | `ToolLibrary`, Gamma `EmptyState` | Immediate local filtering; Clear preserves category and restores input focus; Show all resets both |
-| Site navigation | `ToolsShell` | Three stable destinations, current section labelled with `aria-current=location`, 44px links |
+| Site navigation | `SiteHeader` (via `ToolsShell` and `LandingHeader`), `lib/site-nav.ts` | One header on every route with five places (Tammy for Mac, Free tools, Guides, Journal, Support); the current place is `aria-current=location` or `page`. A section bar lists that place's own chapters (landing anchors, tool categories, help pages). Breadcrumbs read Home / section / group / page. The footer groups come from the same map. Existing URLs are kept; Journal stays at `/blog` |
 | Scrollbars | `globals.css` | Global visible track/thumb tokens, engine fallback, forced-colours override |
 | Document preview tables | `tools/tools.css`, invoice/quote generators | 12px tabular figures; labelled keyboard-scroll region; unit ex GST agrees with the PDF; document totals stay outside the region |
 | Financial calculations | Existing domain helpers / `@tammy/invoices` | Integer AUD cents and validated tax rules; no logic in the theme |

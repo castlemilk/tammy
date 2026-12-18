@@ -497,22 +497,6 @@ h2) {
   box-shadow: none;
 }
 
-/* header and nav */
-.lp-header {
-  background: color-mix(in srgb, var(--bg) 92%, transparent);
-  border-bottom: 1px solid var(--rule);
-}
-
-.lp-header-nav a {
-  color: var(--fg);
-  font-weight: 500;
-}
-
-.lp-header-nav a[aria-current] {
-  text-decoration: underline 2px var(--signal);
-  text-underline-offset: 6px;
-}
-
 /* tools, guides and journal pages share the shell */
 .tools-shell {
   --t-body: var(--font-sans);

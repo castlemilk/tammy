@@ -497,13 +497,19 @@ func TestSQLCoreRestartReturnsUnknownFixtureWithoutRedispatchOrFreshFactorConsum
 		t.Fatal(err)
 	}
 	identity := &countingIntegrationIdentity{}
-	helper := &integrationHelper{}
+	helper := &fakeHelper{execute: func(request HelperRequest) (HelperResult, error) {
+		if request.FixtureFailureCase != tammyv1.SbrReadinessFixtureFailure_SBR_READINESS_FIXTURE_FAILURE_TIMEOUT {
+			t.Errorf("recovery unexpectedly dispatched %s", request.FixtureFailureCase)
+		}
+		return HelperResult{}, ErrHelperDeadlineExpired
+	}}
 	generator := &integrationIDs{}
 	store := newSQLServiceStore(repository, testWorkspaceID, func() time.Time { return now }, generator.New)
 	auth := &tammyv1.AuthenticationContext{ActorUserId: serviceUserID, SessionId: serviceSessionID}
 	commandContext := &tammyv1.CommandContext{IdempotencyKey: "018f0000-0000-7000-8000-000000000b01", Authentication: auth,
 		FreshFactor: &tammyv1.FreshFactorContext{AssertionId: servicePendingID, Purpose: PurposeUseMachineCredential, AssertedAt: timestamppb.New(now)}}
-	request := &tammyv1.RunSbrReadinessFixtureRequest{CommandContext: commandContext, FixtureId: ReadinessFixtureID}
+	request := &tammyv1.RunSbrReadinessFixtureRequest{CommandContext: commandContext, FixtureId: ReadinessFixtureID,
+		FailureCase: tammyv1.SbrReadinessFixtureFailure_SBR_READINESS_FIXTURE_FAILURE_HELPER_DEATH}
 	binding := OrganisationBinding{OrganisationID: testOrganisation, CanonicalABN: testABN, VerificationExpiresAt: now.Add(time.Hour)}
 	record, replay, err := store.PrepareFixture(ctx, binding, key.CredentialFingerprint,
 		"018f0000-0000-7000-8000-000000000b02", serviceUserID, commandContext.IdempotencyKey,
@@ -541,9 +547,42 @@ func TestSQLCoreRestartReturnsUnknownFixtureWithoutRedispatchOrFreshFactorConsum
 		t.Fatalf("restart replay factor consumptions = %d, want 1", identity.consumptionCount())
 	}
 	helper.mu.Lock()
+	dispatched := len(helper.requests)
+	helper.mu.Unlock()
+	if dispatched != 0 {
+		t.Fatalf("restart replay helper dispatches = %d, want 0", dispatched)
+	}
+
+	// A distinct synthetic diagnostic can run with a fresh factor without
+	// resending the prior uncertain operation. Its own timeout is uncertain
+	// as well and must never be re-dispatched or reported as successful.
+	timeoutCommand := &tammyv1.CommandContext{IdempotencyKey: "018f0000-0000-7000-8000-000000000b04",
+		Authentication: auth, FreshFactor: &tammyv1.FreshFactorContext{
+			AssertionId: "018f0000-0000-7000-8000-000000000b03", Purpose: PurposeUseMachineCredential, AssertedAt: timestamppb.New(now),
+		}}
+	timeoutRequest := &tammyv1.RunSbrReadinessFixtureRequest{CommandContext: timeoutCommand, FixtureId: ReadinessFixtureID,
+		FailureCase: tammyv1.SbrReadinessFixtureFailure_SBR_READINESS_FIXTURE_FAILURE_TIMEOUT}
+	timeout, err := restarted.RunSbrReadinessFixture(ctx, connect.NewRequest(timeoutRequest))
+	if err != nil || timeout.Msg.Result.GetOutcome() != tammyv1.SbrReadinessFixtureOutcome_SBR_READINESS_FIXTURE_OUTCOME_TIMEOUT ||
+		timeout.Msg.Result.GetSucceeded() {
+		t.Fatalf("distinct timeout = %v, %v", timeout, err)
+	}
+	recovered, err := reopenedRepository.GetSimulatorTransportByIdempotency(ctx, key, commandContext.IdempotencyKey)
+	if err != nil || recovered.State != TransportUnknown {
+		t.Fatalf("original transport = %v, %v", recovered.State, err)
+	}
+	persisted, err := reopenedRepository.GetSimulatorTransportByIdempotency(ctx, key, timeoutCommand.IdempotencyKey)
+	if err != nil || persisted.State != TransportMaybeSent {
+		t.Fatalf("timed-out transport = %v, %v", persisted.State, err)
+	}
+	resubmitted, err := restarted.RunSbrReadinessFixture(ctx, connect.NewRequest(timeoutRequest))
+	if err != nil || resubmitted.Msg.Result.GetOutcome() != tammyv1.SbrReadinessFixtureOutcome_SBR_READINESS_FIXTURE_OUTCOME_MAYBE_SENT {
+		t.Fatalf("timeout replay = %v, %v", resubmitted, err)
+	}
+	helper.mu.Lock()
 	defer helper.mu.Unlock()
-	if len(helper.requests) != 0 {
-		t.Fatalf("restart replay helper dispatches = %d, want 0", len(helper.requests))
+	if len(helper.requests) != 1 || identity.consumptionCount() != 2 {
+		t.Fatalf("only the distinct timeout should dispatch: launches=%d consumed=%d", len(helper.requests), identity.consumptionCount())
 	}
 }
 
