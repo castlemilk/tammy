@@ -6,6 +6,6 @@ export default defineConfig({
   plugins: [{ enforce: "pre", ...mdx({ remarkPlugins: [remarkGfm] }) }],
   test: {
     environment: "jsdom",
-    include: ["tests/**/*.test.tsx"],
+    include: ["tests/**/*.test.{ts,tsx}"],
   },
 });
