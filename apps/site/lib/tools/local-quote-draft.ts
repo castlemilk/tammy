@@ -29,7 +29,7 @@ function checkedQuote(value: unknown): QuoteInput {
   for(const [i,line] of value.lines.entries()) {
     if (!plain(line) || !exactKeys(line,lineKeys) || lineKeys.slice(0,3).some(k=>
       typeof line[k]!=="string" || (line[k] as string).length>500) ||
-      !["taxable","gst-free"].includes(String(line.treatment))) {
+      (line.treatment!=="taxable" && line.treatment!=="gst-free")) {
       throw new Error("Draft line "+(i+1)+" has unsupported contents.");
     }
   }
@@ -51,4 +51,9 @@ export function parseQuoteDraft(serialized: string): QuoteInput {
      envelope.format!==QUOTE_DRAFT_KIND || envelope.version!==1)
     throw new Error("Unsupported quote draft version or format.");
   return checkedQuote(envelope.draft);
+}
+
+export async function readQuoteDraft(file: File): Promise<QuoteInput> {
+  if (file.size > MAX_BYTES) throw new Error("Quote draft exceeds the 50 KB limit.");
+  return parseQuoteDraft(await file.text());
 }

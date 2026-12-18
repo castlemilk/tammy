@@ -25,9 +25,17 @@ func TestSQLCipherRestoreRejectionsPreserveExactActiveDatabase(t *testing.T) {
 		wrongSigningTrust  bool
 		wrongSchema        bool
 		breakStagedTrigger bool
+		wrongHeaderHash    bool
+		wrongPassphrase    bool
+		mutateArchive      func([]byte) []byte
+		wantArchiveErr     error
 	}{
 		{name: "proof_authentication", rejectProof: true},
 		{name: "signature", wrongSigningTrust: true},
+		{name: "inconsistent_signed_header", wrongHeaderHash: true, wantArchiveErr: backup.ErrArchiveFormat},
+		{name: "wrong_passphrase", wrongPassphrase: true, wantArchiveErr: backup.ErrArchiveSecret},
+		{name: "truncated", mutateArchive: func(b []byte) []byte { return b[:len(b)-1] }, wantArchiveErr: backup.ErrArchiveFormat},
+		{name: "corrupt", mutateArchive: tamperLastByte, wantArchiveErr: backup.ErrArchiveSecret},
 		{name: "schema", wrongSchema: true},
 		{name: "invariant", breakStagedTrigger: true},
 	} {
@@ -90,16 +98,25 @@ func TestSQLCipherRestoreRejectionsPreserveExactActiveDatabase(t *testing.T) {
 				manifestSchema++
 			}
 			passphrase := []byte("correct horse battery staple")
+			objects, headerHash := restoreFixtureMembers(archivedBytes)
+			if test.wrongHeaderHash {
+				headerHash = tamperLastByte(headerHash)
+			}
 			archive, err := backup.Seal(backup.ArchiveInput{WorkspaceID: workspaceID, SchemaVersion: manifestSchema,
 				AppVersion: "0.1.0", AuditGeneration: 2, AuditSequence: 0, AuditHead: archivedHead[:], AuditRoot: auditRoot[:],
 				SigningKeyID: signingKey.KeyID, SigningKeyEpoch: signingKey.Epoch,
-				WorkspaceHeaderHash: bytes.Repeat([]byte{0x44}, sha256.Size), MigrationManifestHash: migrationHash,
-				Objects: []backup.Object{{Path: "database/workspace.db", Provider: "workspace", ProviderVersion: 1,
-					Bytes: archivedBytes}}}, passphrase, privateKey, bytes.NewReader(bytes.Repeat([]byte{0x7d}, 256)))
+				WorkspaceHeaderHash: headerHash, MigrationManifestHash: migrationHash,
+				Objects: objects}, passphrase, privateKey, bytes.NewReader(bytes.Repeat([]byte{0x7d}, 256)))
 			if err != nil {
 				t.Fatal(err)
 			}
 
+			if test.mutateArchive != nil {
+				archive = test.mutateArchive(archive)
+			}
+			if test.wrongPassphrase {
+				passphrase = []byte("a different synthetic passphrase")
+			}
 			authDatabase, err := sqlcipher.Open(ctx, activePath, key)
 			if err != nil {
 				t.Fatal(err)
@@ -152,7 +169,8 @@ func TestSQLCipherRestoreRejectionsPreserveExactActiveDatabase(t *testing.T) {
 			}
 			registry, err := NewProviderRegistry([]ProviderRegistration{{Name: "workspace", Version: 1,
 				Validator: concreteValidatorFunc(func(_ context.Context, input ValidationInput) error {
-					if len(input.Objects) != 1 || input.Objects[0].Path != "database/workspace.db" {
+					if len(input.Objects) != 2 || input.Objects[0].Path != "database/workspace.db" ||
+						input.Objects[1].Path != "workspace/header.pb" {
 						return ErrProviderRegistry
 					}
 					return nil
@@ -181,7 +199,15 @@ func TestSQLCipherRestoreRejectionsPreserveExactActiveDatabase(t *testing.T) {
 					Password: []byte("administrator-password"), TOTP: "123456", IssuedAt: createdAt,
 					ReplayKey: replayKey}})
 			if result != nil || !errors.Is(restoreErr, ErrRestore) {
-				t.Fatalf("rejected restore result=%#v error=%v", result, restoreErr)
+				t.Fatalf("rejected restore returned result=%t error=%v", result != nil, restoreErr)
+			}
+			if test.wantArchiveErr != nil {
+				if !errors.Is(restoreErr, test.wantArchiveErr) {
+					t.Fatalf("archive rejection = %v, want %v", restoreErr, test.wantArchiveErr)
+				}
+				if page, err := journal.ListRecoveryRecords(ctx, "", 1); err != nil || len(page.Records) != 0 {
+					t.Fatalf("expected no recovery records for rejected archive: %v", err)
+				}
 			}
 			if effects.revoked != 0 || effects.mirrored != 0 {
 				t.Fatalf("post-swap effects reached on rejection: %#v", effects)

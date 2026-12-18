@@ -5,7 +5,7 @@ import { Input } from "./ui/input";
 import { Checkbox } from "./ui/checkbox";
 import { Select } from "./ui/select";
 import { Textarea } from "./ui/textarea";
-import { serializeQuoteDraft, parseQuoteDraft } from "../lib/tools/local-quote-draft";
+import { serializeQuoteDraft, readQuoteDraft } from "../lib/tools/local-quote-draft";
 import type { QuoteInput } from "../lib/tools/quote";
 import { formatAud } from "@tammy/invoices/model";
 import { compileQuote, type QuoteLineInput } from "../lib/tools/quote";
@@ -83,8 +83,7 @@ export function QuoteGenerator() {
     const file=event.target.files?.[0];
     if(!file)return;
     try{
-      if(file.size>50000)throw new Error("Quote draft exceeds the 50 KB limit.");
-      const data=parseQuoteDraft(await file.text());
+      const data=await readQuoteDraft(file);
       setSellerName(data.sellerName);setSellerAbn(data.sellerAbn);
       setSellerAddress(data.sellerAddress);setCustomerName(data.customerName);
       setCustomerAddress(data.customerAddress);setReference(data.reference);
