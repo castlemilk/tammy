@@ -17,7 +17,7 @@ concurrency:
 jobs:
   contracts:
     name: Contracts and local foundation
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, cuttlefish, isolated, linux]
     timeout-minutes: 30
     steps:
       - name: Check out the complete comparison history
@@ -73,7 +73,7 @@ jobs:
     name: macOS 15 arm64 packaged E2E
     # Measured slow comparison needs ~36m for setup, 19 cases, the unchanged
     # 8m SBR test deadline and 2m artifact reserve. See docs/development/ci-evidence.
-    runs-on: macos-15
+    runs-on: [self-hosted, cuttlefish, isolated, macOS]
     timeout-minutes: 40
     steps:
       - name: Assert native Apple silicon
@@ -175,7 +175,7 @@ jobs:
 
   windows-server-x64-package-smoke:
     name: WINDOWS_SERVER_SMOKE_ONLY / Windows Server 2025 desktop checks
-    runs-on: windows-2025
+    runs-on: [self-hosted, cuttlefish, isolated, Windows, X64]
     timeout-minutes: 30
     env:
       EVIDENCE_CLASSIFICATION: WINDOWS_SERVER_SMOKE_ONLY

@@ -60,7 +60,7 @@ jobs:
     # Registration and qualification are tracked in issue #47 / draft PR #46.
     # Fork pull requests must never execute on the repo-scoped Cuttlefish pool.
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
-    runs-on: [self-hosted, linux, ARM64, tammy-linux-ci]
+    runs-on: [self-hosted, cuttlefish, linux, ARM64, tammy-linux-ci]
     timeout-minutes: 30
     steps:
       - name: Verify Cuttlefish Linux runner identity
@@ -206,7 +206,7 @@ jobs:
           github.ref == 'refs/heads/master' &&
           (github.event_name == 'push' ||
            (github.event_name == 'workflow_dispatch' && inputs.deploy_cloudflare)) }}
-    runs-on: [self-hosted, linux, ARM64, tammy-linux-ci]
+    runs-on: [self-hosted, cuttlefish, linux, ARM64, tammy-linux-ci]
     timeout-minutes: 20
     concurrency:
       group: tammy-cloudflare-tammy-site-direct
@@ -346,7 +346,7 @@ jobs:
           vars.VERCEL_PROJECT_ID != '' &&
           (github.event_name == 'push' ||
            (github.event_name == 'workflow_dispatch' && inputs.deploy_vercel)) }}
-    runs-on: [self-hosted, linux, ARM64, tammy-linux-ci]
+    runs-on: [self-hosted, cuttlefish, linux, ARM64, tammy-linux-ci]
     timeout-minutes: 20
     concurrency:
       group: tammy-vercel-tammy-site
