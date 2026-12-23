@@ -35,7 +35,11 @@ export function DocumentsScreen() {
       documents.state.value.documents.some((document) => document.id === current)
         ? current
         : documents.state.status === "ready"
-          ? documents.state.value.documents[0]?.id
+          ? // Open on the first file that still needs a person, not on finished work.
+            (
+              documents.state.value.documents.find((document) => document.status !== "reviewed") ??
+              documents.state.value.documents[0]
+            )?.id
           : undefined,
     );
   }, [documents.state]);
@@ -105,7 +109,7 @@ export function DocumentsScreen() {
           type="file"
         />
         <button
-          className="button primary"
+          className={`button ${selected && selected.status !== "reviewed" ? "secondary" : "primary"}`}
           disabled={busy}
           onClick={() => input.current?.click()}
           type="button"
@@ -154,14 +158,19 @@ export function DocumentsScreen() {
                         <span>
                           <strong>{document.supplierName || document.sourceDisplayName}</strong>
                           <small>
-                            {document.sourceDisplayName} · {displayDate(document.date)}
+                            {document.supplierName ? document.sourceDisplayName : "Not read yet"}
+                            {document.date ? ` · ${displayDate(document.date)}` : ""}
                           </small>
                         </span>
                         <span className="document-list-end">
-                          <strong>{formatAmount(document.totalMinor)}</strong>
-                          <small>
+                          {document.supplierName ? (
+                            <strong className="numeric">{formatAmount(document.totalMinor)}</strong>
+                          ) : null}
+                          <span
+                            className={`status ${document.status === "reviewed" ? "ready" : "pending"}`}
+                          >
                             {document.status === "reviewed" ? "Reviewed" : "Needs review"}
-                          </small>
+                          </span>
                         </span>
                       </button>
                     </li>
@@ -266,9 +275,11 @@ function DocumentReview({
           {reviewed ? "Reviewed" : "Needs review"}
         </span>
       </div>
-      <p className="notice">
-        Check every field against your source file. A file preview is not available in this view.
-      </p>
+      {reviewed ? null : (
+        <p className="supporting-copy">
+          Check every field against your source file. A file preview is not available in this view.
+        </p>
+      )}
       {extractedText ? (
         <details className="extracted-text">
           <summary>Locally extracted PDF text</summary>
