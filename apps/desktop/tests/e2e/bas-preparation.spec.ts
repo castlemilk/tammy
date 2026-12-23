@@ -822,7 +822,9 @@ async function setupTotp(page: Page, workspace: Workspace): Promise<TotpClock> {
   const secret = await page.getByTestId("totp-provisioning-material").textContent();
   if (!secret || !/^[A-Z2-7]{32}$/.test(secret))
     throw new Error("BAS_ACCEPTANCE_TOTP_SECRET_INVALID");
-  const confirmationTime = Date.now() - 30_000;
+  // Use this step's code, not the last one. The core also accepts one step back, so a tick between
+  // here and its check still passes; a code already a step old would then be refused.
+  const confirmationTime = Date.now();
   await page
     .getByLabel("Six-digit code", { exact: true })
     .fill(generateTotp(secret, confirmationTime));

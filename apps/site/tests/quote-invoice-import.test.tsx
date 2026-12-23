@@ -72,6 +72,22 @@ describe("anonymous quote to editable invoice", () => {
     expect(screen.getByText("Add the invoice number, the issue date and the due date.")).toBeTruthy();
   });
 
+  it("moves focus to Cancel in the same commit that opens the review", async () => {
+    render(<InvoiceGenerator />);
+    // The observer runs after the commit and before any later task, so it sees what a fast query sees.
+    const focused = new Promise<Element | null>(resolve => {
+      const observer = new MutationObserver(() => {
+        if (!screen.queryByRole("region", { name: "Review quote" })) return;
+        observer.disconnect();
+        resolve(document.activeElement);
+      });
+      observer.observe(document.body, { childList: true, subtree: true });
+    });
+    choose(serializeQuoteDraft(quote));
+    await screen.findByRole("region", { name: "Review quote" });
+    expect(await focused).toBe(button("Cancel"));
+  });
+
   it("Escape cancels from the replace action without applying quote details", async () => {
     render(<InvoiceGenerator />);
     fill("Invoice number *", "INV-888");

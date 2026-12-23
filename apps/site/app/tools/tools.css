@@ -55,6 +55,8 @@
 .tools-primary-link:hover, .tools-download:hover:not(:disabled) { background: color-mix(in srgb, var(--tammy-signal) 88%, #fff); }
 .tools-primary-link:active, .tools-download:active:not(:disabled) { transform: translateY(1px); }
 .tools-download:disabled { opacity: .6; cursor: wait; }
+/* Busy is not unavailable: keep the key at full contrast and sit it down while it works. */
+.tools-download[aria-busy="true"]:disabled { opacity: 1; box-shadow: none; }
 .tools-hero-art { min-width: 0; min-height: 375px; display: grid; place-items: center; background: url("/assets/contour-lines.svg") center bottom / 94% auto no-repeat; }
 .tools-hero-illustration { display: block; width: min(100%, 660px); aspect-ratio: 4 / 3; height: auto; object-fit: contain; }
 .tools-content-section { padding: 56px 0; }
