@@ -33,10 +33,11 @@ function sectionBar(section: ShellSection, path: string | undefined): {
   label?: string;
   current?: string;
 } {
-  if (section === "tools") {
+  // The hub's own filter already lists the categories, so the bar would say it twice.
+  if (section === "tools" && path !== "/tools") {
     const tool = path ? toolByPath(path) : undefined;
     return {
-      links: toolCategoryLinks(path === "/tools"),
+      links: toolCategoryLinks(false),
       label: "Categories",
       current: tool ? toolCategoryHref(tool.category) : undefined,
     };

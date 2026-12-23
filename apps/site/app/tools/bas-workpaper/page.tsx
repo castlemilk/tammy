@@ -1,4 +1,5 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves same-origin static routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
 import { BasWorkpaper } from "../../../components/bas-workpaper";
 import { ToolsBreadcrumb, ToolsShell, ToolStructuredData } from "../../../components/tools-shell";
@@ -13,9 +14,8 @@ export default function BasWorkpaperPage() {
   return <ToolsShell path="/tools/bas-workpaper">
     <ToolsBreadcrumb current="Simpler BAS workpaper" path="/tools/bas-workpaper" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Free Australian GST preparation</p>
-      <h1>Prepare the figures. Keep the evidence.</h1>
-      <p>Explore how G1, 1A and 1B relate for ordinary fully taxable and fully creditable transactions, with whole-dollar example amounts.</p>
+      <h1>Simpler BAS workpaper</h1>
+      <p>See how G1, 1A and 1B relate for ordinary fully taxable sales and fully creditable purchases, in whole dollars.</p>
     </header>
     <BasWorkpaper />
     <section className="tools-explain">
@@ -25,8 +25,8 @@ export default function BasWorkpaperPage() {
       <p>Use your original invoices, receipts and ledger. Verify the generated BAS inside the <a href="https://www.ato.gov.au/" target="_blank" rel="noopener noreferrer">ATO&apos;s official online services</a> before lodging. Tammy does not submit it.</p>
     </section>
     <aside className="tools-related" aria-label="Related resources">
-      <a href="/blog/how-to-lodge-bas-yourself-australia">How to lodge your own BAS <span aria-hidden="true">↗</span></a>
-      <a href="/blog/which-quarter-gets-the-gst">Understand GST attribution <span aria-hidden="true">↗</span></a>
+      <a href="/blog/how-to-lodge-bas-yourself-australia">How to lodge your own BAS <LinkArrow /></a>
+      <a href="/blog/which-quarter-gets-the-gst">Understand GST attribution <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Illustrative Simpler BAS GST workpaper" description="Preview G1, 1A and 1B amounts from already classified GST-inclusive inputs; no ATO lodgement." path="/tools/bas-workpaper" />
   </ToolsShell>;

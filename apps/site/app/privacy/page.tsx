@@ -18,7 +18,6 @@ export default function PrivacyPage() {
       <SiteBreadcrumb current="Privacy policy" />
       <div className="document-page">
         <header className="document-heading">
-          <p className="eyebrow">Your data, clearly explained</p>
           <h1>Privacy policy</h1>
           <p>
             Effective {policy.effectiveDate}. Last updated {policy.effectiveDate}.

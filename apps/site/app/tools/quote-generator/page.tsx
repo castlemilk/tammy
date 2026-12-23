@@ -21,8 +21,8 @@ export default function QuoteGeneratorPage() {
   return <ToolsShell path="/tools/quote-generator">
     <ToolsBreadcrumb current="Quote generator" path="/tools/quote-generator" />
     <header className="tools-page-heading">
-      <h1>A clear quote, before the work begins.</h1>
-      <p>Set out your proposed work, GST treatment and validity date. Print it or save as a PDF in your browser. No signup and no data upload.</p>
+      <h1>Quote generator</h1>
+      <p>Set out the work, GST treatment and validity date, then download a PDF. No account, and nothing is uploaded.</p>
     </header>
     <QuoteGenerator />
     <section className="tools-explain" aria-labelledby="quote-explain">

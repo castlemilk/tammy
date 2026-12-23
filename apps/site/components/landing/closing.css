@@ -1,9 +1,9 @@
 /*
  * Tammy landing: closing. Section styles, imported by app/page.tsx.
  *
- * Forest ground, ivory type. The statement and the two-leaf mark are the two
+ * Graphite ground. The statement and the four-key mark are the two
  * masses of the band; the copy, the actions and the version line sit under
- * them on one measure. The mark opening once is the band's only motion.
+ * them on one measure. The orange key going down once is the band's only motion.
  */
 
 /* ============================================================
@@ -34,42 +34,32 @@
 }
 
 /*
- * The mark. Same geometry as .tammy-brand-mark (app/site-brand.css): a 28 by
- * 29 unit box, two 14 by 23 leaves turned 12 degrees apart.
+ * The mark. Same geometry as components/site-brand.tsx: 18-unit keys on a
+ * 4-unit gap with a 3-unit corner. Each key has a lower edge, as in the app.
  */
 .lp-closing-mark {
-  --lp-closing-u: clamp(3px, 0.75vw, 4.5px);
-  position: relative;
-  display: block;
+  --lp-closing-u: 1.6px;
+  display: grid;
   order: -1;
-  width: calc(28 * var(--lp-closing-u));
-  height: calc(29 * var(--lp-closing-u));
+  grid-template-columns: repeat(2, calc(18 * var(--lp-closing-u)));
+  gap: calc(4 * var(--lp-closing-u));
+  width: max-content;
 }
 
-.lp-closing-leaf {
-  position: absolute;
-  display: block;
-  width: calc(14 * var(--lp-closing-u));
-  height: calc(23 * var(--lp-closing-u));
-  background: var(--l-paper);
+.lp-closing-key {
+  aspect-ratio: 1;
+  border-radius: calc(3 * var(--lp-closing-u));
+  background: var(--l-on-deep);
+  box-shadow: inset 0 calc(-1 * var(--lp-closing-u)) 0 rgba(27, 28, 30, 0.22);
 }
 
-.lp-closing-leaf:first-child {
-  left: 0;
-  top: calc(4 * var(--lp-closing-u));
-  border-radius: calc(13 * var(--lp-closing-u)) var(--lp-closing-u) calc(13 * var(--lp-closing-u)) var(--lp-closing-u);
-  rotate: -12deg;
-}
-
-.lp-closing-leaf:last-child {
-  right: 0;
-  top: 0;
-  border-radius: var(--lp-closing-u) calc(13 * var(--lp-closing-u)) var(--lp-closing-u) calc(13 * var(--lp-closing-u));
-  rotate: 12deg;
+.lp-closing-key[data-signal] {
+  background: var(--tammy-signal);
+  box-shadow: inset 0 calc(-1 * var(--lp-closing-u)) 0 var(--tammy-signal-edge);
 }
 
 @media (forced-colors: active) {
-  .lp-closing-leaf {
+  .lp-closing-key {
     background: CanvasText;
   }
 }
@@ -111,7 +101,7 @@
   gap: 12px;
 }
 
-/* The quiet third action: ivory, not the butter accent of the dark ground. */
+/* The quiet third action. */
 .lp-closing-support {
   margin-left: 12px;
   color: var(--l-text);
@@ -169,43 +159,24 @@
   }
 
   .lp-closing-mark {
-    --lp-closing-u: clamp(7px, 1.06vw, 14px);
+    --lp-closing-u: clamp(4.5px, 0.62vw, 8px);
     order: 0;
   }
 }
 
 /* ============================================================
- * The mark opens once, like a book
+ * The orange key goes down once
  * ============================================================ */
 
-@keyframes lp-closing-open-left {
-  from {
-    rotate: -2deg;
-  }
-}
-
-@keyframes lp-closing-open-right {
-  from {
-    rotate: 2deg;
+@keyframes lp-closing-press {
+  40% {
+    translate: 0 calc(1 * var(--lp-closing-u));
+    box-shadow: inset 0 0 0 var(--tammy-signal-edge);
   }
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  /* Closed: both leaves stay in place and only turn a little, nearly shut.
-   * They are still two leaves, so the mark reads as leaves before it opens. */
-  .lp-closing-mark[data-phase="armed"] > .lp-closing-leaf:first-child {
-    rotate: -2deg;
-  }
-
-  .lp-closing-mark[data-phase="armed"] > .lp-closing-leaf:last-child {
-    rotate: 2deg;
-  }
-
-  .lp-closing-mark[data-phase="in"] > .lp-closing-leaf {
-    animation: lp-closing-open-left 700ms var(--l-settle) 140ms both;
-  }
-
-  .lp-closing-mark[data-phase="in"] > .lp-closing-leaf:last-child {
-    animation-name: lp-closing-open-right;
+  .lp-closing-mark[data-phase="in"] > .lp-closing-key[data-signal] {
+    animation: lp-closing-press 520ms var(--l-ease) 260ms both;
   }
 }

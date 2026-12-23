@@ -1,4 +1,5 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
 import { BreakEvenCalculator } from "../../../components/break-even-calculator";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
@@ -15,9 +16,8 @@ export default function BreakEvenCalculatorPage() {
   return <ToolsShell path="/tools/break-even-calculator">
     <ToolsBreadcrumb current="Break-even calculator" path="/tools/break-even-calculator" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Pricing and profitability</p>
-      <h1>Know the point where costs are covered.</h1>
-      <p>Calculate how many units a small business needs to sell before a product or service covers its fixed costs.</p>
+      <h1>Break-even calculator</h1>
+      <p>How many units you need to sell before fixed costs are covered.</p>
     </header>
     <BreakEvenCalculator />
     <section className="tools-explain" aria-labelledby="break-even-explanation">
@@ -28,8 +28,8 @@ export default function BreakEvenCalculatorPage() {
       <p>Read the <a href="https://business.vic.gov.au/business-information/finance/pricing-for-profit/calculate-your-breakeven-point-margin-and-markup" target="_blank" rel="noopener noreferrer">Business Victoria guide to break-even, margin and markup</a> for the formulas and context.</p>
     </section>
     <aside className="tools-related" aria-label="Related resources">
-      <a href="/tools/profit-margin-calculator">Compare margin and markup <span aria-hidden="true">↗</span></a>
-      <a href="/blog/margin-is-not-markup">Read the pricing notebook <span aria-hidden="true">↗</span></a>
+      <a href="/tools/profit-margin-calculator">Compare margin and markup <LinkArrow /></a>
+      <a href="/blog/margin-is-not-markup">Read the pricing notebook <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Australian break-even calculator" description="Estimate the units and revenue needed to cover fixed costs from unit selling price and variable costs." path="/tools/break-even-calculator" />
   </ToolsShell>;

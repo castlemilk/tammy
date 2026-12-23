@@ -97,7 +97,7 @@ describe("Local-only expense records, not taxable deductions", () => {
 describe("Expense tool presentation and discovery", () => {
   it("adds a source-record row and updates totals without signing in", () => {
     const {container}=render(<ExpensePage />);
-    expect(screen.getByRole("heading",{level:1}).textContent).toContain("spent");
+    expect(screen.getByRole("heading",{level:1}).textContent).toBe("Receipt and expense organiser");
     expect(screen.getByRole("heading",{name:"No expenses recorded yet"})).toBeTruthy();
     expect(screen.getByRole("button",{name:"Export CSV"})).toHaveProperty("disabled",true);
     fireEvent.change(screen.getByLabelText("Transaction date *"),{target:{value:"2026-11-05"}});

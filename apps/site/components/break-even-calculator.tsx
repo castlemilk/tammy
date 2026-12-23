@@ -34,11 +34,11 @@ export function BreakEvenCalculator() {
       {result && <>
         <dl className="tools-result-list">
           <div><dt>Contribution per unit</dt><dd>{aud(result.contributionCents)}</dd></div>
+          <div><dt>Sales at break-even</dt><dd>{result.status === "possible" ? formatAudBigInt(result.revenueCents) : "Not reachable"}</dd></div>
           <div className="tools-result-total">
             <dt>Units to cover fixed costs</dt>
             <dd>{result.status === "possible" ? result.units.toLocaleString("en-AU") : "Not reachable"}</dd>
           </div>
-          <div><dt>Sales at break-even</dt><dd>{result.status === "possible" ? formatAudBigInt(result.revenueCents) : "Not reachable"}</dd></div>
         </dl>
         <p className="tools-help">{result.status === "unreachable"
           ? "The unit price does not exceed the variable cost. Selling more units cannot cover positive fixed costs at these prices."

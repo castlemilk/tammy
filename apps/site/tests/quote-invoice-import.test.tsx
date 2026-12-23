@@ -69,7 +69,7 @@ describe("anonymous quote to editable invoice", () => {
     fireEvent.change(screen.getAllByLabelText("Quantity")[0], { target: { value: "1" } });
     expect(preview.getByText("$182.01")).toBeTruthy();
     fireEvent.click(button("Download invoice PDF"));
-    expect(screen.getByText(/number.*required/i)).toBeTruthy();
+    expect(screen.getByText("Add the invoice number, the issue date and the due date.")).toBeTruthy();
   });
 
   it("Escape cancels from the replace action without applying quote details", async () => {
@@ -93,7 +93,7 @@ describe("anonymous quote to editable invoice", () => {
     expect(screen.queryByLabelText("GST treatment")).toBeNull();
     expect(screen.getByText("$230.02", { selector: ".tools-paper-total dd" })).toBeTruthy();
     fireEvent.click(button("Download invoice PDF"));
-    expect(screen.getByText(/seller ABN.*11-digit ABN/)).toBeTruthy();
+    expect(screen.getByText(/^Add your ABN, the invoice number/)).toBeTruthy();
   });
 
   it("rejects oversized, malformed, unsupported and incomplete drafts without losing the invoice", async () => {

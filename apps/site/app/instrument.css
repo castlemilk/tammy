@@ -217,7 +217,8 @@ ellipse):not(.tm-nav-accent) {
 }
 
 .landing .lp-section[data-tone="draft"] {
-  --l-ground: var(--warning-surface);
+  --l-ground: var(--surface-chrome);
+  --l-hairline: var(--rule-strong);
 }
 
 /* type: Geist display, tight tracking; display sizes only here on the site */
@@ -283,12 +284,7 @@ h2) {
   letter-spacing: -0.02em;
 }
 
-.tools-result-list dd,
-.tools-date-result,
-.tools-check-result,
 .blog-feature-ledger strong,
-.blog-story-figure > strong,
-.blog-feature-key-figure > strong,
 .blog-story-copy .tammy-mdx-formula-expression,
 .blog-story-copy .tammy-mdx-scenario-data dd {
   font-family: var(--font-mono);
@@ -303,7 +299,7 @@ h2) {
 .blog-story-copy .tammy-mdx-scenarios-heading h3,
 .blog-story-copy .tammy-mdx-review-heading h3,
 .tools-form-section legend,
-.tools-quote-paper-header h2,
+.tools-paper-heading h2,
 .tools-checker-header h2,
 .tools-library-empty h3 {
   font-family: var(--font-sans);
@@ -542,16 +538,15 @@ h2) {
   color: var(--on-inverse);
 }
 
-/* Every amount in Geist Mono, tabular, right aligned where it sits in a column */
-.tools-result-list dd,
-.tools-result-total dd,
+/* Every amount in a column is Geist Mono, tabular, right aligned. The one large answer on
+   a display is Geist with tabular figures: at that size mono opens a gap around the comma. */
+.tools-result-list > :not(.tools-result-total) dd,
 .tabular-nums,
 [class~="tabular-nums"],
 .lp-amount,
 .lp-tools-fig,
 .lp-trace-target,
 .lp-gst-fig,
-.lp-journal-figure,
 .lp-bench-bar-amount,
 .lp-bench-flash,
 .lp-invoicing-ink,

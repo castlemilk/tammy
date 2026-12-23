@@ -341,9 +341,13 @@
 }
 
 .lp-workflow-rail-item[data-current] {
-  background: var(--l-sage);
-  color: var(--l-forest);
-  font-weight: 650;
+  background: var(--l-forest);
+  color: var(--l-paper);
+  font-weight: 600;
+}
+
+.lp-workflow-rail-item[data-current] .tm-nav-accent {
+  display: inline;
 }
 
 /* The rail appears only where the screen beside it keeps its full layout. */
@@ -435,7 +439,7 @@
   min-width: 0;
   overflow: clip;
   border: 1px solid var(--l-rule);
-  border-radius: 14px;
+  border-radius: var(--l-r-surface);
   background: var(--l-paper);
 }
 
@@ -528,14 +532,16 @@
   min-height: 34px;
   padding: 0 14px;
   border: 1px solid transparent;
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   font: 650 var(--l-fs-app) / 1 var(--l-sans);
   white-space: nowrap;
 }
 
 .lp-workflow-btn[data-tone="solid"] {
-  background: var(--l-forest);
-  color: var(--l-paper);
+  border-color: var(--tammy-signal-edge);
+  background: var(--tammy-signal);
+  color: var(--tammy-ink);
+  box-shadow: var(--shadow-key);
 }
 
 .lp-workflow-btn[data-tone="quiet"] {
@@ -557,7 +563,7 @@
 .lp-workflow-btn::before {
   inset: -5px;
   border: 2px solid var(--l-forest);
-  border-radius: 14px;
+  border-radius: var(--l-r-surface);
 }
 
 .lp-workflow-btn::after {
@@ -569,6 +575,15 @@
 /* Used up, or not yet available: the app's disabled state. */
 .lp-workflow-btn[data-state] {
   opacity: 0.5;
+}
+
+/* An orange key that can't be pressed is a plain key, not a pale orange one. */
+.lp-workflow-btn[data-tone="solid"][data-state] {
+  border-color: var(--l-rule);
+  background: var(--l-oat);
+  color: var(--l-muted);
+  box-shadow: none;
+  opacity: 1;
 }
 
 .lp-workflow-iconbtn {
@@ -595,7 +610,7 @@
 
 .lp-workflow-pagehead .lp-workflow-chrome {
   border: 1px solid var(--l-rule);
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   background: var(--l-paper);
 }
 
@@ -845,7 +860,7 @@
   gap: 8px;
   padding: 10px 12px;
   border: 1px solid var(--l-warn-edge);
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   background: var(--l-warn-soft);
   line-height: 1.4;
 }
@@ -853,7 +868,7 @@
 .lp-workflow .lp-workflow-ledger {
   align-self: start;
   border: 1px solid var(--l-rule);
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   border-collapse: separate;
   border-spacing: 0;
   overflow: clip;
@@ -1102,6 +1117,15 @@
   padding-block: 7px;
 }
 
+/* Two four-figure amounts side by side on a phone keep a clear gap. */
+@container lp-workflow-fig (max-width: 519px) {
+  .lp-workflow .lp-workflow-tb td {
+    padding-inline: 10px 8px;
+    font-size: 0.75rem;
+    letter-spacing: -0.03em;
+  }
+}
+
 .lp-workflow .lp-workflow-tb [data-zero] {
   color: var(--l-muted);
 }
@@ -1254,7 +1278,7 @@
 
   /* A long state is allowed a second line. */
   .lp-workflow-panelhead .lp-pill {
-    border-radius: 12px;
+    border-radius: var(--l-r-surface);
     white-space: normal;
   }
 
@@ -1347,6 +1371,22 @@
   24%,
   68% {
     opacity: 1;
+  }
+}
+
+@keyframes lp-workflow-spend-key {
+  from {
+    border-color: var(--tammy-signal-edge);
+    background: var(--tammy-signal);
+    color: var(--tammy-ink);
+  }
+}
+
+@keyframes lp-workflow-open-key {
+  to {
+    border-color: var(--tammy-signal-edge);
+    background: var(--tammy-signal);
+    color: var(--tammy-ink);
   }
 }
 
@@ -1505,6 +1545,19 @@
       lp-workflow-press 340ms var(--l-ease) var(--at, 0ms),
       lp-workflow-open 220ms ease var(--open, 0ms) forwards,
       lp-workflow-spend 220ms ease calc(var(--at, 0ms) + 320ms) forwards;
+  }
+
+  .lp-workflow-figure[data-play="run"] [data-press][data-tone="solid"][data-state="spent"] {
+    animation:
+      lp-workflow-press 340ms var(--l-ease) var(--at, 0ms),
+      lp-workflow-spend-key 220ms ease calc(var(--at, 0ms) + 320ms) both;
+  }
+
+  .lp-workflow-figure[data-play="run"] [data-press][data-tone="solid"][data-state="gated"] {
+    animation:
+      lp-workflow-press 340ms var(--l-ease) var(--at, 0ms),
+      lp-workflow-open-key 220ms ease var(--open, 0ms) forwards,
+      lp-workflow-spend-key 220ms ease calc(var(--at, 0ms) + 320ms) forwards;
   }
 
   /* The journal's total strip fills as both sides are chosen. */

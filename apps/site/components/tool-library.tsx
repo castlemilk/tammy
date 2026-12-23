@@ -9,17 +9,15 @@ import { matchTools, publicTools, toolCategories, toolGroups, type PublicTool, t
 
 function ToolCard({ tool, headingLevel }: { tool: PublicTool; headingLevel: "h3" | "h4" }) {
   const Heading = headingLevel;
-  return <a className="tools-card tools-library-item" href={tool.href} aria-label={tool.name}>
-    <div className="tools-library-top">
-      <span className="tools-library-icon" aria-hidden="true">
-        <img src={"/assets/" + tool.icon + ".svg"} alt="" width="34" height="34" loading="lazy"/>
-      </span>
-    </div>
+  return <a className="tools-library-item" href={tool.href} aria-label={`${tool.name} ${tool.summary} ${tool.note}`}>
+    <span className="tools-library-icon" aria-hidden="true">
+      <img src={"/assets/" + tool.icon + ".svg"} alt="" width="28" height="28" loading="lazy"/>
+    </span>
     <div className="tools-library-copy">
-      <Heading>{tool.name}</Heading>
+      <Heading>{tool.name}</Heading>{" "}
       <p>{tool.summary}</p>
-    </div>
-    <span className="tools-card-foot">
+    </div>{" "}
+    <span className="tools-library-foot">
       <span>{tool.note}</span>
       <span className="tools-library-direction" aria-hidden="true">
         <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
@@ -99,11 +97,11 @@ export function ToolLibrary() {
           <h3 id={group.id + "-heading"}>{group.label}</h3>
           <p>{group.description}</p>
         </header>
-        <div className="tools-card-grid tools-library-grid">
+        <div className="tools-library-list">
           {group.tools.map((tool) => <ToolCard key={tool.href} tool={tool} headingLevel="h4" />)}
         </div>
       </section>)}
-    </div> : <div className="tools-card-grid tools-library-grid" id="tool-results">
+    </div> : <div className="tools-library-list" id="tool-results">
       {results.map((tool) => <ToolCard key={tool.href} tool={tool} headingLevel="h3" />)}
     </div>}
     {results.length === 0 && <GammaEmptyState className="tools-library-empty" title="No matching tools."

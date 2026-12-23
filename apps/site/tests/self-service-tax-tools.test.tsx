@@ -54,7 +54,7 @@ describe("Narrow self-service BAS arithmetic", () => {
 describe("Tools and article routes", () => {
   it("shows G1, 1A, 1B and live updates with explicit limitation", () => {
     const { container } = renderUi(<BasPage />);
-    expect(screenUi.getByRole("heading",{level:1}).textContent).toContain("Prepare the figures");
+    expect(screenUi.getByRole("heading",{level:1}).textContent).toBe("Simpler BAS workpaper");
     expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("$22,000");
     expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("$1,350");
     fireUi.change(screenUi.getByLabelText("Taxable sales, including 10% GST (AUD)"),{target:{value:"11000.00"}});

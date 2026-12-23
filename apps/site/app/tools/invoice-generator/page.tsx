@@ -15,8 +15,8 @@ export default function InvoiceGeneratorPage() {
   return <ToolsShell path="/tools/invoice-generator">
     <ToolsBreadcrumb current="Invoice generator" path="/tools/invoice-generator" />
     <header className="tools-page-heading">
-      <h1>Make an invoice worth keeping.</h1>
-      <p>Prepare a regular invoice or an Australian tax invoice, check the totals and download a PDF. Your details stay in your browser, with no account or data upload.</p>
+      <h1>Invoice generator</h1>
+      <p>Prepare an invoice or Australian tax invoice, check the totals and download a PDF. No account, and nothing is uploaded.</p>
     </header>
     <InvoiceGenerator />
     <section className="tools-explain">
