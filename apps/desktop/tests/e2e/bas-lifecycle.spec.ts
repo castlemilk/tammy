@@ -130,14 +130,14 @@ test("prepares and reviews an exact BAS period in the packaged app", async ({
     .locator("xpath=ancestor::section[1]");
   await profileSection.getByLabel("Effective from", { exact: true }).fill("2026-07-01");
   for (const [label, value] of [
-    ["GST obligation", "active"],
-    ["GST registration status", "registered"],
-    ["GST reporting method", "simpler"],
-    ["GST turnover category", "small"],
-    ["GST basis", "accrual"],
-    ["GST cadence", "quarterly"],
-    ["PAYGI obligation", "not applicable"],
-    ["PAYGI method", "not applicable"],
+    ["GST obligation", "Active"],
+    ["GST registration status", "Registered"],
+    ["GST reporting method", "Simpler"],
+    ["GST turnover category", "Small"],
+    ["GST basis", "Accrual"],
+    ["GST cadence", "Quarterly"],
+    ["PAYGI obligation", "Not applicable"],
+    ["PAYGI method", "Not applicable"],
   ] as const) {
     await profileSection.getByRole("combobox", { name: label, exact: true }).selectOption({
       label: value,

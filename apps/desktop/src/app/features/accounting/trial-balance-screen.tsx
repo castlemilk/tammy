@@ -154,10 +154,10 @@ export function TrialBalanceScreen({ api, now, workspace }: TrialBalanceScreenPr
                         <span className="font-medium text-foreground">{line.name}</span>
                       </th>
                       <td className="whitespace-nowrap text-right tabular-nums">
-                        {moneyLabel(line.debits?.minorUnits ?? 0n)}
+                        {balanceLabel(line.debits?.minorUnits, line.credits?.minorUnits)}
                       </td>
                       <td className="whitespace-nowrap text-right tabular-nums">
-                        {moneyLabel(line.credits?.minorUnits ?? 0n)}
+                        {balanceLabel(line.credits?.minorUnits, line.debits?.minorUnits)}
                       </td>
                     </tr>
                   ))}
@@ -220,6 +220,11 @@ export function TrialBalanceScreen({ api, now, workspace }: TrialBalanceScreenPr
       </section>
     </div>
   );
+}
+
+// A ledger leaves the empty side blank, so each balance reads on the side it belongs to.
+function balanceLabel(minor: bigint | undefined, other: bigint | undefined): string {
+  return !minor && other ? "" : moneyLabel(minor ?? 0n);
 }
 
 function moneyLabel(minor: bigint): string {

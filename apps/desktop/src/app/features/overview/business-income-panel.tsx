@@ -99,48 +99,31 @@ export function BusinessIncomePanel({
         title="Business income"
         description="Posted revenue excluding GST, with invoice receipts and balances."
         action={
-          <Button
-            className="h-11 text-[13px]"
-            disabled={!valid || query.isFetching}
-            onClick={() => api.getBusinessIncomeSummary.invalidate(input)}
-            type="button"
-            variant="ghost"
-          >
-            Refresh income
-          </Button>
+          <>
+            <label className="flex items-center gap-2 text-[12px] font-semibold text-foreground">
+              Income period
+              <select
+                className={fieldClass}
+                onChange={(event) => choosePeriod(event.target.value)}
+                value={mode}
+              >
+                <option value="quarter">This quarter</option>
+                <option value="financial-year">This financial year</option>
+                <option value="custom">Custom period</option>
+              </select>
+            </label>
+            <Button
+              className="h-11 text-[13px]"
+              disabled={!valid || query.isFetching}
+              onClick={() => api.getBusinessIncomeSummary.invalidate(input)}
+              type="button"
+              variant="ghost"
+            >
+              Refresh income
+            </Button>
+          </>
         }
       />
-      <div className="grid grid-cols-4 gap-3 border-b border-border p-5 max-[1400px]:grid-cols-2 max-[460px]:grid-cols-1">
-        <label className="grid gap-1.5 text-[12px] font-semibold text-foreground">
-          Income period
-          <select
-            className={fieldClass}
-            onChange={(event) => choosePeriod(event.target.value)}
-            value={mode}
-          >
-            <option value="quarter">This quarter</option>
-            <option value="financial-year">This financial year</option>
-            <option value="custom">Custom period</option>
-          </select>
-        </label>
-        <DateField
-          label="Income period start"
-          onChange={(date) => {
-            setMode("custom");
-            setStart(date);
-          }}
-          value={start}
-        />
-        <DateField
-          label="Income period end"
-          onChange={(date) => {
-            setMode("custom");
-            setEnd(date);
-          }}
-          value={end}
-        />
-        <DateField label="Balances as of" onChange={setAsOf} value={asOf} />
-      </div>
       {!valid ? (
         <p className="p-5 text-[14px] leading-6 text-destructive" role="alert">
           Choose valid dates with the period start on or before its end.
@@ -171,9 +154,9 @@ export function BusinessIncomePanel({
             />
           </dl>
           <p className="border-t border-border pt-4 text-[12px] leading-6 text-muted-foreground">
-            Income and receipts cover {value.periodStart} to {value.periodEnd}. Invoices owing
-            include earlier unpaid invoices as of {value.asOfDate}. Invoice GST attributed in this
-            period: {money(value.invoiceGstMinor)} (
+            Income and receipts cover {plainDate(value.periodStart)} to {plainDate(value.periodEnd)}
+            . Invoices owing include earlier unpaid invoices as of {plainDate(value.asOfDate)}.
+            Invoice GST attributed in this period: {money(value.invoiceGstMinor)} (
             {value.gstBasis === "cash"
               ? "cash basis"
               : value.gstBasis === "non-cash"
@@ -208,6 +191,25 @@ export function BusinessIncomePanel({
             : "Business income could not be read. Refresh to try again."}
         </p>
       )}
+      <div className="grid grid-cols-3 gap-3 border-t border-border p-5 max-[700px]:grid-cols-1">
+        <DateField
+          label="Income period start"
+          onChange={(date) => {
+            setMode("custom");
+            setStart(date);
+          }}
+          value={start}
+        />
+        <DateField
+          label="Income period end"
+          onChange={(date) => {
+            setMode("custom");
+            setEnd(date);
+          }}
+          value={end}
+        />
+        <DateField label="Balances as of" onChange={setAsOf} value={asOf} />
+      </div>
       {exportApi && organisationApi ? (
         <ReportExportActions
           organisationApi={organisationApi}
@@ -233,7 +235,7 @@ export function BusinessIncomePanel({
 }
 
 const fieldClass =
-  "focus-ring h-11 min-w-0 rounded-xl border border-border bg-surface px-3 text-[14px] text-foreground";
+  "focus-ring h-11 min-w-0 rounded-md border border-[var(--border-control)] bg-surface px-3 text-[14px] text-foreground";
 function DateField({
   label,
   value,
@@ -277,7 +279,7 @@ function Metric({
         {label}
       </dt>
       <dd
-        className={`mt-1 break-words font-semibold tabular-nums text-foreground ${prominent ? "text-[36px] leading-[44px] max-[460px]:text-[28px] max-[460px]:leading-9" : "text-[22px] leading-7"}`}
+        className={`mt-1 break-words font-semibold tabular-nums text-foreground ${prominent ? "text-[44px] leading-[52px] tracking-[-0.02em] max-[460px]:text-[28px] max-[460px]:leading-9" : "text-[22px] leading-7"}`}
       >
         {money(minor)}
       </dd>
@@ -286,6 +288,14 @@ function Metric({
 }
 function money(minor: number) {
   return new Intl.NumberFormat("en-AU", { style: "currency", currency: "AUD" }).format(minor / 100);
+}
+function plainDate(value: string) {
+  return new Date(`${value}T00:00:00Z`).toLocaleDateString("en-AU", {
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+    timeZone: "UTC",
+  });
 }
 function localDate(date: Date) {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;

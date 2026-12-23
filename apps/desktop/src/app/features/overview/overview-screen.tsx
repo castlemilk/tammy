@@ -11,8 +11,7 @@ import { useMemo } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
-import paperLoop from "../../assets/paper-loop.png";
-import { Building2, Calculator, FileText, LoaderCircle } from "../../components/icons";
+import { Calculator, FileText, Landmark, LoaderCircle } from "../../components/icons";
 import { ScreenHeading, SurfaceHeading } from "../../components/workspace-primitives";
 import type { ReportOrganisationApi } from "../reporting/report-export-actions";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
@@ -82,24 +81,16 @@ export function OverviewScreen({
 
   return (
     <div className="mx-auto grid w-full max-w-[1120px] gap-6">
-      <div className="flex min-w-0 items-center justify-between gap-6">
-        <ScreenHeading
-          area={new Intl.DateTimeFormat("en-AU", {
-            weekday: "long",
-            day: "numeric",
-            month: "long",
-            year: "numeric",
-          }).format(new Date(year, month, day))}
-          title="Overview"
-          description="A little clarity for your day. Your income and the next things to review."
-        />
-        <img
-          alt=""
-          aria-hidden="true"
-          className="tm-art-pending h-24 w-32 shrink-0 object-contain max-[700px]:hidden"
-          src={paperLoop}
-        />
-      </div>
+      <ScreenHeading
+        area={new Intl.DateTimeFormat("en-AU", {
+          weekday: "long",
+          day: "numeric",
+          month: "long",
+          year: "numeric",
+        }).format(new Date(year, month, day))}
+        title="Overview"
+        description="Your income, and what needs review next."
+      />
       <div
         className="grid min-w-0 items-start gap-6 min-[1100px]:grid-cols-[minmax(0,1fr)_340px]"
         data-testid="overview-workspace"
@@ -155,14 +146,14 @@ function OverviewAttention({
                   {card.detail}
                 </span>
               </dt>
-              <dd className="m-0 min-w-10 rounded-lg bg-muted px-2 py-1 text-center text-[22px] font-semibold leading-7 tabular-nums">
+              <dd className="m-0 text-right text-[22px] font-semibold leading-7 tabular-nums">
                 {card.value}
               </dd>
             </div>
           );
         })}
       </dl>
-      <div className="grid min-w-0 gap-2 border-t border-border bg-muted p-5">
+      <div className="grid min-w-0 gap-1 border-t border-border p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="flex items-center gap-2 text-[14px] font-semibold">
             <Calculator aria-hidden="true" className="size-4 text-forest" />
@@ -179,18 +170,18 @@ function OverviewAttention({
           target ? (
             <a
               aria-label={`Open exact BAS preparation ${summary.value.basPreparation?.id}`}
-              className="focus-ring inline-flex min-h-11 min-w-0 w-fit items-center rounded-xl text-[14px] font-semibold text-forest underline underline-offset-4 [overflow-wrap:anywhere]"
+              className="focus-ring inline-flex min-h-11 min-w-0 w-fit items-center rounded-md text-[14px] font-semibold text-forest underline underline-offset-4 [overflow-wrap:anywhere]"
               href={target}
               onClick={(event) => {
                 event.preventDefault();
                 onOpenBas(target);
               }}
             >
-              Open exact preparation · {summary.value.basPreparation?.id}
+              Open exact BAS preparation
             </a>
           ) : (
             <button
-              className="focus-ring inline-flex min-h-11 w-fit items-center rounded-xl text-left text-[14px] font-semibold text-forest underline underline-offset-4"
+              className="focus-ring inline-flex min-h-11 w-fit items-center rounded-md text-left text-[14px] font-semibold text-forest underline underline-offset-4"
               onClick={() => onOpenBas("/gst-bas")}
               type="button"
             >
@@ -271,7 +262,7 @@ function attentionCards(summary: SummaryState) {
     const value = summary.status === "loading" ? "…" : "—";
     return [
       { detail: "Local summary pending", icon: FileText, label: "Documents", value },
-      { detail: "Local summary pending", icon: Building2, label: "Banking", value },
+      { detail: "Local summary pending", icon: Landmark, label: "Banking", value },
       { detail: "Local summary pending", icon: Calculator, label: "GST & BAS", value },
     ] as const;
   }
@@ -285,7 +276,7 @@ function attentionCards(summary: SummaryState) {
     },
     {
       detail: `${value.bankingLinesUnreconciledInPeriod} unreconciled this quarter`,
-      icon: Building2,
+      icon: Landmark,
       label: "Banking",
       value: String(value.bankingLinesNeedingReconciliation),
     },

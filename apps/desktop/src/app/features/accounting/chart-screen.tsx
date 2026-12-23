@@ -209,7 +209,7 @@ export function ChartScreen({ api, workspace }: ChartScreenProps) {
       <ScreenHeading
         area="Accounting · Structure"
         title="Chart of accounts"
-        description="A clear structure for your business ledger."
+        description="The accounts your ledger is built from."
         action={
           <div className="flex flex-wrap items-center gap-3">
             {notice && !error ? (
@@ -272,7 +272,7 @@ export function ChartScreen({ api, workspace }: ChartScreenProps) {
           >
             <legend className="sr-only">New ordinary account</legend>
             <div className="border-b border-border px-4 py-3">
-              <h2 className="font-serif text-[24px] leading-8">New ordinary account</h2>
+              <h2 className="text-[16px] font-semibold leading-6">New ordinary account</h2>
               <p className="mt-1 text-[13px] leading-5 text-muted-foreground">
                 Creates an ordinary account. Installed system and control accounts stay protected.
               </p>
@@ -423,7 +423,7 @@ export function ChartScreen({ api, workspace }: ChartScreenProps) {
                             {account.designation === AccountDesignation.CONTROL ||
                             account.designation === AccountDesignation.SYSTEM ? (
                               <Badge
-                                className="gap-1 whitespace-nowrap border-warning-border bg-warning-soft text-warning"
+                                className="gap-1 whitespace-nowrap text-muted-foreground"
                                 variant="outline"
                               >
                                 <LockKeyhole aria-hidden="true" className="size-3 shrink-0" />
@@ -521,7 +521,7 @@ const knownAccountTypes = new Set<number>(
 );
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full rounded-[4px] border border-border bg-surface px-3 text-[14px] text-foreground outline-none";
+  return "focus-ring h-11 w-full rounded-[4px] border border-[var(--border-control)] bg-surface px-3 text-[14px] text-foreground outline-none";
 }
 
 function normalBalanceFor(type: AccountType): NormalBalance {

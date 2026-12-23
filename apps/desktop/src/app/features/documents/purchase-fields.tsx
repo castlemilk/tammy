@@ -7,7 +7,7 @@ import type { AuthenticatedWorkspace } from "../setup/setup-screen";
 import { uuidV7 } from "./purchase-command-state";
 
 export const purchaseFieldClass =
-  "focus-ring h-11 min-w-0 w-full rounded-xl border border-border bg-background px-3 text-[14px] font-normal";
+  "focus-ring h-11 min-w-0 w-full rounded-md border border-[var(--border-control)] bg-background px-3 text-[14px] font-normal";
 export function PurchaseField({
   label,
   value,

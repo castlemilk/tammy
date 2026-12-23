@@ -132,7 +132,7 @@ function uuidV7(): string {
 }
 
 function fieldClassName(): string {
-  return "focus-ring h-11 min-w-0 w-full rounded-[4px] border border-border bg-surface px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
+  return "focus-ring h-11 min-w-0 w-full rounded-[4px] border border-[var(--border-control)] bg-surface px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
 }
 
 function isWhitespaceOnly(value: string): boolean {
