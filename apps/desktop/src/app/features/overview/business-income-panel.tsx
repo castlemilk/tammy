@@ -191,7 +191,7 @@ export function BusinessIncomePanel({
             : "Business income could not be read. Refresh to try again."}
         </p>
       )}
-      <div className="grid grid-cols-3 gap-3 border-t border-border p-5 max-[700px]:grid-cols-1">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-3 border-t border-border p-5">
         <DateField
           label="Income period start"
           onChange={(date) => {

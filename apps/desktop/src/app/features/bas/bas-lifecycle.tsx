@@ -2480,7 +2480,7 @@ function PrepareStage(props: any) {
           <label className="grid gap-1.5 text-[12px] font-semibold">
             Selected immutable profile
             <select
-              className="work-input h-11 min-w-[240px] text-[14px]"
+              className="work-input h-11 w-full min-w-0 text-[14px] sm:min-w-[240px]"
               onChange={(event) => setSelectedProfile(event.target.value)}
               value={selectedProfile ?? ""}
             >
