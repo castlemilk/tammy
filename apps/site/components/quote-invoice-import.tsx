@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
+import { useLayoutEffect, useRef, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { formatAud } from "@tammy/invoices/model";
 import { readQuoteDraft } from "../lib/tools/local-quote-draft";
 import { compileQuote, type QuoteInput } from "../lib/tools/quote";
@@ -35,7 +35,8 @@ export function QuoteInvoiceImport({ disabled, onConfirm }: {
   const [error, setError] = useState("");
   const [copied, setCopied] = useState("");
 
-  useEffect(() => {
+  // Before paint: a passive effect leaves a gap where the review is open but focus is still behind it.
+  useLayoutEffect(() => {
     if (review) cancel.current?.focus();
   }, [review]);
 

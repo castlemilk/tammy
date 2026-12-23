@@ -209,7 +209,7 @@ export function InvoiceGenerator() {
       </fieldset>
 
       <div className="tools-form-actions">
-        <button type="button" className="tools-download" onClick={() => void downloadPdf()} disabled={pdfStatus === "generating"}>{pdfStatus === "generating" ? "Generating PDF…" : "Download invoice PDF"}</button>
+        <button type="button" className="tools-download" onClick={() => void downloadPdf()} disabled={pdfStatus === "generating"} aria-busy={pdfStatus === "generating" || undefined}>{pdfStatus === "generating" ? "Generating PDF…" : "Download invoice PDF"}</button>
         {pdfMessage && (pdfStatus === "ready"
           ? <output className="tools-success">{pdfMessage}</output>
           : <p className="tools-error" role="alert">{pdfMessage}</p>)}
