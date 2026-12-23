@@ -1,23 +1,20 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
-/* oxlint-disable next/no-img-element -- The reduced-motion still is a committed local WebP; Vinext needs no image loader. */
 import { publicContent } from "../content/public-content.generated";
 import { footerGroups } from "../lib/site-nav";
+import type { FieldTone } from "../lib/wheat-field";
 import { SiteBrand } from "./site-brand";
+import { WheatField } from "./wheat-field";
 
 const { identity } = publicContent;
 
-type Tone = "dark" | "light";
-
-// Plate 01: a desk calculator resting on a salt lake. The loop is a slow
-// twelve-second ripple from its orange key that plays forward and back, so it
-// has no seam; the still is its first frame.
-const PLATES: Record<Tone, { readonly name: string; readonly media: string }> = {
-  dark: { name: "Plate 01 · Salt lake, blue hour", media: "/assets/footer-art-dark" },
-  light: { name: "Plate 01 · Salt lake, first light", media: "/assets/footer-art-light" },
+// Plate 02: one orange key, the equals, standing in a wheat field.
+const PLATES: Record<FieldTone, string> = {
+  dark: "Plate 02 · Wheatbelt, blue hour",
+  light: "Plate 02 · Wheatbelt, first light",
 };
 
 /**
- * The site footer: links and small print set over a looping salt lake scene.
+ * The site footer: links and small print in the sky over a wheat field.
  * The scene is decorative; anyone who asks for reduced motion gets the still.
  */
 export function ArtFooter({
@@ -25,39 +22,13 @@ export function ArtFooter({
   note,
   onHome = false,
 }: {
-  readonly tone: Tone;
+  readonly tone: FieldTone;
   readonly note: string;
   readonly onHome?: boolean;
 }) {
-  const plate = PLATES[tone];
   return (
     <footer className="tm-art-footer" data-tone={tone}>
-      <div className="tm-art-footer-scene" aria-hidden="true">
-        <video
-          className="tm-art-footer-motion"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          poster={`${plate.media}-still.webp`}
-          width={1536}
-          height={1000}
-          tabIndex={-1}
-        >
-          <source src={`${plate.media}.webm`} type="video/webm" />
-          <source src={`${plate.media}.mp4`} type="video/mp4" />
-        </video>
-        <img
-          className="tm-art-footer-still"
-          src={`${plate.media}-still.webp`}
-          alt=""
-          width={1536}
-          height={1000}
-          loading="lazy"
-          decoding="async"
-        />
-      </div>
+      <WheatField tone={tone} />
       <div className="tm-art-footer-content">
         <div className="tm-art-footer-top">
           <div className="tm-art-footer-brand">
@@ -82,7 +53,7 @@ export function ArtFooter({
         <p className="tm-art-footer-legal">
           <span>{identity.copyright}</span>
           <span className="tm-art-footer-note">{note}</span>
-          <span className="tm-art-footer-plate">{plate.name}</span>
+          <span className="tm-art-footer-plate">{PLATES[tone]}</span>
         </p>
         <p className="tm-art-footer-statement">Every figure stays on your Mac.</p>
       </div>
