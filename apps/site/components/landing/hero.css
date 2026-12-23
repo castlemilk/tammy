@@ -376,7 +376,7 @@
   gap: 8px;
   min-height: 44px;
   padding: 0 13px;
-  border-radius: 12px;
+  border-radius: var(--l-r-control);
   color: var(--l-muted);
   font: 500 0.875rem/1 var(--l-sans);
   white-space: nowrap;
@@ -402,10 +402,15 @@
   cursor: pointer;
 }
 
+/* The open screen is a graphite key with its orange square, as in the app. */
 .lp-hero-rail-item:has(.lp-hero-rail-input:checked) {
-  background: var(--l-sage);
-  color: var(--l-forest);
+  background: var(--l-forest);
+  color: var(--l-paper);
   font-weight: 600;
+}
+
+.lp-hero-rail-item:has(.lp-hero-rail-input:checked) .tm-nav-accent {
+  display: inline;
 }
 
 .lp-hero-rail-item:has(.lp-hero-rail-input:focus-visible) {
@@ -496,7 +501,7 @@
   min-width: 0;
   overflow: clip;
   border: 1px solid var(--l-rule);
-  border-radius: 14px;
+  border-radius: var(--l-r-surface);
   background: var(--l-paper);
 }
 
@@ -735,7 +740,7 @@
   gap: 4px;
   padding: 1px 8px 1px 6px;
   border: 1px solid var(--l-warn-edge);
-  border-radius: 999px;
+  border-radius: var(--l-r-control);
   background: var(--l-warn-soft);
   color: var(--l-warn);
   font: 650 0.6875rem/1.5 var(--l-sans);
@@ -889,7 +894,7 @@
   gap: 8px;
   padding: 8px 12px;
   border: 1px solid var(--l-warn-edge);
-  border-radius: 12px;
+  border-radius: var(--l-r-surface);
   background: var(--l-warn-soft);
   color: var(--l-ink);
   font-size: var(--l-fs-app);
@@ -1230,7 +1235,9 @@
   }
 
   .lp-hero-tb :is(th, td) + td {
-    padding-left: 0;
+    padding-left: 10px;
+    font-size: 0.75rem;
+    letter-spacing: -0.03em;
   }
 
   .lp-hero-tb td:last-child {

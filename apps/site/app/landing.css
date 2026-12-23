@@ -1,5 +1,5 @@
 /*
- * Tammy landing page | Soft Precision, "the whole desk"
+ * Tammy landing page on Instrument, "the whole desk"
  *
  * This file is the base layer only: token aliases, type, frame, chrome and the
  * shared vocabulary (sheets, the illustrative window, pills, the butter trace,
@@ -29,17 +29,18 @@
   --l-canvas: var(--tammy-canvas);
   --l-deep: var(--tammy-forest-deep);
   --l-oat: var(--tammy-oat);
-  --l-sage: var(--tammy-sage);
+  --l-sage: var(--tammy-oat);
+  --l-positive: var(--tammy-sage);
+  --l-positive-ink: #1f6b45;
   --l-apricot: var(--tammy-apricot);
   --l-butter: var(--tammy-butter);
   --l-warn: var(--tammy-warning);
   --l-warn-soft: var(--tammy-warning-soft);
   --l-danger: var(--tammy-danger);
-  /* ui-monospace is SF Mono in Safari; Menlo covers Chrome and Firefox on a Mac. */
-  --l-mono: ui-monospace, Menlo, var(--tammy-font-mono);
+  --l-mono: var(--tammy-font-mono);
 
   /* Tints derived from the palette, never new hues. */
-  --l-sage-edge: color-mix(in srgb, var(--tammy-forest) 26%, var(--tammy-sage));
+  --l-sage-edge: #b9bbb6;
   --l-warn-edge: color-mix(in srgb, var(--tammy-warning) 34%, var(--tammy-warning-soft));
   --l-apricot-soft: color-mix(in srgb, var(--tammy-apricot) 30%, var(--tammy-paper));
   --l-butter-soft: color-mix(in srgb, var(--tammy-butter) 46%, var(--tammy-paper));
@@ -60,7 +61,7 @@
   --l-focus: var(--l-forest);
 
   /* Shape. */
-  --l-r-chip: 6px;
+  --l-r-chip: 2px;
   --l-r-control: var(--tammy-radius-control);
   --l-r-surface: var(--tammy-radius-surface);
   --l-r-arrival: var(--tammy-radius-arrival);
@@ -374,12 +375,29 @@ html:has(.landing) {
   translate: 0 1px;
 }
 
+/* The one orange key in a view: graphite text, because white on orange is under 4.5:1. */
 .lp-btn--solid {
+  border-color: var(--tammy-signal-edge);
+  background: var(--tammy-signal);
+  color: var(--tammy-ink);
+  box-shadow: var(--shadow-key);
+}
+
+.lp-btn--solid:hover {
+  background: color-mix(in srgb, var(--tammy-signal) 88%, #fff);
+}
+
+.lp-btn--solid:active {
+  box-shadow: var(--shadow-key-pressed);
+}
+
+/* A strong second action, where the page already has its orange key. */
+.lp-btn--graphite {
   background: var(--l-forest);
   color: var(--l-paper);
 }
 
-.lp-btn--solid:hover {
+.lp-btn--graphite:hover {
   background: var(--l-deep);
 }
 
@@ -468,7 +486,7 @@ html:has(.landing) {
   gap: 8px;
   min-height: 32px;
   padding: 0 12px;
-  border-radius: 999px;
+  border-radius: var(--l-r-control);
   background: var(--l-oat);
   color: var(--l-ink);
   font: 600 var(--l-fs-micro)/1 var(--l-sans);
@@ -557,19 +575,18 @@ html:has(.landing) {
   min-height: 40px;
   padding: 6px 14px;
   border-bottom: 1px solid var(--l-rule);
-  background: var(--l-paper);
+  background: var(--l-oat);
   color: var(--l-muted);
   font-size: var(--l-fs-micro);
 }
 
 /* One label per window, in its title bar, instead of a disclaimer per scene. */
 .lp-window-label {
-  padding: 2px 8px;
-  border-radius: var(--l-r-chip);
-  background: var(--l-oat);
-  color: var(--l-ink);
-  font-weight: 600;
-  white-space: nowrap;
+  color: var(--l-muted);
+  font: 500 0.75rem/1.4 var(--l-sans);
+  letter-spacing: 0;
+  text-transform: none;
+  text-wrap: balance;
 }
 
 .lp-window-title {
@@ -646,7 +663,7 @@ html:has(.landing) {
   font-size: 0.92em;
 }
 
-/* The app's total band: pale sage, semibold figures. */
+/* The app's total band: chrome, semibold figures. */
 .lp-table tfoot :where(th, td),
 .lp-total-band {
   border-top: 1px solid var(--l-sage-edge);
@@ -660,9 +677,9 @@ html:has(.landing) {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  padding: 3px 10px;
+  padding: 2px 7px;
   border: 1px solid var(--l-rule);
-  border-radius: 999px;
+  border-radius: var(--l-r-chip);
   background: var(--l-paper);
   color: var(--l-ink);
   font: 650 0.75rem/1.5 var(--l-sans);
@@ -671,8 +688,8 @@ html:has(.landing) {
 
 .lp-pill[data-tone="ok"] {
   border-color: transparent;
-  background: var(--l-sage);
-  color: var(--l-forest);
+  background: var(--l-positive);
+  color: var(--l-positive-ink);
 }
 
 .lp-pill[data-tone="warn"] {
@@ -695,7 +712,7 @@ html:has(.landing) {
 .lp-pill-dot {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
+  border-radius: 1px;
   background: currentColor;
 }
 

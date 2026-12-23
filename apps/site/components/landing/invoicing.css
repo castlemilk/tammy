@@ -337,7 +337,7 @@
   min-width: 0;
   padding: 18px;
   border: 1px solid var(--l-rule);
-  border-radius: 16px;
+  border-radius: var(--l-r-surface);
   background: var(--l-paper);
   font-size: var(--l-fs-micro);
   line-height: 1.5;
@@ -457,7 +457,7 @@
   isolation: isolate;
   overflow: clip;
   border: 1px solid var(--l-rule);
-  border-radius: 14px;
+  border-radius: var(--l-r-surface);
   background: var(--l-paper);
   container: lp-invoicing-entry / inline-size;
 }
@@ -527,7 +527,7 @@
   min-width: 0;
   padding: 10px 14px 11px;
   border: 1px solid var(--l-rule);
-  border-radius: 12px;
+  border-radius: var(--l-r-surface);
   background: var(--l-paper);
 }
 
@@ -607,8 +607,10 @@
     padding-inline: 10px;
   }
 
-  .lp-invoicing .lp-invoicing-lines :where(th, td)[data-num] {
-    padding-left: 0;
+  .lp-invoicing .lp-invoicing-lines td[data-num] {
+    padding-left: 10px;
+    font-size: 0.75rem;
+    letter-spacing: -0.03em;
   }
 
   .lp-invoicing .lp-invoicing-lines caption {
@@ -951,7 +953,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     border: 1px solid var(--l-rule);
-    border-radius: 12px;
+    border-radius: var(--l-r-surface);
     background: var(--l-paper);
   }
 

@@ -155,9 +155,7 @@ export function Shell({
         </header>
         <main className="main-content">
           {children}
-          <footer className="workspace-footer">
-            AUD <span>·</span> Single workspace
-          </footer>
+          <footer className="workspace-footer">All amounts in Australian dollars</footer>
         </main>
       </div>
     </div>

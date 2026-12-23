@@ -192,7 +192,7 @@ export function Bas() {
               <p className="lp-bas-period">Saved reporting period: {business.quarter}</p>
               <div className="lp-bas-stale" data-when="stale">
                 <p>{staleWarning}</p>
-                <button type="reset" form="bas-stale-form" className="lp-btn lp-btn--solid lp-btn--sm">
+                <button type="reset" form="bas-stale-form" className="lp-btn lp-btn--graphite lp-btn--sm">
                   Regenerate local draft
                 </button>
               </div>

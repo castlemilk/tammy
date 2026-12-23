@@ -59,7 +59,7 @@ describe("exact AUD business models", () => {
 describe("new calculators and articles are usable and indexable", () => {
   it("updates the break-even calculation from the form", () => {
     render(<BreakEvenPage />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("costs");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Break-even calculator");
     expect(screen.getByText("75")).toBeTruthy();
     expect(screen.getByText("$9,000.00")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Selling price per unit, ex GST (AUD)"), { target: { value: "80.00" } });

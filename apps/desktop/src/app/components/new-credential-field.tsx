@@ -7,7 +7,7 @@ import {
 import { Eye, EyeOff } from "./icons";
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full rounded-[4px] border border-border bg-surface px-3 pr-11 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
+  return "focus-ring h-11 w-full rounded-[4px] border border-[var(--border-control)] bg-surface px-3 pr-11 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
 }
 
 function InputWithVisibility({

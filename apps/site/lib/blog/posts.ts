@@ -161,7 +161,7 @@ export const blogPosts: readonly BlogPost[] = [
     figureLabel: "overdue balance in an illustrative $7,100 invoice ledger",
     figureFoot: "As at 5 November 2026, using the agreed due dates.",
     cover: "/assets/journal-invoice-ageing.webp",
-    coverAlt: "Four invoices hung along a timeline from 0 to 120 days, with the 60-day mark highlighted",
+    coverAlt: "Four invoices along a line of days overdue: one before the orange due-date mark, then others 28, 54 and 85 days past it",
     toc: [
       { id: "which-clock", label: "Which clock?" },
       { id: "four-invoices", label: "Four invoices" },
@@ -274,6 +274,8 @@ export const blogPosts: readonly BlogPost[] = [
     figure: "33.33%",
     figureLabel: "margin on a $120 sale with $80 direct cost",
     figureFoot: "The same sale has 50% markup on cost.",
+    cover: "/assets/journal-margin-markup.webp",
+    coverAlt: "The same orange block of profit twice: beside two blocks of cost, where it is half their height, and on top of them, where it is a third of the whole stack",
     toc: [
       { id: "two-denominators", label: "Two denominators" },
       { id: "working-example", label: "A worked example" },
@@ -291,6 +293,8 @@ export const blogPosts: readonly BlogPost[] = [
     figure: "30 days",
     figureLabel: "an example payment term, not an expected payment date",
     figureFoot: "Cash arrives when the customer actually pays.",
+    cover: "/assets/journal-invoice-not-cash.webp",
+    coverAlt: "An invoice, a dotted path past three markers, and an empty tray at the end that one orange block has not reached yet",
     toc: [
       { id: "three-dates", label: "Three different dates" },
       { id: "payment-terms", label: "Terms should be explicit" },
@@ -308,6 +312,8 @@ export const blogPosts: readonly BlogPost[] = [
     figure: "12 weeks",
     figureLabel: "a rolling window for expected cash in and out",
     figureFoot: "Timing matters more than a smooth monthly average.",
+    cover: "/assets/journal-twelve-weeks.webp",
+    coverAlt: "Twelve columns in a row, one for each week, with the third far lower than the rest and coloured orange",
     toc: [
       { id: "start-with-balance", label: "Start with what is in the bank" },
       { id: "when-not-just-how-much", label: "When, not just how much" },

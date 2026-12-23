@@ -459,7 +459,7 @@
 .lp-integrations-card {
   overflow: clip;
   border: 1px solid var(--l-rule);
-  border-radius: 14px;
+  border-radius: var(--l-r-surface);
   background: var(--l-paper);
 }
 
@@ -522,7 +522,7 @@
   overflow: hidden;
   padding: 8px 11px;
   border: 1px solid var(--l-rule);
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   background: var(--l-paper);
   font-size: var(--l-fs-app);
   font-weight: 500;
@@ -607,7 +607,7 @@
   margin-top: 4px;
   padding-block: 10px;
   border: 1px solid var(--l-sage-edge);
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   font-size: var(--l-fs-small);
 }
 
@@ -626,7 +626,7 @@
 
 .lp-integrations-foot .lp-integrations-chip {
   min-height: 44px;
-  opacity: 0.62;
+  background: var(--l-oat);
 }
 
 .lp-integrations-save {

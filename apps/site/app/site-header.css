@@ -279,10 +279,12 @@
   color: var(--fg);
 }
 
-/* The help pages keep their reading width inside the shared shell. */
+/* The help pages use the header's frame; the document inside keeps its reading width. */
 .tools-shell[data-section="help"] {
-  width: min(1160px, calc(100% - 40px));
-  margin: 0 auto;
+  width: min(1320px, 100% - 2 * clamp(16px, 4.2vw, 56px));
+  margin-inline: auto;
+  color: var(--fg);
+  font-family: var(--font-sans);
 }
 
 /* Anchored sections land below the sticky header and its section bar. */

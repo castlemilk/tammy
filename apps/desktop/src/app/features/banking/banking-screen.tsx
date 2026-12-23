@@ -424,6 +424,7 @@ export function BankingScreen({
                 setNotice(undefined);
               }}
               type="button"
+              variant={lines.length ? "outline" : "default"}
             >
               <Upload aria-hidden="true" className="size-4" />
               Import statement
@@ -481,7 +482,7 @@ export function BankingScreen({
         >
           <div className="flex items-start justify-between gap-3 border-b border-border p-4">
             <div>
-              <h2 className="font-serif text-[24px]">Import local CSV rows</h2>
+              <h2 className="text-[16px] font-semibold leading-6">Import local CSV rows</h2>
               <p className="mt-1 text-[14px] leading-6 text-muted-foreground">
                 Enter your opening balance and rows. Every match needs your review.
               </p>
@@ -530,7 +531,7 @@ export function BankingScreen({
             <label className="grid content-start gap-2 text-[12px] font-semibold">
               CSV rows
               <textarea
-                className="focus-ring min-h-48 min-w-0 resize-y rounded-xl border border-border bg-surface p-3 font-mono text-[14px] font-normal leading-6"
+                className="focus-ring min-h-48 min-w-0 resize-y rounded-md border border-[var(--border-control)] bg-surface p-3 font-mono text-[14px] font-normal leading-6"
                 disabled={busy}
                 onChange={(event) => setRows(event.target.value)}
                 required
@@ -569,7 +570,7 @@ export function BankingScreen({
           className="work-surface min-w-0 self-start overflow-hidden"
         >
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border px-4 py-3">
-            <h2 className="font-serif text-[24px] leading-8">Statement lines</h2>
+            <h2 className="text-[16px] font-semibold leading-6">Statement lines</h2>
             <p className="text-[12px] text-muted-foreground">Imported CSV · no live bank feed</p>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
@@ -633,9 +634,7 @@ export function BankingScreen({
             />
           ) : visible.length === 0 ? (
             <WorkState
-              title={
-                lines.length ? "No matching statement lines" : "A calm start to reconciliation"
-              }
+              title={lines.length ? "No matching statement lines" : "No statement lines yet"}
               description={
                 lines.length
                   ? "Try another description, reference or status."
@@ -801,7 +800,7 @@ export function BankingScreen({
             <div className="flex items-start justify-between gap-3 border-b border-border bg-background p-4">
               <div>
                 <p className="text-[12px] font-semibold text-forest">Review a match</p>
-                <h2 className="mt-1 break-words font-serif text-[22px] leading-7">
+                <h2 className="mt-1 break-words text-[18px] font-semibold leading-6">
                   {selected.description}
                 </h2>
                 <p className="mt-2 text-[13px] leading-5 text-muted-foreground">
@@ -858,7 +857,7 @@ export function BankingScreen({
 function Status({ status }: { readonly status: BankStatementLineStatus }) {
   return (
     <span
-      className={`inline-flex whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold ${status === BankStatementLineStatus.UNMATCHED ? "bg-warning-soft text-warning" : "bg-success-soft text-forest"}`}
+      className={`tm-chip ${status === BankStatementLineStatus.UNMATCHED ? "tm-chip-todo" : status === BankStatementLineStatus.RECONCILED ? "tm-chip-done" : "tm-chip-plain"}`}
     >
       {status === BankStatementLineStatus.RECONCILED
         ? "Reconciled"

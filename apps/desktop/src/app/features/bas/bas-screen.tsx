@@ -465,7 +465,7 @@ function Workpaper({ value, ...controls }: { readonly value: BasWorkpaper } & Ba
               {formatDate(value.periodStart)} – {formatDate(value.periodEnd)}
             </p>
           </div>
-          <span className="flex items-center gap-1 rounded-full bg-success-soft px-2 py-1 text-[12px] font-semibold text-forest">
+          <span className="tm-chip tm-chip-done">
             <FileCheck2 className="size-3" />
             {value.sources.length} source{value.sources.length === 1 ? "" : "s"}
           </span>
@@ -554,7 +554,7 @@ function DateField({
     <label className="grid gap-1 text-left text-[12px] font-semibold">
       {label}
       <input
-        className="focus-ring h-11 rounded-xl border border-border px-2 text-[14px]"
+        className="focus-ring h-11 rounded-md border border-[var(--border-control)] px-2 text-[14px]"
         onChange={(event) => onChange(event.target.value)}
         onFocus={onFocus}
         type="date"

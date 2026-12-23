@@ -217,7 +217,8 @@ ellipse):not(.tm-nav-accent) {
 }
 
 .landing .lp-section[data-tone="draft"] {
-  --l-ground: var(--warning-surface);
+  --l-ground: var(--surface-chrome);
+  --l-hairline: var(--rule-strong);
 }
 
 /* type: Geist display, tight tracking; display sizes only here on the site */
@@ -283,12 +284,7 @@ h2) {
   letter-spacing: -0.02em;
 }
 
-.tools-result-list dd,
-.tools-date-result,
-.tools-check-result,
 .blog-feature-ledger strong,
-.blog-story-figure > strong,
-.blog-feature-key-figure > strong,
 .blog-story-copy .tammy-mdx-formula-expression,
 .blog-story-copy .tammy-mdx-scenario-data dd {
   font-family: var(--font-mono);
@@ -303,7 +299,7 @@ h2) {
 .blog-story-copy .tammy-mdx-scenarios-heading h3,
 .blog-story-copy .tammy-mdx-review-heading h3,
 .tools-form-section legend,
-.tools-quote-paper-header h2,
+.tools-paper-heading h2,
 .tools-checker-header h2,
 .tools-library-empty h3 {
   font-family: var(--font-sans);
@@ -542,16 +538,15 @@ h2) {
   color: var(--on-inverse);
 }
 
-/* Every amount in Geist Mono, tabular, right aligned where it sits in a column */
-.tools-result-list dd,
-.tools-result-total dd,
+/* Every amount in a column is Geist Mono, tabular, right aligned. The one large answer on
+   a display is Geist with tabular figures: at that size mono opens a gap around the comma. */
+.tools-result-list > :not(.tools-result-total) dd,
 .tabular-nums,
 [class~="tabular-nums"],
 .lp-amount,
 .lp-tools-fig,
 .lp-trace-target,
 .lp-gst-fig,
-.lp-journal-figure,
 .lp-bench-bar-amount,
 .lp-bench-flash,
 .lp-invoicing-ink,
@@ -584,16 +579,17 @@ img[src^="/assets/"]:not([src^="/assets/journal-"]):not([src^="/assets/footer-"]
   margin-right: 6px;
 }
 
-/* ---- site footer: links and small print over Plate 01, the salt lake.
-   Colours are the plate's own ground, checked at 4.5:1 or better over every
-   frame of the loop behind the text. */
+/* ---- site footer: links and small print in the sky over Plate 02, the wheat.
+   The still and the canvas share one layout: --field is how much field shows,
+   --unit is the size of one pixel of the plate. lib/wheat-field.ts holds the
+   same sums, so the moving field lands exactly on the still. */
 .tm-art-footer {
   --ftr-ground: #121314;
   --ftr-fg: #ecece8;
   --ftr-muted: #a3a6ab;
   --ftr-rule: #2e3033;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  position: relative;
+  container-type: inline-size;
   overflow: hidden;
   background: var(--ftr-ground);
   color: var(--ftr-fg);
@@ -607,47 +603,94 @@ img[src^="/assets/"]:not([src^="/assets/journal-"]):not([src^="/assets/footer-"]
   --ftr-rule: #d9dad6;
 }
 
-.tm-art-footer-scene {
-  grid-area: 1 / 1;
-  align-self: end;
-  line-height: 0;
+.tm-art-footer > * {
+  --rows: 506;
+  --field: clamp(286px, 33cqw, 560px);
+  --unit: max(var(--field) / (var(--rows) - 2), 100cqw * 1.035 / 1536);
 }
 
-.tm-art-footer-scene :is(video, img) {
-  display: block;
-  width: 100%;
-  height: max(560px, 65.1vw);
-  object-fit: cover;
-  object-position: 70% 100%;
+.tm-art-footer[data-tone="light"] > * {
+  --rows: 462;
+}
+
+.tm-wheat {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
 }
 
-.tm-art-footer-still {
-  display: none !important;
+.tm-wheat-still {
+  position: absolute;
+  bottom: calc(var(--field) - var(--rows) * var(--unit));
+  left: calc(-1 * clamp(14 * var(--unit), 1146 * var(--unit) - 66cqw, 1522 * var(--unit) - 100cqw));
+  width: calc(1536 * var(--unit));
+  max-width: none;
+  height: auto;
+}
+
+.tm-wheat-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+}
+
+.tm-wheat[data-live] .tm-wheat-canvas {
+  opacity: 1;
+}
+
+.tm-wheat-hold {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid var(--ftr-rule);
+  border-radius: 4px;
+  background: var(--ftr-ground);
+  color: var(--ftr-fg);
+  cursor: pointer;
+}
+
+.tm-wheat-hold svg {
+  fill: currentColor;
+}
+
+.tm-wheat-hold:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .tm-wheat-canvas {
+    transition: opacity 600ms ease-out;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tm-art-footer-motion {
+  .tm-wheat-canvas,
+  .tm-wheat-hold {
     display: none !important;
-  }
-
-  .tm-art-footer-still {
-    display: block !important;
   }
 }
 
 .tm-art-footer-content {
-  grid-area: 1 / 1;
-  align-self: start;
   position: relative;
   display: flex;
   flex-direction: column;
   gap: 24px;
   box-sizing: border-box;
   width: 100%;
-  max-width: 1312px;
-  margin-inline: auto;
-  padding: 56px clamp(24px, 5vw, 64px) 330px;
+  /* The same frame as the header and the page, so the wordmarks line up. */
+  --side: max(clamp(16px, 4.2vw, 56px), (100cqw - 1320px) / 2);
+  /* Clear of the key, whose top stands 74 plate pixels above the horizon. */
+  padding: 56px var(--side) calc(var(--field) + 74 * var(--unit) + 28px);
 }
 
 .tm-art-footer-top {

@@ -438,9 +438,7 @@ export function SbrSimulatorPanel({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-          Test evidence
-        </span>
+        <span className="tm-chip tm-chip-plain">Test evidence</span>
       </div>
 
       <dl className="grid grid-cols-2 px-5 text-[12px] max-[620px]:grid-cols-1">

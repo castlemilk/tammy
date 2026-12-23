@@ -6,10 +6,10 @@ import ToolsPage from "../app/tools/page";
 
 afterEach(cleanup);
 
-const MEDIA = ["footer-art-dark", "footer-art-light"] as const;
+const TONES = ["dark", "light"] as const;
 
-describe("Site footer with Plate 01", () => {
-  it("sets the landing links over the dark salt lake loop", () => {
+describe("Site footer with Plate 02", () => {
+  it("sets the landing links in the sky over the dark wheat field", () => {
     const { container } = render(<Home />);
     const footer = container.querySelector("footer.tm-art-footer");
     expect(footer?.getAttribute("data-tone")).toBe("dark");
@@ -18,40 +18,43 @@ describe("Site footer with Plate 01", () => {
     expect(footer?.textContent).toContain("Examples on this page are synthetic.");
     expect(footer?.textContent).toContain("Every figure stays on your Mac.");
 
-    const scene = footer?.querySelector(".tm-art-footer-scene");
+    // The page ships the still. The moving field and its control wait until they can run.
+    const scene = footer?.querySelector(".tm-wheat");
     expect(scene?.getAttribute("aria-hidden")).toBe("true");
-    const video = scene?.querySelector("video");
-    expect(video?.muted).toBe(true);
-    expect(video?.hasAttribute("loop")).toBe(true);
-    expect(video?.getAttribute("poster")).toBe("/assets/footer-art-dark-still.webp");
-    expect([...(video?.querySelectorAll("source") ?? [])].map((source) => source.getAttribute("src")))
-      .toEqual(["/assets/footer-art-dark.webm", "/assets/footer-art-dark.mp4"]);
-    expect(scene?.querySelector("img.tm-art-footer-still")?.getAttribute("alt")).toBe("");
+    expect(scene?.hasAttribute("data-live")).toBe(false);
+    const still = scene?.querySelector("img.tm-wheat-still");
+    expect(still?.getAttribute("src")).toBe("/assets/footer-still-dark.webp");
+    expect(still?.getAttribute("alt")).toBe("");
+    expect(footer?.querySelector("video")).toBeNull();
+    expect(footer?.querySelector("button")).toBeNull();
   });
 
-  it("gives the tools pages the light plate and their own small print", () => {
+  it("gives the tools pages the light field and their own small print", () => {
     const { container } = render(<ToolsPage />);
     const footer = container.querySelector("footer.tm-art-footer");
     expect(footer?.getAttribute("data-tone")).toBe("light");
+    expect(footer?.querySelector("img.tm-wheat-still")?.getAttribute("src")).toBe("/assets/footer-still-light.webp");
     expect(footer?.textContent).toContain("Tools run locally in your browser.");
     const nav = within(screen.getByRole("navigation", { name: "Footer navigation" }));
     expect(nav.getByRole("link", { name: "How it works" }).getAttribute("href")).toBe("/#workflow");
     expect(nav.getByRole("link", { name: "All free tools" }).getAttribute("href")).toBe("/tools");
   });
 
-  it("ships small media and swaps to the still for reduced motion", () => {
-    for (const name of MEDIA) {
-      const still = readFileSync(`public/assets/${name}-still.webp`);
-      expect(still.subarray(0, 4).toString("latin1")).toBe("RIFF");
-      expect(still.subarray(8, 12).toString("latin1")).toBe("WEBP");
-      expect(still.length).toBeLessThan(120_000);
-      // Twelve seconds of slow motion at 1536x1000; each loop stays under 640 KB.
-      expect(statSync(`public/assets/${name}.webm`).size).toBeLessThan(640_000);
-      expect(statSync(`public/assets/${name}.mp4`).size).toBeLessThan(640_000);
+  it("ships small pictures and keeps the still for reduced motion", () => {
+    for (const tone of TONES) {
+      let total = 0;
+      for (const part of ["still", "field", "key"]) {
+        const picture = readFileSync(`public/assets/footer-${part}-${tone}.webp`);
+        expect(picture.subarray(0, 4).toString("latin1")).toBe("RIFF");
+        expect(picture.subarray(8, 12).toString("latin1")).toBe("WEBP");
+        total += picture.length;
+      }
+      expect(statSync(`public/assets/footer-still-${tone}.webp`).size).toBeLessThan(120_000);
+      expect(total).toBeLessThan(340_000);
     }
     const css = readFileSync("app/instrument.css", "utf8");
     expect(css).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tm-art-footer-motion \{\s*display: none !important;/,
+      /@media \(prefers-reduced-motion: reduce\) \{\s*\.tm-wheat-canvas,\s*\.tm-wheat-hold \{\s*display: none !important;/,
     );
     expect(css).toContain(':not([src^="/assets/footer-"])');
   });

@@ -602,19 +602,19 @@ async function configureProfileAndPeriod(
     .locator("xpath=ancestor::section[1]");
   await profileSection.getByLabel("Effective from", { exact: true }).fill("2026-07-01");
   for (const [label, value] of [
-    ["GST obligation", "active"],
-    ["GST registration status", "registered"],
-    ["GST reporting method", "simpler"],
-    ["GST turnover category", "small"],
-    ["GST basis", "cash"],
-    ["GST cadence", "quarterly"],
-    ["PAYGW obligation", "active"],
-    ["PAYGW category", "small"],
-    ["PAYGW cadence", "quarterly"],
-    ["PAYGW prefill requirement", "not required"],
-    ["PAYGI obligation", "active"],
-    ["PAYGI method", "rate"],
-    ["PAYGI cadence", "quarterly"],
+    ["GST obligation", "Active"],
+    ["GST registration status", "Registered"],
+    ["GST reporting method", "Simpler"],
+    ["GST turnover category", "Small"],
+    ["GST basis", "Cash"],
+    ["GST cadence", "Quarterly"],
+    ["PAYGW obligation", "Active"],
+    ["PAYGW category", "Small"],
+    ["PAYGW cadence", "Quarterly"],
+    ["PAYGW prefill requirement", "Not required"],
+    ["PAYGI obligation", "Active"],
+    ["PAYGI method", "Rate"],
+    ["PAYGI cadence", "Quarterly"],
   ] as const) {
     await page.getByRole("combobox", { name: label, exact: true }).selectOption({ label: value });
   }
@@ -630,7 +630,7 @@ async function configureProfileAndPeriod(
   ]) {
     await page
       .getByRole("combobox", { name: label, exact: true })
-      .selectOption({ label: "not applicable" });
+      .selectOption({ label: "Not applicable" });
   }
   await page
     .getByLabel("GST decision reason", { exact: true })
@@ -751,26 +751,26 @@ async function regenerateSaveAndValidate(
   await expectLifecycleMessage(page, "Prepared exact BAS version");
   await page
     .getByRole("combobox", { name: "W1 total payments state", exact: true })
-    .selectOption({ label: "known" });
+    .selectOption({ label: "Known" });
   await page.getByLabel("W1 total payments exact AUD", { exact: true }).fill("1000.00");
   await page
     .getByRole("combobox", { name: "W2 amount withheld state", exact: true })
-    .selectOption({ label: "known" });
+    .selectOption({ label: "Known" });
   await page.getByLabel("W2 amount withheld exact AUD", { exact: true }).fill("50.00");
   await page
     .getByRole("combobox", { name: "W3 other withholding state", exact: true })
-    .selectOption({ label: "known zero" });
+    .selectOption({ label: "Known zero" });
   await page.getByLabel("W3 other withholding exact AUD", { exact: true }).fill("0.00");
   await page
     .getByRole("combobox", { name: "W4 no-ABN withholding state", exact: true })
-    .selectOption({ label: "known zero" });
+    .selectOption({ label: "Known zero" });
   await page.getByLabel("W4 no-ABN withholding exact AUD", { exact: true }).fill("0.00");
   await page
     .getByRole("combobox", { name: "PAYGI method for this input", exact: true })
-    .selectOption({ label: "rate" });
+    .selectOption({ label: "Rate" });
   await page
     .getByRole("combobox", { name: "PAYGI amount state", exact: true })
-    .selectOption({ label: "known" });
+    .selectOption({ label: "Known" });
   await page.getByLabel("PAYGI exact AUD (T7 or T1)", { exact: true }).fill("2010.99");
   await page.getByLabel("PAYGI exact T2 rate (e.g. 15.5)", { exact: true }).fill("1.7");
   await page
@@ -780,10 +780,10 @@ async function regenerateSaveAndValidate(
   await page.getByLabel("Income year end", { exact: true }).fill("2027-06-30");
   await page
     .getByRole("combobox", { name: "PAYGI notice status", exact: true })
-    .selectOption({ label: noticeStatus });
+    .selectOption({ label: noticeStatus === "unknown" ? "Unknown" : "Operative" });
   await page
     .getByRole("combobox", { name: "PAYGI prior variation", exact: true })
-    .selectOption({ label: noticeStatus === "unknown" ? "unknown" : "none" });
+    .selectOption({ label: noticeStatus === "unknown" ? "Unknown" : "None" });
   await page
     .getByLabel("PAYG review reason", { exact: true })
     .fill("Synthetic payroll statement, ATO PAYGI notice, and prior-year T1 reviewed.");
@@ -875,10 +875,10 @@ async function recordConfirmation(
   await page.getByRole("button", { name: "External record", exact: true }).click();
   await page
     .getByRole("combobox", { name: "User-recorded event", exact: true })
-    .selectOption({ label: "completed lodgement" });
+    .selectOption({ label: "Completed lodgement" });
   await page
     .getByRole("combobox", { name: "Channel", exact: true })
-    .selectOption({ label: "online portal" });
+    .selectOption({ label: "Online portal" });
   await page.getByLabel("Claimed event date", { exact: true }).fill("2026-10-22");
   await page.getByLabel("External reference (optional)", { exact: true }).fill(reference);
   await page
@@ -1958,10 +1958,10 @@ test("BAS lifecycle: clean cash sources, blocked PAYGI resolution, frozen handof
   await page.getByRole("button", { name: "Prepare", exact: true }).click();
   await page
     .getByRole("combobox", { name: "PAYGI notice status", exact: true })
-    .selectOption({ label: "operative" });
+    .selectOption({ label: "Operative" });
   await page
     .getByRole("combobox", { name: "PAYGI prior variation", exact: true })
-    .selectOption({ label: "none" });
+    .selectOption({ label: "None" });
   await page.getByRole("button", { name: "Save exact PAYG inputs", exact: true }).click();
   await expectLifecycleMessage(
     page,
@@ -2284,26 +2284,26 @@ test("BAS lifecycle: clean cash sources, blocked PAYGI resolution, frozen handof
   await expectLifecycleMessage(page, "Prepared exact BAS version");
   await page
     .getByRole("combobox", { name: "W1 total payments state", exact: true })
-    .selectOption({ label: "known" });
+    .selectOption({ label: "Known" });
   await page.getByLabel("W1 total payments exact AUD", { exact: true }).fill("1000.00");
   await page
     .getByRole("combobox", { name: "W2 amount withheld state", exact: true })
-    .selectOption({ label: "known" });
+    .selectOption({ label: "Known" });
   await page.getByLabel("W2 amount withheld exact AUD", { exact: true }).fill("50.00");
   await page
     .getByRole("combobox", { name: "W3 other withholding state", exact: true })
-    .selectOption({ label: "known zero" });
+    .selectOption({ label: "Known zero" });
   await page.getByLabel("W3 other withholding exact AUD", { exact: true }).fill("0.00");
   await page
     .getByRole("combobox", { name: "W4 no-ABN withholding state", exact: true })
-    .selectOption({ label: "known zero" });
+    .selectOption({ label: "Known zero" });
   await page.getByLabel("W4 no-ABN withholding exact AUD", { exact: true }).fill("0.00");
   await page
     .getByRole("combobox", { name: "PAYGI method for this input", exact: true })
-    .selectOption({ label: "rate" });
+    .selectOption({ label: "Rate" });
   await page
     .getByRole("combobox", { name: "PAYGI amount state", exact: true })
-    .selectOption({ label: "known" });
+    .selectOption({ label: "Known" });
   await page.getByLabel("PAYGI exact AUD (T7 or T1)", { exact: true }).fill("2010.99");
   await page.getByLabel("PAYGI exact T2 rate (e.g. 15.5)", { exact: true }).fill("1.7");
   await page
@@ -2313,10 +2313,10 @@ test("BAS lifecycle: clean cash sources, blocked PAYGI resolution, frozen handof
   await page.getByLabel("Income year end", { exact: true }).fill("2027-06-30");
   await page
     .getByRole("combobox", { name: "PAYGI notice status", exact: true })
-    .selectOption({ label: "operative" });
+    .selectOption({ label: "Operative" });
   await page
     .getByRole("combobox", { name: "PAYGI prior variation", exact: true })
-    .selectOption({ label: "none" });
+    .selectOption({ label: "None" });
   await page
     .getByLabel("PAYG review reason", { exact: true })
     .fill(

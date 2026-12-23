@@ -6,7 +6,7 @@ This standalone marketing surface lives in apps/site, distinct from the Electron
 - Soft Precision: oat canvas, ivory paper, forest/sage, with deep-forest, ink and draft-amber bands. Product scenes are illustrative app windows drawn in HTML from one synthetic set of books (components/landing/scenario.ts).
 - First viewport presents an illustrative, synthetic workspace and the real product differentiator: local encrypted accounting on macOS.
 - Semantic HTML, keyboard-focused navigation, reduced-motion fallbacks, mobile layout from 320px.
-- Motion: the server HTML is the finished page. Demonstrations play once or wait for a press, nothing loops, and an amount is never tweened or counted up.
+- Motion: the server HTML is the finished page. Demonstrations play once or wait for a press, nothing loops, and an amount is never tweened or counted up. The one exception is the field in the footer, which moves gently while it is on screen, has a pause button and stays still under reduced motion.
 - The landing page uses no illustration assets apart from the four Journal covers; product scenes are synthetic HTML and must never pass for screenshots.
 
 ## Copy and publication truth
@@ -183,7 +183,7 @@ The server HTML is the finished page. Every scene is in its final state, and eve
 3. Amounts never tween or count up. Rows, figures and marks arrive whole at their final value. A figure may be replaced whole when an input changes.
 4. Animate `opacity`, `transform` (`translate`, `scale`, `rotate`) and, for small areas only, `background-size`, `clip-path` and `stroke-dashoffset`. Do not animate layout on anything larger than a disclosure panel. No `filter`, `backdrop-filter` or `box-shadow` animation, and no `will-change` left on.
 5. Overshoot (`--l-bounce`, `--l-snap`) applies to `scale`, `translate` and `rotate` only. `--l-bounce` is for pill landings only. Everything else uses `--l-settle` or `--l-ease`. A single move runs 140ms to 760ms; a highlight that holds before it fades (the tray's answer sweep, the GST strip and bench flashes, the Overview trace) may run longer, and a panel that is cut away may leave faster (the match panel in How it works leaves in 80ms). A whole demonstration takes under five seconds.
-6. Nothing loops. Anything that plays without being pressed plays once and offers a `<button class="lp-replay">` with the replay icon and the word "Replay".
+6. Nothing loops except the footer field, which has its own pause button. Anything that plays without being pressed plays once and offers a `<button class="lp-replay">` with the replay icon and the word "Replay".
 7. The hero's load moment is CSS-only keyframes that start at first paint, with no script and no `data-scene`. The h1 (the LCP element), lede, buttons and availability line are never animated.
 8. Do not fade and rise whole sections. Motion goes where something arrives, lands, is drawn or is traced.
 

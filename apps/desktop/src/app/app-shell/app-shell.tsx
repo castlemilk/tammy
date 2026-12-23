@@ -38,19 +38,11 @@ export function AppShell({
           />
         </div>
         <Navigation activePath={activePath} onNavigate={onNavigate} />
-        <div className="mx-3 mb-4 rounded-xl border border-border bg-surface p-3 max-[900px]:hidden">
-          <p className="work-eyebrow flex items-center gap-2 text-foreground">
-            <LockKeyhole aria-hidden="true" className="size-3.5" />
-            Local workspace
-          </p>
-          <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
-            A little clarity, every day.
-            <br />
-            Your records stay on this device.
-          </p>
-        </div>
+        <p className="mx-3 mb-4 px-3 text-[12px] leading-5 text-muted-foreground max-[900px]:hidden">
+          Your records stay on this device.
+        </p>
       </aside>
-      <div className={`min-w-0 ${activePath === "/invoices" ? "bg-surface" : ""}`}>
+      <div className="min-w-0">
         <header className="flex min-h-16 flex-wrap items-center justify-between gap-2 border-b border-border px-8 py-3 max-[700px]:px-4 [-webkit-app-region:drag]">
           <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground">
             <span className="max-w-[240px] truncate" title={organisationDisplayName}>

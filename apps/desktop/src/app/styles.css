@@ -218,6 +218,15 @@
     box-shadow: var(--shadow-key);
   }
 
+  /* An unavailable key is unlit: the orange is only ever the key you can press. */
+  .tm-key:disabled {
+    border-color: var(--border);
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    box-shadow: none;
+    opacity: 1;
+  }
+
   .tm-key:hover:enabled {
     background-color: color-mix(in oklch, var(--signal) 92%, var(--foreground));
   }
@@ -284,6 +293,19 @@
     accent-color: var(--forest);
   }
 
+  input[type="file"]::file-selector-button {
+    min-height: 44px;
+    margin-right: 12px;
+    padding: 0 16px;
+    border: 1px solid var(--border-control);
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--foreground);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
   table {
     font-variant-numeric: lining-nums tabular-nums;
   }
@@ -342,13 +364,6 @@
     color: var(--foreground);
   }
 
-  .arrival-art {
-    width: 144px;
-    height: 120px;
-    flex-shrink: 0;
-    object-fit: contain;
-  }
-
   .workspace-surface {
     width: 100%;
     max-width: 620px;
@@ -367,10 +382,6 @@
 
   .workspace-surface {
     padding: 24px 20px;
-  }
-
-  .arrival-art {
-    display: none;
   }
 }
 
@@ -433,7 +444,7 @@
     min-height: 44px;
     min-width: 0;
     width: 100%;
-    border: 1px solid var(--border);
+    border: 1px solid var(--border-control);
     border-radius: 4px;
     background: var(--surface);
     padding: 0 12px;
@@ -501,10 +512,18 @@
     font-size: 14px;
     font-weight: 400;
   }
+  /* Only column headings are set in small capitals; an account name is a name. */
+  .trial-balance-table tbody th,
+  .trial-balance-table tfoot th {
+    font-family: var(--font-sans);
+    letter-spacing: 0;
+    text-transform: none;
+  }
   .trial-balance-table tfoot th,
   .trial-balance-table tfoot td {
     height: 48px;
-    border-top: 1px solid var(--border);
+    border-top: 1px solid var(--foreground);
+    border-bottom: 3px double var(--foreground);
     font-size: 14px;
   }
   .trial-balance-table tfoot th {
@@ -547,7 +566,8 @@
     padding: 8px 6px;
   }
   .invoice-draft-lines th {
-    font-size: 12px;
+    font-size: 11px;
+    letter-spacing: 0;
   }
   .invoice-draft-lines th:first-child,
   .invoice-draft-lines td:first-child {
@@ -665,10 +685,34 @@
     fill: var(--signal);
   }
 
-  /* Older illustrations stay greyed until the Instrument redraws land. */
-  .tm-art-pending,
-  .arrival-art {
-    filter: grayscale(1);
+  /* One status chip for every table: a word, plus colour only when it means something. */
+  .tm-chip {
+    display: inline-flex;
+    width: fit-content;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid transparent;
+    border-radius: 2px;
+    padding: 2px 8px;
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 18px;
+    white-space: nowrap;
+  }
+  .tm-chip-plain {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--foreground);
+  }
+  .tm-chip-done {
+    border-color: var(--success-border);
+    background: var(--success-soft);
+    color: var(--success);
+  }
+  .tm-chip-todo {
+    border-color: var(--warning-border);
+    background: var(--warning-soft);
+    color: var(--warning);
   }
 
   .tm-amount {

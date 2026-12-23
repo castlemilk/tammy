@@ -31,7 +31,7 @@ describe("document preview and PDF column agreement", () => {
       fill(type === "Invoice" ? "Customer address *" : "Customer address", "2 Example Street");
       fill(type === "Invoice" ? /Issue date/ : "Quote date *", "2026-11-07");
       fill(type === "Invoice" ? "Due date *" : "Valid until *", "2026-11-21");
-      fill(type === "Invoice" ? "Description" : "Line 1 description *", "Synthetic service");
+      fill(type === "Invoice" ? "Description" : "Description *", "Synthetic service");
       fill("Quantity", "2");
       fill("Unit price (ex GST, AUD)", "125.00");
       fireEvent.click(screen.getByLabelText("My business is registered for GST"));

@@ -18,7 +18,6 @@ export default function SupportPage() {
       <SiteBreadcrumb current="Support" />
       <div className="document-page">
         <header className="document-heading">
-          <p className="eyebrow">Help with Tammy</p>
           <h1>Support</h1>
           <p>
             Email <a href={`mailto:${identity.supportEmail}`}>{identity.supportEmail}</a>.

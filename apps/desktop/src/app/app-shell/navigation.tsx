@@ -105,6 +105,8 @@ function NavigationItem({
   const path = activePath.split("?", 1)[0] ?? activePath;
   const current = path === item.href;
   const active = current || path.startsWith(`${item.href}/`);
+  // Settings opens its own list, so the page inside it is the key that lights up.
+  const lit = current || (active && item !== SETTINGS_NAVIGATION);
   const Icon = item.icon;
   const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -116,9 +118,11 @@ function NavigationItem({
       <a
         aria-current={current ? "page" : undefined}
         className={`focus-ring flex min-h-11 items-center gap-3 rounded-[4px] px-3 text-[14px] font-medium leading-4 no-underline transition-colors max-[900px]:justify-center max-[900px]:px-1 ${
-          active
+          lit
             ? "tm-nav-active bg-[var(--surface-inverse)] text-[var(--on-inverse)]"
-            : "text-muted-foreground hover:bg-surface hover:text-foreground"
+            : active
+              ? "tm-nav-active text-foreground hover:bg-surface"
+              : "text-muted-foreground hover:bg-surface hover:text-foreground"
         }`}
         href={item.href}
         onClick={navigate}

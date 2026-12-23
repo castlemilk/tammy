@@ -79,7 +79,7 @@ export function InvoiceDraftPreview({
         <div className="grid min-w-0 gap-2 border-b border-border pb-3">
           {logo ? <div className="flex min-h-14 items-center">{logo}</div> : null}
           <div className="flex min-w-0 flex-wrap items-start justify-between gap-2">
-            <p className="min-w-0 break-words font-serif text-[22px] leading-7 text-forest">
+            <p className="min-w-0 break-words text-[18px] font-semibold leading-6 text-forest">
               {seller?.name ?? "Your organisation"}
             </p>
             <span className="text-[12px] font-semibold uppercase tracking-wide">
@@ -210,7 +210,7 @@ function Total({
 }) {
   return (
     <div
-      className={`flex flex-wrap items-baseline justify-between gap-3 ${prominent ? "rounded-xl bg-warning-soft p-3 font-semibold" : ""}`}
+      className={`flex flex-wrap items-baseline justify-between gap-3 ${prominent ? "rounded-xl bg-muted p-3 font-semibold" : ""}`}
       data-testid={testId}
     >
       <dt>{label}</dt>

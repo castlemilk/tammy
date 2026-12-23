@@ -210,7 +210,7 @@ export function BenchBreakEven() {
               </button>
               <button
                 type="button"
-                className="lp-btn lp-btn--solid lp-bench-step"
+                className="lp-btn lp-btn--graphite lp-bench-step"
                 data-step="up"
                 aria-label="Raise the variable cost by $10"
                 aria-disabled={!canRaise}

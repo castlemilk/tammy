@@ -25,6 +25,8 @@ export function JournalEntry({ title, lines, note }: {
   }).format(cents / 100);
 
   return <figure className="tammy-mdx-journal-entry">
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+    <section className="tammy-mdx-table-scroll" aria-label={title} tabIndex={0}>
     <table>
       <caption>{title}. Fictional double-entry example in Australian dollars.</caption>
       <thead><tr><th scope="col">Account</th><th scope="col">Debit</th><th scope="col">Credit</th></tr></thead>
@@ -35,6 +37,7 @@ export function JournalEntry({ title, lines, note }: {
       </tr>)}</tbody>
       <tfoot><tr><th scope="row">Total</th><td>{money(debit)}</td><td>{money(credit)}</td></tr></tfoot>
     </table>
+    </section>
     {note && <figcaption>{note}</figcaption>}
   </figure>;
 }

@@ -32,7 +32,8 @@ export default function CashFlowArticlePage() {
     <section id="a-simple-weekly-table">
       <h2>A simple weekly worksheet</h2>
       <p>Here is a four-week extract from a fictional twelve-week forecast. It starts with $10,000 and records expected inflows and outflows by week. The closing balance becomes the following week’s opening balance.</p>
-      <section className="blog-table-scroll" aria-label="Illustrative weekly cash-flow worksheet">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+      <section className="blog-table-scroll" aria-label="Illustrative weekly cash-flow worksheet" tabIndex={0}>
         <table className="blog-data-table">
           <caption>Worked example, AUD. Not real customer data.</caption>
           <thead><tr><th scope="col">Week</th><th scope="col">Opening</th><th scope="col">Receipts</th><th scope="col">Payments</th><th scope="col">Closing</th></tr></thead>

@@ -160,8 +160,12 @@ export async function runTrialBalanceJourney(
   const verify = async (value = snapshot) => {
     for (const line of value.lines) {
       const row = region.getByRole("row").filter({ hasText: line.name });
-      await expect(row).toContainText(label(line.debits?.minorUnits ?? 0n));
-      await expect(row).toContainText(label(line.credits?.minorUnits ?? 0n));
+      const debit = line.debits?.minorUnits ?? 0n;
+      const credit = line.credits?.minorUnits ?? 0n;
+      // The report leaves the empty side blank, so check each side in its own cell.
+      const cells = row.getByRole("cell");
+      await expect(cells.nth(-2)).toHaveText(debit || !credit ? label(debit) : "");
+      await expect(cells.nth(-1)).toHaveText(credit || !debit ? label(credit) : "");
     }
     const total = region.locator("tfoot");
     await expect(total).toContainText(label(value.totalDebits?.minorUnits ?? 0n));

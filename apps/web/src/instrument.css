@@ -255,6 +255,10 @@ h3 {
   font-weight: 600;
 }
 
+.nav-link.active svg {
+  color: inherit;
+}
+
 .nav-link.active .tm-nav-accent {
   display: inline;
 }
@@ -400,11 +404,10 @@ h3 {
 }
 
 .summary-card b {
-  font-family: var(--font-mono);
-  font-weight: 500;
+  font-weight: 600;
   font-size: 28px;
   line-height: 36px;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.03em;
   font-variant-numeric: tabular-nums;
   color: var(--fg);
 }
@@ -463,13 +466,241 @@ tbody tr:hover td {
 tbody tr.total-row td {
   border-top: 1px solid var(--fg);
   border-bottom: 3px double var(--fg);
-  font-family: var(--font-mono);
   font-weight: 600;
 }
 
+/* Hidden labels inside a scrolling table stay inside it, not beside the page. */
+.table-wrap {
+  position: relative;
+}
+
+/* The double rule needs paper under it, or it reads as the panel's own edge. */
+.table-panel .table-wrap:has(.total-row) {
+  padding-bottom: 20px;
+}
+
 .summary-list .total-row {
-  font-family: var(--font-mono);
   font-weight: 600;
+}
+
+.summary-list .total-row dd {
+  font-size: 20px;
+}
+
+/* a row of figures that belong together, before the table they describe */
+.figure-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 0;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius-panel);
+}
+
+.figure-strip > div {
+  padding: 16px 20px;
+}
+
+.figure-strip > div + div {
+  border-left: 1px solid var(--rule);
+}
+
+.figure-strip dt {
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.figure-strip dd {
+  margin: 4px 0 0;
+  font: 500 20px / 28px var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+/* the match form opens under the line it belongs to */
+tbody tr.is-matching td {
+  background: var(--surface-chrome);
+  border-bottom-color: transparent;
+}
+
+tbody tr.match-row td,
+tbody tr.match-row:hover td {
+  background: var(--surface-chrome);
+  padding-bottom: 16px;
+}
+
+.match-row .inline-form {
+  align-items: end;
+}
+
+.match-row .text-button {
+  min-height: 44px;
+  padding: 0 8px;
+}
+
+.caution-panel {
+  display: grid;
+  gap: 20px;
+  border-left: 2px solid var(--warning-ink);
+}
+
+.caution-panel h2 {
+  font-size: 14px;
+  line-height: 22px;
+}
+
+.caution-panel ul {
+  margin: 4px 0 0;
+  padding-left: 18px;
+  color: var(--fg-muted);
+  font-size: 13px;
+}
+
+.caution-panel li + li {
+  margin-top: 4px;
+}
+
+.document-list-end {
+  display: grid;
+  justify-items: end;
+  gap: 4px;
+}
+
+.text-button {
+  text-align: left;
+}
+
+@media (max-width: 720px) {
+  /* three counts read as one short list, not three tall cards */
+  .summary-grid {
+    gap: 0;
+    overflow: hidden;
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-panel);
+    background: var(--surface);
+  }
+
+  .summary-card {
+    grid-template-columns: 1fr auto;
+    align-items: baseline;
+    gap: 0 12px;
+    padding: 12px 16px;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .summary-card + .summary-card {
+    border-top: 1px solid var(--rule);
+  }
+
+  .summary-card b {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    align-self: center;
+    margin: 0;
+    font-size: 22px;
+  }
+
+  .table-panel .panel-heading {
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .table-panel th,
+  .table-panel td,
+  .recent-panel th,
+  .recent-panel td {
+    padding-inline: 12px;
+  }
+
+  .table-panel th:first-child,
+  .table-panel td:first-child {
+    padding-left: 16px;
+  }
+
+  /* bank lines: what it was, how much, where it stands and what to do, with nothing off screen */
+  .stack-table thead {
+    display: none;
+  }
+
+  .stack-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .stack-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .stack-table tbody tr td,
+  .stack-table tbody tr td:first-child {
+    padding: 0;
+    border: 0;
+  }
+
+  .stack-table td:nth-child(1) {
+    grid-area: 2 / 1;
+    color: var(--fg-muted);
+    font-size: 13px;
+  }
+
+  .stack-table td:nth-child(2) {
+    grid-area: 1 / 1;
+  }
+
+  .stack-table td:nth-child(3) {
+    grid-area: 1 / 2;
+  }
+
+  .stack-table td:nth-child(4) {
+    grid-area: 2 / 2;
+    justify-self: end;
+  }
+
+  .stack-table td:nth-child(5):not(:empty) {
+    grid-area: 3 / 1 / auto / -1;
+  }
+
+  .stack-table td:nth-child(5) .text-button {
+    min-height: 44px;
+  }
+
+  .stack-table tr.match-row,
+  .stack-table tr.is-matching {
+    background: var(--surface-chrome);
+  }
+
+  .stack-table tr.is-matching {
+    border-bottom-color: transparent;
+  }
+
+  .stack-table tr.match-row td:first-child {
+    grid-area: 1 / 1 / auto / -1;
+  }
+
+  .figure-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .figure-strip > div {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 10px 16px;
+  }
+
+  .figure-strip > div + div {
+    border-left: 0;
+    border-top: 1px solid var(--rule);
+  }
+
+  .figure-strip dd {
+    margin: 0;
+    font-size: 16px;
+  }
 }
 
 /* record states: icon + fixed word, chips radius 2 */

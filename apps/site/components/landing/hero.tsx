@@ -34,12 +34,12 @@ export function Hero() {
               your browser today.
             </p>
             <div className="lp-hero-actions">
-              <a className="lp-btn lp-btn--solid" href="#workflow">
+              <a className="lp-btn lp-btn--solid" href="#free-tools">
+                Try free tools
+              </a>
+              <a className="lp-btn lp-btn--outline" href="#workflow">
                 See how it works
                 <Arrow />
-              </a>
-              <a className="lp-btn lp-btn--outline" href="#free-tools">
-                Try free tools
               </a>
             </div>
             <div className="lp-hero-status">

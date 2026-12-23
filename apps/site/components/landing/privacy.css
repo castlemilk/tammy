@@ -536,7 +536,7 @@
   .lp-privacy-sheet {
     padding: 20px;
     border: 1px solid var(--l-rule);
-    border-radius: 16px;
+    border-radius: var(--l-r-surface);
     box-shadow: var(--l-shadow-sheet);
   }
 
