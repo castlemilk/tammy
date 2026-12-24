@@ -187,13 +187,13 @@ func (l *Launcher) launchStaged(ctx context.Context, staged *sbrprofile.StagedRe
 			return Response{}, errMalformedHelperResponse
 		}
 		if errors.Is(err, errProcessExited) && len(output) > 0 {
-			if _, decodeErr := decodeAuthenticatedResponse(output, &session, l.now()); decodeErr != nil {
+			if _, decodeErr := decodeAuthenticatedResponse(output, &session, l.now(), nil); decodeErr != nil {
 				return Response{}, errMalformedHelperResponse
 			}
 		}
 		return Response{}, protocolError(string(StableErrorHelperUnavailable))
 	}
-	return decodeAuthenticatedResponse(output, &session, l.now())
+	return decodeAuthenticatedResponse(output, &session, l.now(), &request)
 }
 
 func sandboxProfileInputForLaunch(staged *sbrprofile.StagedResources, request Request) SandboxProfileInput {
@@ -210,14 +210,35 @@ func sandboxProfileInputForLaunch(staged *sbrprofile.StagedResources, request Re
 	}
 }
 
-func decodeAuthenticatedResponse(output []byte, session *Session, now time.Time) (Response, error) {
-	responsePayload, err := ReadFrame(bytes.NewReader(output))
+func decodeAuthenticatedResponse(output []byte, session *Session, now time.Time, cleanExitRequest *Request) (Response, error) {
+	reader := bytes.NewReader(output)
+	responsePayload, err := ReadFrame(reader)
 	if err != nil {
 		return Response{}, errMalformedHelperResponse
 	}
 	defer zeroBytes(responsePayload)
 	response, err := DecodeResponse(responsePayload)
-	if err != nil || session == nil || session.Complete(response, now) != nil {
+	if err != nil || session == nil {
+		return Response{}, errMalformedHelperResponse
+	}
+	if err := session.Complete(response, now); err != nil {
+		// The offline timeout fixture can deliver its error and exit before
+		// the parent's own timer notification. Keep rejecting the late result;
+		// report the elapsed deadline instead of treating it as malformed.
+		var state *Error
+		if cleanExitRequest != nil && reader.Len() == 0 &&
+			cleanExitRequest.Environment == EnvironmentSimulator &&
+			cleanExitRequest.Operation == OperationFixture &&
+			cleanExitRequest.SimulatorCase == SimulatorTimeout &&
+			errors.As(err, &state) && state.Code() == "SESSION_DEADLINE_EXPIRED" &&
+			response.RequestID == cleanExitRequest.RequestID &&
+			response.Outcome == OutcomeError && response.StableErrorCode == StableErrorDeadlineExpired &&
+			bytes.Equal(response.ProfileFingerprint, cleanExitRequest.ProfileFingerprint) &&
+			bytes.Equal(response.RegistrationFingerprint, cleanExitRequest.RegistrationFingerprint) &&
+			bytes.Equal(response.ComponentFingerprint, cleanExitRequest.ComponentFingerprint) &&
+			response.ComponentVersion == cleanExitRequest.ComponentVersion {
+			return Response{}, protocolError(string(StableErrorDeadlineExpired))
+		}
 		return Response{}, errMalformedHelperResponse
 	}
 	return response, nil

@@ -11,7 +11,6 @@ import {
   GetOrganisationResponseSchema,
   OrganisationVerificationState,
 } from "@tammy/connect-client/tammy/v1/organisation_pb.js";
-import { AlertTriangle, LoaderCircle, RefreshCw } from "lucide-react";
 import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { type TammyConveyor, tammyConveyor } from "../conveyor/client";
 import type { DesktopLaunchScenario } from "../shared/launch-scenario";
@@ -23,6 +22,7 @@ import {
   type WorkspaceAccess,
 } from "./app-shell/router";
 import { SimulatorBanner } from "./app-shell/simulator-banner";
+import { AlertTriangle, LoaderCircle, RefreshCw } from "./components/icons";
 import { Button } from "./components/ui/button";
 import { ScreenHeading, SurfaceHeading } from "./components/workspace-primitives";
 import { ChartScreen } from "./features/accounting/chart-screen";
@@ -723,7 +723,7 @@ function ActiveRouteContent({
         <ScreenHeading
           area="Settings / organisation"
           title="Organisation"
-          description="Keep your business identity and the evidence behind it clear and connected."
+          description="Your business identity and the evidence that supports it."
         />
         <dl className="work-surface m-0 grid min-w-0 px-5 text-[14px]">
           <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-2 border-b border-border py-4 max-[640px]:grid-cols-1">
@@ -733,7 +733,7 @@ function ActiveRouteContent({
             </dd>
           </div>
           <div className="grid grid-cols-[180px_minmax(0,1fr)] gap-2 py-4 max-[640px]:grid-cols-1">
-            <dt className="text-muted-foreground">Canonical ABN</dt>
+            <dt className="text-muted-foreground">ABN</dt>
             <dd className="m-0 font-medium text-foreground">
               {trustedWorkspace.organisationCanonicalAbn}
             </dd>

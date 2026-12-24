@@ -1,34 +1,38 @@
 ---
-version: alpha
-name: Tammy Soft Precision
-description: Warm local accounting with the precision of a financial instrument.
+version: beta
+name: Tammy Instrument
+description: Local accounting with the feel of a desk calculator. Graphite and one orange key.
 colors:
-  primary: '#235C4B'
-  primary-deep: '#102F27'
-  background: '#F7F3EA'
-  surface: '#FFFCF6'
-  foreground: '#302A25'
-  muted: '#EEE8DC'
-  muted-foreground: '#6C6258'
-  border: '#DCD3C5'
-  field-border: '#8D8275'
-  success-soft: '#E7EDE2'
-  warning: '#845020'
-  warning-soft: '#FBECD6'
-  danger: '#A1352B'
-  apricot: '#F2BFA5'
-  butter: '#F4DC91'
+  primary: '#1B1C1E'
+  primary-deep: '#2E3033'
+  background: '#F4F4F1'
+  surface: '#FFFFFF'
+  foreground: '#1B1C1E'
+  muted: '#ECECE8'
+  muted-foreground: '#5E6166'
+  border: '#D9DAD6'
+  field-border: '#84878C'
+  success-soft: '#E3F1E8'
+  warning: '#7A4A00'
+  warning-soft: '#FFF0D6'
+  danger: '#B42318'
+  apricot: '#D9DAD6'
+  butter: '#FFF0D6'
+  signal: '#FF5A1F'
+  signal-edge: '#B83C0F'
+  signal-ink: '#C2410C'
 typography:
   sans:
-    fontFamily: 'Avenir Next, Segoe UI Variable, Helvetica Neue, sans-serif'
+    fontFamily: 'Geist, system-ui, -apple-system, Segoe UI, sans-serif'
   serif:
-    fontFamily: 'Iowan Old Style, Palatino Linotype, Georgia, serif'
+    fontFamily: 'Geist, system-ui, -apple-system, Segoe UI, sans-serif'
   mono:
-    fontFamily: 'SFMono-Regular, Cascadia Mono, Roboto Mono, monospace'
+    fontFamily: 'Geist Mono, ui-monospace, Menlo, Consolas, monospace'
 rounded:
-  control: '12px'
-  card: '20px'
-  arrival: '28px'
+  chip: '2px'
+  control: '4px'
+  card: '8px'
+  arrival: '8px'
 spacing:
   page-max: '1120px'
   page-padding: '32px'
@@ -44,11 +48,12 @@ components:
 
 ## Overview
 
-**Creative North Star: "A warm studio desk with the precision of a financial instrument."**
+**Creative North Star: "A desk calculator for your books."** Graphite keys, one orange
+key, figures you can trust at a glance.
 
-The approved
-[Soft Precision pack](https://github.com/castlemilk/tammy/tree/19533020422b6ea2f0c77dc3117a051483f9f9ce/docs/design/soft-precision-2026-10-22)
-is the visual reference. Boards 3, 8, 9 and 11 informed this implementation.
+The Tammy design system (Instrument direction, 2026-12-16) is the visual reference. It
+replaces Soft Precision; the dated sections below record earlier passes and keep their
+behavioural rules, but their colours, serif type and large radii are superseded.
 
 ### Product context and register
 
@@ -60,96 +65,114 @@ docs/development/tech-state.md retains the detailed native record. Generated scr
 cannot establish new financial or security behaviour.
 
 Runtime token ownership is per surface: apps/desktop/src/app/styles.css owns desktop,
-and apps/site/app/tokens.css owns the public site. Both implement this accepted system;
-public adapters and their scope are recorded in [apps/site/DESIGN-SYSTEM.md](apps/site/DESIGN-SYSTEM.md).
-The public deep-forest hover and stronger field-border roles extend the accepted palette
-without replacing its existing values. [.impeccable/design.json](.impeccable/design.json)
-extends this contract with component specimens, motion and responsive metadata; it is
-not a generated runtime token source. There is no external font dependency.
+apps/web/src/styles.css owns the web app and apps/site/app/tokens.css owns the public
+site. Each surface loads an `instrument.css` layer after its own stylesheet; that layer
+holds the system's named tokens (`--bg`, `--surface`, `--fg`, `--signal` and so on) and
+the shared component rules. Public adapters and their scope are recorded in
+[apps/site/DESIGN-SYSTEM.md](apps/site/DESIGN-SYSTEM.md). Geist and Geist Mono are
+self-hosted woff2 files under the SIL Open Font License; there is no external font request.
 
 **Key Characteristics:**
 
-- Warm light materials with restrained forest actions and explicit record states.
-- Humanist sans controls and readable financial figures, with serif editorial headings.
-- Native control semantics, visible focus and source-aware product boundaries.
+- Graphite on warm-grey paper, one orange key per screen for the primary action.
+- Geist for words; Geist Mono with tabular figures for every amount, code and column label.
+- Flat panels with a 1px rule; keycap buttons with a pressed state; radii 2, 4 and 8.
 
 ## Colors
 
-Oat canvas, ivory paper, cocoa text and forest actions. Pale forest is selection and
-success support. Apricot and butter belong to arrival art or supportive surfaces,
-never low-contrast body text. Warnings and errors have explicit text as well as colour.
-The app uses one light theme; forced-colour mode retains system-operable scrollbars.
+Warm-grey canvas (#F4F4F1), white panels, graphite text and graphite selection. Orange
+(#FF5A1F) is the signal: the one primary action on a screen and the accent square on
+the active navigation item. Text on orange is graphite, never white. Orange text uses
+the darker signal ink (#C2410C). Positive, warning and danger states keep their own
+surfaces and always carry a word as well as a colour. The app uses one light theme;
+the design system's dark values are reserved for a later pass. Forced-colour mode
+retains system-operable scrollbars.
+
+**The One Key Rule.** A screen has at most one orange key. Secondary actions are
+outlined; inverse (graphite) keys are for strong but non-primary actions.
 
 **The Token Owner Rule.** Reuse each surface's runtime tokens through its adapters;
 do not create a parallel palette in a component or route.
 
 ## Typography
 
-In the desktop app, use soft system serif display type only for wordmark and major headings, 28–36px,
-1.2 line-height. Controls/body use a humanist system sans at 14px; secondary metadata
-is at least 12px. Financial tables use lining tabular numerals. Account codes and
-technical references may use mono. Dense data never uses display serif type.
-
-The public site keeps the same families but uses a larger editorial heading scale.
-Its shared two-leaf wordmark uses the sans family; the public hierarchy and local
-exceptions are documented in apps/site/DESIGN-SYSTEM.md, not imposed on native screens.
+Geist at 14px for body and controls, 600 weight for headings, with tight tracking on
+display sizes (-0.03em to -0.045em). Column headers, eyebrows and local-status labels
+use Geist Mono 11px uppercase with 0.06em tracking. Every amount uses Geist Mono with
+tabular numerals, right aligned in columns, and totals sit on a rule. There is no serif.
 
 ## Layout
 
-Spacing follows the approved 4/8/12/16/24/32/48/64px rhythm. Content has a 1120px
-maximum width and 32px desktop padding, reduced to 16px on narrow windows. The 216px
-navigation rail becomes a labelled-accessible 64px icon rail below 900px. Complex
+Spacing follows the 4/8/12/16/24/32/48/64px rhythm. Content has a 1120px maximum width
+and 32px desktop padding, reduced to 16px on narrow windows. The navigation sidebar is
+a sunken panel that becomes a labelled-accessible 64px icon rail below 900px. Complex
 work panels stack below 1100px. Tables scroll within their own surface; forms and the
 page retain natural vertical scrolling. Test 320, 390, 900 and 1440px widths.
 
 ## Elevation & Depth
 
-Use warm surface differences and crisp borders. Avoid gradients, texture and art behind
-financial data. Overlays may use a subtle shadow; regular work surfaces do not need one.
+Panels are flat with a 1px rule. Overlays and the entry card may use the raised or
+overlay shadow. Keycaps use an inset bottom edge that flips when pressed. No gradients
+or texture behind financial data.
 
 ## Shapes
 
-Controls use 12px corners, main surfaces 20px, arrival surfaces 28px. Compact statuses
-may use pills. Keep hit targets at least 44px for primary controls and navigation.
+Chips and record states use 2px corners, controls 4px, panels and sheets 8px. Keep hit
+targets at least 44px for primary controls and navigation.
 
 ## Components
 
 ### Foundational visual states
 
 Default, hover, pressed, visible focus, selected, disabled and pending states use shared
-tokens. Focus is a 2px forest outline with a 2px offset. Disabled actions retain a clear
+tokens. Focus is a 2px graphite outline with a 2px offset. Disabled actions retain a clear
 label and native disabled behaviour. App-owned spinners show pending work; never animate
 financial values. Do not claim successful persistence before a confirmed response.
 
 ### Buttons and actions
 
-Reuse the shared shadcn-derived Button: forest solid for primary actions, bordered ivory
-for secondary actions, ghost for supporting navigation. Preserve explicit action labels
-and pending disable gates. Cancel closes local account/journal forms without writes.
+Reuse each surface's shared Button: orange keycap for the primary action, outlined white
+for secondary actions, ghost for supporting navigation and a graphite key for strong
+secondary actions. Preserve explicit action labels and pending disable gates. Cancel
+closes local account/journal forms without writes.
 
 ### Navigation and data display
 
-Keep the existing routes and primary navigation labels. Active navigation uses pale
-forest and forest text. The shell describes a local workspace rather than inventing an
-organisation name or offering an inert business switcher. A keyboard skip link targets
-the main content. Tables remain semantic tables with aligned, unanimated financial data.
+Keep the existing routes and primary navigation labels. The active navigation item is a
+graphite key with white text and the orange accent square in its icon. The shell
+describes a local workspace rather than inventing an organisation name or offering an
+inert business switcher. A keyboard skip link targets the main content. Tables remain
+semantic tables with aligned, unanimated financial data.
 
 ### Forms and overlays
 
 Preserve current labelled native controls, native constraint validation, and server/domain
 validation for this visual migration. Native select/date popups are intentionally owned by
 the operating system. Replacing validation, secret-reveal semantics or financial mutation
-contracts requires separate behaviour work. Errors preserve entered values. This pass adds
-no destructive dialogs, toasts, credentials, permissions or new external actions.
+contracts requires separate behaviour work. Errors preserve entered values.
 
 ### Iconography
 
-Reuse Lucide at 1.8px stroke. Labels remain present or accessible when the rail collapses.
+Use the design system's icon set: 24px grid, 1.5px stroke, square caps, mitre joins.
+Section icons carry a 3.5px accent square that shows, in orange, only on the active
+navigation item. Each app has an `icons.tsx` module; its exports keep the names of the
+Lucide icons they replaced so call sites keep their props. Labels remain present or
+accessible when the rail collapses.
+
+### Brand
+
+The mark is four keys in a 2×2 grid with the top-right key in orange. The wordmark sets
+the mark beside "tammy" in Geist. Use the shared `TammyMark`/`TammyWordmark` components
+or the SVG files; never redraw them.
 
 ### Motion
 
-Use short colour transitions and a restrained button press. Reduced motion disables
-transitions and removes spinner animation; it never changes financial values.
+Product UI uses short colour transitions and a restrained button press. Reduced motion disables
+transitions and removes spinner animation; it never changes financial values. The public landing
+page follows its own motion contract in apps/site/LANDING-PAGE.md: scenes render finished without
+script or with reduced motion, a demonstration plays once or waits for a press, the bounce spring is reserved
+for a status pill landing, nothing loops, and an amount is never tweened or counted up. The product
+UI rules above still apply to the app.
 
 ### Content and data visualization
 

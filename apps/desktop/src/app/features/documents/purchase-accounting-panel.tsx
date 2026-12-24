@@ -334,7 +334,7 @@ export function PurchaseAccountingPanel({
     >
       <SurfaceHeading
         title="Purchase accounting"
-        description="Authoritative posting, settlement and GST evidence for this reviewed purchase."
+        description="Post this purchase, record its payment and keep its GST evidence."
         action={
           accounting ? (
             <Button
@@ -342,6 +342,7 @@ export function PurchaseAccountingPanel({
               className="h-11 text-[13px]"
               disabled={busy}
               onClick={() => void reload()}
+              variant="outline"
             >
               Reload purchase
             </Button>

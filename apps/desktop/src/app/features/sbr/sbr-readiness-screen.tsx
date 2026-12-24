@@ -13,11 +13,17 @@ import {
   type SbrReadiness,
   SbrReadinessState,
 } from "@tammy/connect-client/tammy/v1/sbr_pb.js";
-import { AlertTriangle, CheckCircle2, CircleDashed, LockKeyhole, RadioTower } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  CircleDashed,
+  LockKeyhole,
+  RadioTower,
+} from "../../components/icons";
 import { Badge } from "../../components/ui/badge";
 import { ScreenHeading } from "../../components/workspace-primitives";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";

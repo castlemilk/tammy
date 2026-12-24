@@ -28,7 +28,7 @@ export async function runAuditJourney(page: Page) {
     });
     const search = page.getByRole("searchbox", { name: "Search loaded activity", exact: true });
     await filter.selectOption("Journal");
-    const summaries = list.getByLabel(/^Record details: Journal/);
+    const summaries = list.locator('summary[data-record-kind="Journal"]');
     await expect.poll(() => summaries.count()).toBeGreaterThan(0);
     const journalCount = await summaries.count();
     await filter.selectOption("Journal");
@@ -64,7 +64,7 @@ export async function runAuditJourney(page: Page) {
     const focus =
       auditCapturePhase === "before"
         ? page.getByRole("link", { name: "Audit trail", exact: true })
-        : list.getByLabel(/^Record details: Journal/).first();
+        : list.locator('summary[data-record-kind="Journal"]').first();
     await focus.focus();
     await page.keyboard.press("Tab");
     await page.keyboard.press("Shift+Tab");

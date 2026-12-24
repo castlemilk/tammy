@@ -1,13 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
-import { addCalendarDays, aud } from "../lib/tools/calculations";
+import { addCalendarDays, aud, australianShortDate } from "../lib/tools/calculations";
 import {
   computeCashForecast, exampleForecast, forecastToCsv, parseForecastMoney,
   type ForecastMovement,
 } from "../lib/tools/cash-forecast";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "./ui/card";
 import { Table, TableHeader, TableBody, TableRow, TableHead, TableCell, TableCaption } from "./ui/table";
 import { GammaEmptyState } from "./gamma/empty-state";
 
@@ -30,6 +30,9 @@ function downloadCsv(content: string, name: string) {
   link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
+/** A row that was just added and not touched yet isn't a mistake, so it isn't counted or flagged. */
+const started = (lines: readonly EditableMovement[]) =>
+  lines.filter((line) => line.description.trim() !== "" || !/^0*(?:\.0*)?$/.test(line.amount.trim()));
 const subscribeLocalDate = () => () => {};
 const serverLocalDate = () => "";
 const browserLocalDate = () => {
@@ -94,11 +97,11 @@ export function CashFlowForecast() {
   }
   let result:ReturnType<typeof computeCashForecast>|null=null;
   let error="";
-  try {result=computeCashForecast(start,parseForecastMoney(opening),parseLines(lines));}
+  try {result=computeCashForecast(start,parseForecastMoney(opening),parseLines(started(lines)));}
   catch(e){error=e instanceof Error?e.message:"Check your forecast dates and amounts.";}
   function exportForecast() {
     try {
-      const csv=forecastToCsv(start,parseForecastMoney(opening),parseLines(lines));
+      const csv=forecastToCsv(start,parseForecastMoney(opening),parseLines(started(lines)));
       downloadCsv(csv,"tammy-12-week-forecast-"+start+".csv");
       setNotice("CSV generated in this browser. Nothing was uploaded or posted to Tammy Accounting.");
     }catch(e){setNotice(e instanceof Error?e.message:"Unable to export the forecast.");}
@@ -106,26 +109,25 @@ export function CashFlowForecast() {
   const lastDay=addCalendarDays(start,83)??undefined;
   return <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,0.84fr)_minmax(0,1.16fr)]">
     <Card className="self-start overflow-hidden border-[var(--gamma-border)] shadow-none">
-      <CardHeader className="border-b border-border bg-secondary/50">
-        <p className="text-xs font-semibold uppercase tracking-wider text-primary">Free planning workbench</p>
-        <CardTitle className="font-[family-name:var(--t-display)] text-3xl font-medium">Build the next twelve weeks.</CardTitle>
-        <CardDescription>Plan expected cash movements by date. No account, sync or automatic forecasts.</CardDescription>
+      <CardHeader>
+        <h2 className="tools-panel-title">Cash in and out</h2>
+        <CardDescription>Add what you expect to receive and pay, by date.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="grid gap-5 pt-5">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-          <label className="space-y-2 text-sm font-medium" htmlFor="forecast-start">First week begins
+          <label className="grid gap-2 text-sm font-semibold" htmlFor="forecast-start">First week begins
             <Input id="forecast-start" type="date" value={start} onChange={(e)=>{setSelectedStart(e.target.value);setNotice("");setConfirmSample(false);}} />
           </label>
-          <label className="space-y-2 text-sm font-medium" htmlFor="forecast-opening">Available opening cash (AUD)
+          <label className="grid gap-2 text-sm font-semibold" htmlFor="forecast-opening">Available opening cash (AUD)
             <Input id="forecast-opening" inputMode="decimal" value={opening} onChange={(e)=>{setOpening(e.target.value);setNotice("");setConfirmSample(false);}} />
           </label>
         </div>
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3">
-          <h3 className="font-semibold">Expected movements</h3>
+          <h3 className="tools-panel-subtitle">Expected movements</h3>
           <div className="flex flex-wrap gap-2">
             <Button ref={sampleButton} variant="outline" size="sm" disabled={!lastDay} onClick={requestExample}
               aria-expanded={confirmSample} aria-controls={confirmSample?"forecast-sample-confirmation":undefined}>Use sample figures</Button>
-            <Button variant="secondary" size="sm" onClick={add} disabled={lines.length>=150}>Add movement</Button>
+            <Button variant="outline" size="sm" onClick={add} disabled={lines.length>=150}>Add movement</Button>
           </div>
         </div>
         {confirmSample && <fieldset id="forecast-sample-confirmation"
@@ -145,35 +147,35 @@ export function CashFlowForecast() {
           ? <GammaEmptyState title="No receipts or payments yet" description="Add the cash you expect to receive or pay, or load an editable sample to understand the calculation.">
               <Button variant="outline" onClick={add}>Add first movement</Button>
             </GammaEmptyState>
-          : <div className="space-y-3">{lines.map((line,index)=><div className="rounded-lg border border-border bg-background/70 p-3" key={line.id}>
+          : <div className="grid gap-3">{lines.map((line,index)=><div className="rounded-lg border border-border bg-background/70 p-3" key={line.id}>
             <div className="mb-3 flex items-center justify-between gap-2">
               <strong className="text-sm">Movement {index+1}</strong>
               <Button variant="ghost" size="sm" onClick={()=>{setLines(prev=>prev.filter(x=>x.id!==line.id));setConfirmSample(false);}}
                 aria-label={"Remove movement "+(index+1)}>Remove</Button>
             </div>
             <div className="grid grid-cols-2 gap-3">
-              <label className="col-span-2 space-y-1 text-xs font-semibold" htmlFor={"forecast-description-"+line.id}>Description
+              <label className="col-span-2 grid gap-1 text-xs font-semibold" htmlFor={"forecast-description-"+line.id}>Description
                 <Input id={"forecast-description-"+line.id} maxLength={160} value={line.description} placeholder="Client payment, rent..."
                   onChange={(e)=>update(line.id,{description:e.target.value})}/>
               </label>
-              <label className="space-y-1 text-xs font-semibold" htmlFor={"forecast-date-"+line.id}>Expected date
+              <label className="grid gap-1 text-xs font-semibold" htmlFor={"forecast-date-"+line.id}>Expected date
                 <Input id={"forecast-date-"+line.id} type="date" min={start} max={lastDay} value={line.date}
                   onChange={(e)=>update(line.id,{date:e.target.value})}/>
               </label>
-              <label className="space-y-1 text-xs font-semibold" htmlFor={"forecast-type-"+line.id}>Direction
+              <label className="grid gap-1 text-xs font-semibold" htmlFor={"forecast-type-"+line.id}>Direction
                 <select id={"forecast-type-"+line.id} value={line.direction} onChange={(e)=>update(line.id,{direction:e.target.value as EditableMovement["direction"]})}
                   className="min-h-11 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-ring/35">
                   <option value="receipt">Receipt (+)</option><option value="payment">Payment (−)</option>
                 </select>
               </label>
-              <label className="col-span-2 space-y-1 text-xs font-semibold" htmlFor={"forecast-amount-"+line.id}>Amount (AUD)
+              <label className="col-span-2 grid gap-1 text-xs font-semibold" htmlFor={"forecast-amount-"+line.id}>Amount (AUD)
                 <Input id={"forecast-amount-"+line.id} inputMode="decimal" value={line.amount}
                   onChange={(e)=>update(line.id,{amount:e.target.value})}/>
               </label>
             </div>
           </div>)}</div>}
-        {error && <p className="rounded-md border border-red-300 bg-red-50 p-3 text-sm text-red-800" role="alert">{error}</p>}
-        <Button className="w-full" onClick={exportForecast} disabled={!result}>Export 12-week CSV</Button>
+        {error && <p className="tools-notice" data-tone="danger" role="alert">{error}</p>}
+        <Button className="tools-download w-full" onClick={exportForecast} disabled={!result}>Export 12-week CSV</Button>
         {notice && <output className="block text-sm leading-6 text-muted-foreground">{notice}</output>}
         <p className="text-xs leading-5 text-muted-foreground">
           Estimates only. Dates and figures remain in this tab until you explicitly export. Cash movements do not update the desktop ledger.
@@ -181,31 +183,31 @@ export function CashFlowForecast() {
       </CardContent>
     </Card>
     <Card className="overflow-hidden border-[var(--gamma-border)] shadow-none">
-      <CardHeader className="bg-[var(--gamma-surface-2)]">
-        <p className="text-xs font-semibold uppercase tracking-wide text-primary">Forecast preview</p>
-        <CardTitle className="font-[family-name:var(--t-display)] text-3xl font-medium">The timing of cash.</CardTitle>
+      <CardHeader>
+        <h2 className="tools-panel-title">Week by week</h2>
         <CardDescription>Closing cash for each week, including any projected shortfall.</CardDescription>
       </CardHeader>
-      <CardContent className="space-y-5 pt-5">
+      <CardContent className="grid gap-5 pt-5">
         {result
           ? <>
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-              <div className="rounded-lg bg-secondary p-4"><span className="text-xs text-muted-foreground">Week 12 cash</span><strong className="mt-2 block font-[family-name:var(--t-display)] text-2xl tabular-nums">{aud(result.endingCents)}</strong></div>
-              <div className="rounded-lg bg-secondary p-4"><span className="text-xs text-muted-foreground">Lowest closing</span><strong className="mt-2 block font-[family-name:var(--t-display)] text-2xl tabular-nums">{aud(result.lowestClosingCents)}</strong></div>
-              <div className="rounded-lg bg-secondary p-4"><span className="text-xs text-muted-foreground">Cash out</span><strong className="mt-2 block font-[family-name:var(--t-display)] text-2xl tabular-nums">{aud(result.totalPaymentsCents)}</strong></div>
-            </div>
-            {result.lowestClosingCents<0 && <output className="block rounded-md border border-amber-300 bg-amber-50 px-4 py-3 text-sm text-amber-950">One or more weeks closes below zero. Check the timing and feasibility of forecast receipts.</output>}
-            <div className="overflow-x-auto overscroll-x-contain">
-              <Table className="min-w-[640px]">
+            <dl className="tools-display">
+              <div data-key-figure><dt>Lowest closing</dt><dd>{aud(result.lowestClosingCents)}</dd></div>
+              <div><dt>Week 12 cash</dt><dd>{aud(result.endingCents)}</dd></div>
+              <div><dt>Cash out</dt><dd>{aud(result.totalPaymentsCents)}</dd></div>
+            </dl>
+            {result.lowestClosingCents<0 && <output className="tools-notice" data-tone="warning">One or more weeks closes below zero. Check the timing and feasibility of forecast receipts.</output>}
+            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+            <section className="overflow-x-auto overscroll-x-contain" aria-label="Weekly forecast" tabIndex={0}>
+              <Table className="tools-ledger min-w-[560px]">
                 <TableCaption>Illustrative twelve-week cash forecast. Amounts in AUD, based on the entered expected dates.</TableCaption>
                 <TableHeader><TableRow><TableHead scope="col">Week beginning</TableHead><TableHead scope="col" className="text-right">Opening</TableHead><TableHead scope="col" className="text-right">In</TableHead><TableHead scope="col" className="text-right">Out</TableHead><TableHead scope="col" className="text-right">Closing</TableHead></TableRow></TableHeader>
-                <TableBody>{result.weeks.map(week=><TableRow key={week.week} className={week.closingCents<0?"bg-amber-50/75":undefined}>
-                  <TableCell>{week.start}</TableCell><TableCell className="text-right">{aud(week.openingCents)}</TableCell>
+                <TableBody>{result.weeks.map(week=><TableRow key={week.week} className={week.closingCents<0?"bg-[var(--tammy-warning-soft)]":undefined}>
+                  <TableCell><time dateTime={week.start} className="whitespace-nowrap">{australianShortDate(week.start)}</time></TableCell><TableCell className="text-right">{aud(week.openingCents)}</TableCell>
                   <TableCell className="text-right">{aud(week.receiptsCents)}</TableCell><TableCell className="text-right">{aud(week.paymentsCents)}</TableCell>
-                  <TableCell className={"text-right font-bold "+(week.closingCents<0?"text-red-800":"")}>{aud(week.closingCents)}</TableCell>
+                  <TableCell className={"text-right font-bold "+(week.closingCents<0?"text-destructive":"")}>{aud(week.closingCents)}</TableCell>
                 </TableRow>)}</TableBody>
               </Table>
-            </div>
+            </section>
           </>
           : <GammaEmptyState title="Check the forecast inputs" description="A complete weekly calculation appears when the dates, amounts and descriptions are valid."/>
         }

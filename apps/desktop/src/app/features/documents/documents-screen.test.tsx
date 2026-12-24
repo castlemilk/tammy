@@ -474,7 +474,7 @@ it("shows a recoverable load failure without presenting an empty document collec
   const user = userEvent.setup();
   renderDocuments(fixture);
   expect(await screen.findByText("Documents unavailable")).toBeTruthy();
-  expect(screen.queryByText("Your next clear step")).toBeNull();
+  expect(screen.queryByText("No documents yet")).toBeNull();
   await user.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByRole("table", { name: "Retained documents" })).toBeTruthy();
 });
@@ -508,7 +508,7 @@ it("keeps the no-match state when a server-side filter returns an empty page", a
   await user.click(screen.getByRole("button", { name: /Needs review/ }));
 
   expect(await screen.findByText("No matching documents", { exact: true })).toBeTruthy();
-  expect(screen.queryByText("Your next clear step")).toBeNull();
+  expect(screen.queryByText("No documents yet")).toBeNull();
   expect(screen.getByRole("heading", { name: "reviewed-invoice.png" })).toBeTruthy();
   expect(requests.at(-1)?.status).toBe(DocumentStatus.NEEDS_REVIEW);
 

@@ -27,7 +27,8 @@ export default function SimplerBasArticlePage() {
     <section id="worked-period">
       <h2>Walk through a simple reporting period.</h2>
       <p>Consider a fictional business registered for GST, with exclusively standard-taxable sales and fully creditable purchases for one reporting period. Its sales total $22,000 including $2,000 GST. Eligible purchases total $7,150 including $650 GST.</p>
-      <div className="blog-table-scroll">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+      <section className="blog-table-scroll" aria-label="Illustrative Simpler BAS figures" tabIndex={0}>
         <table className="blog-data-table">
           <caption>Illustrative Simpler BAS figures, AUD. Assumes all supplies and eligible acquisitions are fully taxable at 10%.</caption>
           <thead><tr><th scope="col">Label</th><th scope="col">Meaning</th><th scope="col">Illustrative amount</th></tr></thead>
@@ -38,7 +39,7 @@ export default function SimplerBasArticlePage() {
             <tr><th scope="row">Difference</th><td>1A less 1B</td><td>$1,350</td></tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <p>The $1,350 difference is the GST position <em>before</em> other activity-statement obligations, credits or adjustments. It is not necessarily the final amount payable for the BAS as a whole. PAYG withholding, other tax fields and the business&apos;s accounting basis can change the overall outcome.</p>
       <p>The point of the worksheet is to trace the figures back to classified sales, purchases and their documents, rather than type three plausible-looking amounts into the form.</p>
     </section>
