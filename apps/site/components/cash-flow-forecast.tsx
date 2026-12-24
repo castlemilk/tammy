@@ -52,7 +52,8 @@ function ForecastTableViewport({children}:{children:ReactNode}) {
     window.addEventListener("resize",measure);
     return ()=>{observer?.disconnect();window.removeEventListener("resize",measure);};
   },[children]);
-  return <div>
+  // Without min-w-0 the card's grid grows to the table's width, and the card cuts off the last columns.
+  return <div className="min-w-0">
     <p className="tools-forecast-scroll-hint" id="forecast-scroll-hint" hidden={!overflow}>Scroll sideways to see every cash column.</p>
     {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
     <section tabIndex={0} ref={regionRef} className="tools-forecast-table-scroll" aria-label="Weekly forecast"
