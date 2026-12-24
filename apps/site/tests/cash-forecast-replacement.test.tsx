@@ -12,6 +12,18 @@ function enterMovement() {
   fireEvent.change(screen.getByLabelText("Amount (AUD)"), { target: { value: "250.19" } });
 }
 
+describe("Movement fields on a narrow screen", () => {
+  it("stacks them below 640px so the whole date and direction fit, then pairs them", () => {
+    render(<CashFlowForecast />);
+    enterMovement();
+    const field = (name: string) => screen.getByLabelText(name).closest("label");
+    expect(field("Direction")?.parentElement?.className).toMatch(/(^| )grid-cols-1 .*sm:grid-cols-2( |$)/);
+    for (const name of ["Description", "Amount (AUD)"]) expect(field(name)?.className).toMatch(/(^| )sm:col-span-2( |$)/);
+    for (const name of ["Description", "Expected date", "Direction", "Amount (AUD)"])
+      expect(field(name)?.className).not.toMatch(/(^| )col-span-2( |$)/);
+  });
+});
+
 describe("Keeping a forecast when exploring sample figures", () => {
   it("protects an edited opening balance even with no movements and lets Escape keep it", () => {
     render(<CashFlowForecast />);
