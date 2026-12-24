@@ -1,13 +1,13 @@
-import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 
 import {
   getNewCredentialFeedback,
   newCredentialValuesMatch,
 } from "../../shared/new-credential-policy";
+import { Eye, EyeOff } from "./icons";
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full rounded-xl border border-border bg-surface px-3 pr-11 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
+  return "focus-ring h-11 w-full rounded-[4px] border border-[var(--border-control)] bg-surface px-3 pr-11 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
 }
 
 function InputWithVisibility({

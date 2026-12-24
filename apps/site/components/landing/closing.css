@@ -1,0 +1,182 @@
+/*
+ * Tammy landing: closing. Section styles, imported by app/page.tsx.
+ *
+ * Graphite ground. The statement and the four-key mark are the two
+ * masses of the band; the copy, the actions and the version line sit under
+ * them on one measure. The orange key going down once is the band's only motion.
+ */
+
+/* ============================================================
+ * Top row: the statement and the mark
+ * ============================================================ */
+
+.lp-closing-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: 28px;
+}
+
+/* The statement is sized from its own column, so each sentence always breaks
+ * into two lines and never outgrows a phone. */
+.lp-closing-lead {
+  min-width: 0;
+  container-type: inline-size;
+}
+
+.lp-closing-title {
+  font-size: min(var(--l-fs-statement), 13.2cqi);
+  line-height: 0.96;
+  letter-spacing: -0.042em;
+}
+
+.lp-closing-title > span {
+  display: block;
+}
+
+/*
+ * The mark. Same geometry as components/site-brand.tsx: 18-unit keys on a
+ * 4-unit gap with a 3-unit corner. Each key has a lower edge, as in the app.
+ */
+.lp-closing-mark {
+  --lp-closing-u: 1.6px;
+  display: grid;
+  order: -1;
+  grid-template-columns: repeat(2, calc(18 * var(--lp-closing-u)));
+  gap: calc(4 * var(--lp-closing-u));
+  width: max-content;
+}
+
+.lp-closing-key {
+  aspect-ratio: 1;
+  border-radius: calc(3 * var(--lp-closing-u));
+  background: var(--l-on-deep);
+  box-shadow: inset 0 calc(-1 * var(--lp-closing-u)) 0 rgba(27, 28, 30, 0.22);
+}
+
+.lp-closing-key[data-signal] {
+  background: var(--tammy-signal);
+  box-shadow: inset 0 calc(-1 * var(--lp-closing-u)) 0 var(--tammy-signal-edge);
+}
+
+@media (forced-colors: active) {
+  .lp-closing-key {
+    background: CanvasText;
+  }
+}
+
+/* ============================================================
+ * Bottom row: the copy and the actions
+ * ============================================================ */
+
+/* One row when the copy can keep its measure beside the actions; otherwise
+ * the actions drop under it. */
+.lp-closing-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 48px;
+  margin-top: clamp(28px, 4.4vw, 64px);
+}
+
+.lp-closing-copy {
+  display: grid;
+  flex: 1 1 26em;
+  gap: 6px;
+  max-width: 34em;
+  color: var(--l-text-muted);
+  font-size: var(--l-fs-lede);
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+
+.lp-closing-copy > p:first-child {
+  color: var(--l-text);
+}
+
+.lp-closing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+/* The quiet third action. */
+.lp-closing-support {
+  margin-left: 12px;
+  color: var(--l-text);
+}
+
+@media (max-width: 520px) {
+  .lp-closing-actions > .lp-btn {
+    flex: 1 1 100%;
+  }
+
+  .lp-closing-support {
+    margin-left: 0;
+  }
+}
+
+/* ============================================================
+ * The version line
+ * ============================================================ */
+
+.lp-closing-version {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: clamp(36px, 5vw, 72px);
+  padding-top: 20px;
+  border-top: 1px solid var(--l-hairline);
+  color: var(--l-text-muted);
+  font-size: var(--l-fs-micro);
+  line-height: 1.45;
+}
+
+@media (min-width: 640px) {
+  .lp-closing-version {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 4px 0;
+  }
+
+  .lp-closing-version > span + span {
+    margin-left: 18px;
+    padding-left: 18px;
+    border-left: 1px solid var(--l-hairline);
+  }
+}
+
+/* ============================================================
+ * Wide: two masses side by side
+ * ============================================================ */
+
+@media (min-width: 860px) {
+  .lp-closing-top {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: clamp(28px, 4vw, 72px);
+  }
+
+  .lp-closing-mark {
+    --lp-closing-u: clamp(4.5px, 0.62vw, 8px);
+    order: 0;
+  }
+}
+
+/* ============================================================
+ * The orange key goes down once
+ * ============================================================ */
+
+@keyframes lp-closing-press {
+  40% {
+    translate: 0 calc(1 * var(--lp-closing-u));
+    box-shadow: inset 0 0 0 var(--tammy-signal-edge);
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .lp-closing-mark[data-phase="in"] > .lp-closing-key[data-signal] {
+    animation: lp-closing-press 520ms var(--l-ease) 260ms both;
+  }
+}

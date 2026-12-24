@@ -1,4 +1,10 @@
-import { AlertTriangle, CheckCircle2, LoaderCircle, RefreshCw, WifiOff } from "lucide-react";
+import {
+  AlertTriangle,
+  CheckCircle2,
+  LoaderCircle,
+  RefreshCw,
+  WifiOff,
+} from "../../components/icons";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
 import { Card, CardContent, CardHeader } from "../../components/ui/card";

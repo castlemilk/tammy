@@ -268,7 +268,7 @@ async function capture(page: Page, name: string, anchor: "page" | "focus" = "pag
         };
       });
     expect(measurements.minimumControlHeight).toBeGreaterThanOrEqual(44);
-    expect(measurements.totalsBackground).toBe("rgb(231, 237, 226)");
+    expect(measurements.totalsBackground).toBe("rgb(236, 236, 232)");
     await writeFile(
       path.join(directory, "measurements-1440.json"),
       `${JSON.stringify(measurements, null, 2)}\n`,

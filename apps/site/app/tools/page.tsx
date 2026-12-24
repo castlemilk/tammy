@@ -2,7 +2,7 @@
 /* oxlint-disable next/no-img-element -- Local decorative SVG icons are not raster content. */
 import type { Metadata } from "next";
 import { LinkArrow } from "../../components/link-arrow";
-import { ToolsShell, origin } from "../../components/tools-shell";
+import { SiteBreadcrumb, ToolsShell, origin } from "../../components/tools-shell";
 import { ToolLibrary } from "../../components/tool-library";
 import { publicTools } from "../../lib/tool-library";
 
@@ -23,7 +23,8 @@ export default function ToolsPage() {
     hasPart: publicTools.map(({ href, name }) => ({ "@type": "WebPage", name, url: origin + href })),
   };
   return (
-    <ToolsShell>
+    <ToolsShell path="/tools">
+      <SiteBreadcrumb current="Free tools" />
       <section className="tools-hero tools-index-hero">
         <div>
           <h1>Free business tools</h1>

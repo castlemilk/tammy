@@ -11,6 +11,7 @@ import { readFile } from "node:fs/promises";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from "node:util";
 
 import {
   MAX_COMPONENT_MANIFEST_BYTES,
@@ -1516,4 +1517,113 @@ test("keeps checked-in examples unsigned, placeholder-only, schema-valid, and no
   );
   assert.equal(registrationBytes.toString().includes("signature"), false);
   assert.equal(endpointBytes.toString().includes("signature"), false);
+});
+
+// Review the synthetic interaction artefacts separately: the v1 registration
+// schema knows services, not wire actions. This is not a runtime access check.
+test("BAS proposal binds each action to its own synthetic release artefact", async () => {
+  const fixture = JSON.parse(
+    await readFile(path.join(repositoryRoot, "test/fixtures/sbr/bas-review-v1.json"), "utf8"),
+  );
+  const parse = (manifest) =>
+    parseAndValidateSbrRegistrationManifest(encode(manifest), { now: NOW });
+  const baseline = parse(fixture.manifest);
+  assert.equal(baseline.sha256, fixture.manifest_sha256);
+
+  function matchesInteractionArtefacts({ manifest, interactions, message_pattern }) {
+    const required = [
+      "as.0004.2025.get",
+      "as.0004.2025.submit",
+      "as.0004.2025.validate",
+      "ldg.0005.2023.list",
+    ];
+    if (!isDeepStrictEqual(Object.keys(interactions).sort(), required)) return false;
+    const byService = new Map();
+    for (const [id, action] of Object.entries(interactions)) {
+      const service = manifest.services.find((s) => s.service_id === action.service_id);
+      if (service?.enrolment_state !== "APPROVED") return false;
+      const hashes = byService.get(service.service_id) ?? [];
+      hashes.push(
+        sha256(
+          encode([
+            id,
+            service.service_id,
+            action.service_uri,
+            action.wire_action,
+            message_pattern,
+            service.taxonomy_version,
+            service.release_version,
+          ]),
+        ),
+      );
+      byService.set(service.service_id, hashes);
+    }
+    return manifest.services.every((service) =>
+      isDeepStrictEqual(byService.get(service.service_id)?.sort(), service.artefact_sha256s),
+    );
+  }
+
+  assert.equal(matchesInteractionArtefacts(fixture), true);
+  const pre = "READY_PRE_CONFORMANCE";
+  const post = "READY_POST_CONFORMANCE";
+  function check(manifest, expectedPre, expectedPost) {
+    for (const [phase, code] of [
+      ["PRE_CONFORMANCE", expectedPre],
+      ["POST_CONFORMANCE", expectedPost],
+    ]) {
+      assert.deepEqual(evaluateSbrRegistrationReadiness({ manifest, now: NOW, phase }), {
+        ready: code === `READY_${phase}`,
+        code,
+      });
+    }
+  }
+  check(baseline.manifest, pre, post);
+
+  // PRE accepts any approved service; POST only checks services actually listed.
+  // Even a generic READY must not stand in for the missing LDG prerequisite.
+  const [as, ldg] = fixture.manifest.services;
+  const pendingLdg = { ...ldg, enrolment_state: "SUBMITTED", conformance_state: "NOT_STARTED" };
+  for (const [name, services, expectedPost] of [
+    ["LDG pending", [as, pendingLdg], "SERVICE_ENROLMENT_NOT_APPROVED"],
+    ["LDG omitted", [as], post],
+    ["mixed releases", [as, { ...ldg, release_version: "synthetic.r2" }], post],
+    ["changed artefact", [as, { ...ldg, artefact_sha256s: [HASH_B] }], post],
+  ]) {
+    const parsed = parse({ ...fixture.manifest, services });
+    check(parsed.manifest, pre, expectedPost);
+    assert.notEqual(parsed.sha256, fixture.manifest_sha256, name);
+    assert.equal(
+      matchesInteractionArtefacts({ ...fixture, manifest: parsed.manifest }),
+      false,
+      name,
+    );
+  }
+
+  const stale = structuredClone(fixture.manifest);
+  stale.review.revalidation_date = "2026-08-20";
+  check(parse(stale).manifest, "REVIEW_REVALIDATION_EXPIRED", "REVIEW_REVALIDATION_EXPIRED");
+  const pending = structuredClone(fixture.manifest);
+  Object.assign(pending.osf_assessment, {
+    state: "IN_REVIEW",
+    decision_date: null,
+    revalidation_date: null,
+  });
+  check(parse(pending).manifest, "OSF_ASSESSMENT_NOT_APPROVED", "OSF_ASSESSMENT_NOT_APPROVED");
+
+  const validate = "as.0004.2025.validate";
+  const asOnly = structuredClone(fixture);
+  asOnly.manifest.services.pop();
+  delete asOnly.interactions["ldg.0005.2023.list"];
+  assert.equal(matchesInteractionArtefacts(asOnly), false);
+  const unknown = structuredClone(fixture);
+  unknown.interactions["as.0004.2025.unknown"] = unknown.interactions[validate];
+  assert.equal(matchesInteractionArtefacts(unknown), false);
+  for (const action of [
+    "Unknown.004.00",
+    fixture.interactions["as.0004.2025.submit"].wire_action,
+  ]) {
+    const candidate = structuredClone(fixture);
+    candidate.interactions[validate].wire_action = action;
+    assert.equal(matchesInteractionArtefacts(candidate), false, action);
+  }
 });

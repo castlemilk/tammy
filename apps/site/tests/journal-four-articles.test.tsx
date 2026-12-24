@@ -9,10 +9,10 @@ import ReconciliationArticle, { metadata as bankMetadata } from "../app/blog/ban
 import { blogPosts, blogPath } from "../lib/blog/posts";
 
 const latestPosts = [
-  { path: "/blog/when-to-register-for-gst-australia", cover: "journal-gst-threshold.svg", Page: GstArticle, metadata: gstMetadata },
-  { path: "/blog/business-receipts-five-year-record-keeping", cover: "journal-records-archive.svg", Page: RecordsArticle, metadata: recordsMetadata },
-  { path: "/blog/simpler-bas-g1-1a-1b-explained", cover: "journal-bas-workpaper.svg", Page: BasArticle, metadata: basMetadata },
-  { path: "/blog/bank-statement-reconciliation-steps", cover: "journal-bank-reconciliation.svg", Page: ReconciliationArticle, metadata: bankMetadata },
+  { path: "/blog/when-to-register-for-gst-australia", cover: "journal-gst-threshold.webp", Page: GstArticle, metadata: gstMetadata },
+  { path: "/blog/business-receipts-five-year-record-keeping", cover: "journal-records-archive.webp", Page: RecordsArticle, metadata: recordsMetadata },
+  { path: "/blog/simpler-bas-g1-1a-1b-explained", cover: "journal-bas-workpaper.webp", Page: BasArticle, metadata: basMetadata },
+  { path: "/blog/bank-statement-reconciliation-steps", cover: "journal-bank-reconciliation.webp", Page: ReconciliationArticle, metadata: bankMetadata },
 ] as const;
 
 afterEach(cleanup);
@@ -26,15 +26,14 @@ describe("Tammy Journal source-backed article expansion", () => {
     expect(blogPosts.slice(firstPrevious, firstPrevious + 4)).toEqual(latest);
     expect(new Set(blogPosts.map(post => post.slug)).size).toBe(blogPosts.length);
     for (const post of latest) {
-      expect(post.cover).toMatch(/^\/assets\/journal-[a-z-]+\.svg$/);
+      expect(post.cover).toMatch(/^\/assets\/journal-[a-z-]+\.webp$/);
       expect(post.coverAlt?.length).toBeGreaterThan(35);
       expect(post.toc).toHaveLength(4);
       expect(new Set(post.toc.map(item => item.id)).size).toBe(4);
-      const svg = readFileSync("public" + post.cover, "utf8");
-      expect(svg).toContain("<svg");
-      expect(svg).toContain("</svg>");
-      expect(svg).not.toMatch(/<script|<foreignObject|<text\b|<image\b/i);
-      expect(svg).not.toMatch(/(?:href|xlink:href)="https?:\/\//);
+      const art = readFileSync("public" + post.cover);
+      expect(art.subarray(0, 4).toString("latin1")).toBe("RIFF");
+      expect(art.subarray(8, 12).toString("latin1")).toBe("WEBP");
+      expect(art.length).toBeLessThan(200_000);
     }
   });
 
@@ -42,7 +41,7 @@ describe("Tammy Journal source-backed article expansion", () => {
     const { container } = render(<BlogPage />);
     const title = screen.getByRole("heading", { level: 2, name: /Lodge your own BAS/ });
     expect(title).toBeTruthy();
-    expect(container.querySelector(".blog-feature-hero-art")?.getAttribute("src")).toBe("/assets/journal-self-lodge-bas.svg");
+    expect(container.querySelector(".blog-feature-hero-art")?.getAttribute("src")).toBe("/assets/journal-self-lodge-bas.webp");
     expect(container.querySelectorAll(".blog-archive-art").length).toBe(blogPosts.filter((post) => post.cover).length - 1);
     expect(screen.getByRole("link", { name: /Keep the evidence behind the entry/ })).toBeTruthy();
     expect(screen.getByRole("link", { name: /Make the bank and ledger agree/ })).toBeTruthy();
@@ -91,7 +90,7 @@ describe("Tammy Journal source-backed article expansion", () => {
     const llms = readFileSync("public/llms.txt","utf8");
     expect((rss.match(/<item>/g) ?? []).length).toBe(blogPosts.length);
     for (const item of latestPosts) {
-      const url = "https://tammy-accounting.castlemilk.chatgpt.site" + item.path;
+      const url = "https://tammy.tax" + item.path;
       expect(sitemap).toContain("<loc>" + url + "</loc>");
       expect(rss).toContain("<link>" + url + "</link>");
       expect(llms).toContain(url);

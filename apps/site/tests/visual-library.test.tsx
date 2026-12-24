@@ -87,6 +87,6 @@ describe("Tammy practical tools directory", () => {
     }
     const { container } = render(<BlogPage />);
     expect(container.querySelector(".blog-feature-hero-art")?.getAttribute("src"))
-      .toBe("/assets/journal-self-lodge-bas.svg");
+      .toBe("/assets/journal-self-lodge-bas.webp");
   });
 });

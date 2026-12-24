@@ -1,7 +1,7 @@
 import { formatAud, type InvoiceTotals } from "@tammy/invoices/model";
-import { Plus, Trash2 } from "lucide-react";
 import type { ReactNode } from "react";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { Plus, Trash2 } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import { SurfaceHeading } from "../../components/workspace-primitives";
 import type { EditorLine } from "./invoice-editor";

@@ -238,7 +238,7 @@ export function InvoiceTemplatePanel({
                 Company logo
                 <input
                   accept="image/png,image/jpeg"
-                  className="focus-ring min-h-11 w-full text-[13px] text-muted-foreground file:mr-3 file:rounded-xl file:border file:border-border file:bg-background file:px-3 file:py-3 file:text-[13px] file:text-foreground"
+                  className="focus-ring min-h-11 w-full text-[13px] text-muted-foreground file:mr-3 file:rounded-md file:border file:border-border file:bg-background file:px-3 file:py-3 file:text-[13px] file:text-foreground"
                   onChange={(event) => {
                     const file = event.target.files?.[0];
                     event.target.value = "";

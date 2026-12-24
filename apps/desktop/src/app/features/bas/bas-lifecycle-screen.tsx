@@ -44,10 +44,7 @@ export function BasLifecycleScreen({
           <span className="text-[12px] font-normal text-muted-foreground">
             Existing local GST workpapers, reports and purchase-source review
           </span>
-          <span
-            aria-hidden="true"
-            className="rounded-full border border-border px-3 py-1.5 text-[12px] font-medium group-open:hidden"
-          >
+          <span aria-hidden="true" className="tm-chip tm-chip-plain group-open:hidden">
             Open
           </span>
         </summary>

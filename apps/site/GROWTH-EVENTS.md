@@ -8,7 +8,7 @@ Status: implemented schema/attempt logic only. Issue [#33](https://github.com/ca
 
 Consent states are `allowed`, `denied` and `unknown`. Unknown/denied always prevent emission. An allowed state **alone is insufficient**: an explicit approved publisher callback must also exist. This is intentional while privacy notice, retention, provider, user controls and legal basis remain undecided.
 
-Event fields are exactly: `version`, `event`, `tool_id`, `page_key`, `outcome`, `consent_state`. Values come from fixed enums, not URLs or input values. Additional keys cause validation failure, including invoice number, customer name, ABN, financial amount, full referrer, error message, PDF bytes, file name and raw query text.
+Event fields are exactly: `version`, `event`, `tool_id`, `page_key`, `outcome`, `consent_state`. Values are read once, checked against frozen enums and returned as a frozen snapshot, not URLs or input values. Additional keys (including hidden or symbol keys) cause validation failure, including invoice number, customer name, ABN, financial amount, full referrer, error message, PDF bytes, file name and raw query text.
 
 ## Attempt semantics
 
@@ -16,7 +16,11 @@ Event fields are exactly: `version`, `event`, `tool_id`, `page_key`, `outcome`, 
 - `complete(tool)` marks a genuinely successful usable result once; cannot occur without `begin`.
 - `exportStarted` requires a begun attempt. `exportCompleted` requires an in-progress export. `exportFailed` records a typed failure without leaking an error string.
 - `resetAttempt` is an explicit new task boundary; no persistent/cross-device identity.
+- A reporter belongs to one consent period. Before it starts, unknown or denied consent blocks recording. Once active, any observed denial, unknown state or failed consent read clears all tools’ attempts and permanently retires that reporter, even on a duplicate callback.
+- On opt-out, call `reporter.revoke()` immediately, including when no tool action occurs. Bind pending callbacks to the original reporter. If consent returns, create a fresh reporter and start a new attempt; never redirect an old result into the new reporter. Polling alone cannot detect a change between actions.
 - This is a schema helper, **not** user instrumentation deployed to any production sink. Before connecting it, test the actual invoice renderer and document how to confirm export completion in the browser.
+
+Run the offline contract tests from the repository root with `pnpm --filter sites-project test tests/growth-events.test.ts`. The normal site suite includes them too.
 
 ## Before enabling real collection
 

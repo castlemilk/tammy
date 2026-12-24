@@ -36,8 +36,8 @@ The [public catalogue](apps/site/lib/tool-library.ts) contains twelve tools. Inp
 
 | Tool | Actual output and boundary | Primary repo reference |
 | --- | --- | --- |
-| Invoice generator | Local invoice PDF from validated details and simple taxable/GST-free lines. No automatic saved data, native Issue or customer delivery. | [Generator](apps/site/components/invoice-generator.tsx), [route limits](apps/site/app/tools/invoice-generator/page.tsx) |
-| Quote generator | Local PDF, print fallback, and explicit JSON draft export/import. JSON is not encrypted; no customer acceptance, quote-to-invoice conversion or posting. | [Generator](apps/site/components/quote-generator.tsx), [route limits](apps/site/app/tools/quote-generator/page.tsx) |
+| Invoice generator | Local invoice PDF from validated details and simple taxable/GST-free lines. An explicit review can copy business, customer and line items from a local quote JSON into an editable invoice. No automatic saved data, native Issue or customer delivery. | [Generator](apps/site/components/invoice-generator.tsx), [route limits](apps/site/app/tools/invoice-generator/page.tsx) |
+| Quote generator | Local PDF, print fallback, and explicit JSON draft export/import. JSON is not encrypted. A completed quote can prefill an editable invoice after explicit review. It does not record customer acceptance, issue an invoice or post anything. | [Generator](apps/site/components/quote-generator.tsx), [route limits](apps/site/app/tools/quote-generator/page.tsx) |
 | GST calculator | Add or extract standard 10% GST from an entered AUD amount. Does not decide tax treatment. | [Calculator](apps/site/components/gst-calculator.tsx) |
 | Simpler BAS workpaper | Illustrative G1/1A/1B figures from already classified inputs and quarterly reference dates. Does not verify eligibility, attribution, adjustments or other labels; not ready to lodge. | [Workpaper](apps/site/components/bas-workpaper.tsx) |
 | Sole trader tax checklist | Local printable preparation checklist. No personal-tax calculation, deduction assessment, transmission or lodgement. | [Checklist route](apps/site/app/tools/sole-trader-tax-checklist/page.tsx) |

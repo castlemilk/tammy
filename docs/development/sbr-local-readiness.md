@@ -46,6 +46,36 @@ mise exec -- task evidence:sbr
 
 `evidence:sbr` does not rerun the packaged journey. It accepts no input arguments and consumes only `.tmp/sbr-e2e/latest/result.json` when it is a mode-0600 `PASSED` record for the exact current Git revision. It writes a mode-0600 redacted bundle beside that result and rejects stale, malformed, insecure, or symlinked input.
 
+## Offline BAS service review (proposal, not access)
+
+The [BAS review fixture](../../test/fixtures/sbr/bas-review-v1.json) records the four proposed
+interaction IDs, service URIs and wire actions from [#74](https://github.com/castlemilk/tammy/issues/74).
+URIs are identifiers, not destinations. The unsigned example models a self-reporting business.
+Its two synthetic service IDs, dates, approval states and release names are test data, not an
+enrolment decision. The fixture cannot be installed as a registration manifest.
+
+Run both checks from a checkout with trusted parent directories on macOS (not under `/tmp`):
+
+```sh
+go test -count=1 ./services/core/internal/sbrprofile -run '^TestBASReviewFixture$'
+node --test --test-name-pattern='BAS proposal' scripts/sbr-registration-schema.test.mjs
+```
+
+At a fixed clock, Go and Node check the same canonical manifest digest and v1 readiness outcomes.
+**Readiness is not action authority.** PRE checks for at least one approved enrolment; POST checks
+all services *listed*. With only AS listed, neither detects the missing LDG prerequisite. A stale
+review or OSF still in review blocks both. No pre-conformance exception is assumed.
+
+The Node test separately checks the proposed action mapping. Each synthetic artefact is a compact
+UTF-8 JSON array of interaction ID, service ID, service URI, wire action, message pattern, taxonomy
+and release. Its SHA-256 is a test vector, **not** an official XSD digest or a signing format.
+Replacing Validate with Submit must fail even if those actions eventually share a request schema.
+
+Before any external test, resolve LDG authority and product scope, reconcile the registry with the
+issued AS release (including Validate and event-only responses), and pin effective dates, actual
+artefact hashes, declarations and transport requirements. The [October inventory](tax-specifications-inventory-2026-10-24.md)
+is historical evidence only. This review changes no trust gate, endpoint, helper or simulator.
+
 ## Scenario: review the external registration handoff
 
 ```sh

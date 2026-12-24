@@ -1,6 +1,6 @@
 import { useComposedRefs } from "@radix-ui/react-compose-refs";
-import { AlertCircle, CheckCircle2, FileSearch, LoaderCircle, Search, X } from "lucide-react";
 import { type ReactNode, type Ref, useRef } from "react";
+import { AlertCircle, CheckCircle2, LoaderCircle, Search, X } from "./icons";
 import { Button } from "./ui/button";
 import { ScreenHeading } from "./workspace-primitives";
 
@@ -50,19 +50,15 @@ export function WorkState({
 }) {
   return (
     <div
-      className="grid min-h-60 place-items-center px-5 py-10 text-center"
+      className="grid min-h-44 place-items-center px-5 py-8 text-center"
       role={loading ? "status" : undefined}
     >
       <div className="max-w-[360px]">
-        <span className="mx-auto grid size-12 place-items-center rounded-2xl bg-forest-soft text-forest">
-          {loading ? (
-            <LoaderCircle aria-hidden="true" className="size-5 animate-spin" />
-          ) : (
-            <FileSearch aria-hidden="true" className="size-5" />
-          )}
-        </span>
-        <h2 className="mt-4 font-serif text-[24px] leading-8">{title}</h2>
-        <p className="mt-2 text-[14px] leading-6 text-muted-foreground">{description}</p>
+        {loading ? (
+          <LoaderCircle aria-hidden="true" className="mx-auto mb-3 size-5 animate-spin" />
+        ) : null}
+        <h2 className="text-[16px] font-semibold leading-6">{title}</h2>
+        <p className="mt-1 text-[14px] leading-6 text-muted-foreground">{description}</p>
         {action ? <div className="mt-4">{action}</div> : null}
       </div>
     </div>
@@ -93,7 +89,7 @@ export function WorkSearch({
         />
         <span className="sr-only">{label}</span>
         <input
-          className="focus-ring h-11 w-full rounded-xl border border-border bg-surface pl-10 pr-3 text-[14px] [&::-webkit-search-cancel-button]:appearance-none"
+          className="focus-ring h-11 w-full rounded-md border border-[var(--border-control)] bg-surface pl-10 pr-3 text-[14px] [&::-webkit-search-cancel-button]:appearance-none"
           ref={ref}
           type="search"
           placeholder={label}
@@ -124,7 +120,6 @@ export function WorkFilters<T extends string>({
   options,
   value,
   onChange,
-  variant = "quiet",
 }: {
   readonly label: string;
   readonly options: readonly {
@@ -134,7 +129,6 @@ export function WorkFilters<T extends string>({
   }[];
   readonly value: T;
   readonly onChange: (value: T) => void;
-  readonly variant?: "quiet" | "solid";
 }) {
   return (
     <fieldset aria-label={label} className="flex min-w-0 flex-wrap gap-1">
@@ -144,14 +138,10 @@ export function WorkFilters<T extends string>({
           key={option.value}
           aria-pressed={value === option.value}
           onClick={() => onChange(option.value)}
-          className={`focus-ring flex min-h-11 items-center gap-2 rounded-xl px-3 text-[13px] font-semibold transition-colors ${variant === "solid" ? "border border-border" : ""} ${value === option.value ? (variant === "solid" ? "bg-primary text-primary-foreground" : "bg-forest-soft text-forest") : "text-muted-foreground hover:bg-muted"}`}
+          className={`focus-ring flex min-h-11 items-center gap-2 rounded-md px-3 text-[13px] font-semibold transition-colors ${value === option.value ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}
         >
           {option.label}
-          <span
-            className={`rounded-md px-1.5 py-0.5 text-[12px] tabular-nums ${variant === "solid" && value === option.value ? "bg-transparent" : "bg-surface"}`}
-          >
-            {option.count}
-          </span>
+          <span className="text-[12px] font-medium tabular-nums">{option.count}</span>
         </button>
       ))}
     </fieldset>

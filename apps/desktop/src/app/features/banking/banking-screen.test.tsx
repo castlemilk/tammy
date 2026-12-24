@@ -332,7 +332,7 @@ it("keeps a confirmed import separate from refresh failure and blocks another wr
   });
   const user = userEvent.setup();
   render(<BankingScreen api={testFixture.conveyor.banking} workspace={workspace} />);
-  await screen.findByText("A calm start to reconciliation");
+  await screen.findByText("No statement lines yet");
   await user.click(screen.getByRole("button", { name: "Import statement" }));
   const form = screen.getByRole("form", { name: "Statement import" });
   expect((screen.getByLabelText("Opening balance · AUD") as HTMLInputElement).value).toBe("");
