@@ -1,7 +1,10 @@
-import { cleanup } from "@testing-library/react";
+import { cleanup, configure } from "@testing-library/react";
 import { afterEach } from "vitest";
 import { CONVEYOR_MANIFEST } from "../../shared/conveyor-contract";
 import { activeConveyorFixtureProcedures, resetActiveConveyorFixture } from "./conveyor-fixtures";
+
+// findBy* and waitFor give up after one second by default, which a busy machine can miss.
+configure({ asyncUtilTimeout: 10_000 });
 
 if (typeof window !== "undefined")
   Object.defineProperty(window, "conveyor", {

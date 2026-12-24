@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import {
   chmodSync,
+  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -15,7 +16,7 @@ import {
 } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import test from "node:test";
+import test, { after } from "node:test";
 import { VERCEL_PROJECT_ID, vercelEvidenceFromDeploymentRecord } from "./check-public-site.mjs";
 import {
   assertCloudflareConfig,
@@ -80,13 +81,44 @@ function commit(root) {
   return git(root, "rev-parse", "HEAD");
 }
 
-function fixture(t) {
-  const base = realpathSync(mkdtempSync(path.join(tmpdir(), "tammy-release-test-")));
-  t.after(() => rmSync(base, { recursive: true, force: true }));
+const temporary = () => realpathSync(mkdtempSync(path.join(tmpdir(), "tammy-release-test-")));
+const remove = (base) => rmSync(base, { recursive: true, force: true });
+
+// Committing the fixture and exporting it are the slow parts, and are the same every time.
+// Do each once, and give every test its own copy to change.
+const templates = new Map();
+after(() => {
+  for (const { base } of templates.values()) remove(base);
+});
+function copyOf(t, name, create) {
+  if (!templates.has(name)) {
+    const base = temporary();
+    templates.set(name, { base, facts: create(base) });
+  }
+  const template = templates.get(name);
+  const base = temporary();
+  t.after(() => remove(base));
+  cpSync(template.base, base, { recursive: true });
+  return {
+    base,
+    root: path.join(base, "github"),
+    snapshot: path.join(base, "snapshot"),
+    ...structuredClone(template.facts),
+  };
+}
+
+const fixture = (t) => copyOf(t, "source", createSource);
+const prepared = (t, target = "sites") =>
+  copyOf(t, target, (base) => {
+    const facts = createSource(base);
+    const provenance = prepare(path.join(base, "github"), path.join(base, "snapshot"), target);
+    return { ...facts, provenance };
+  });
+
+function createSource(base) {
   const root = path.join(base, "github");
-  const snapshot = path.join(base, "snapshot");
   mkdirSync(root);
-  git(root, "init", "--initial-branch=master");
+  git(root, "init", "--initial-branch=master", "--template=");
   const rootPackage = {
     name: "tammy",
     private: true,
@@ -123,14 +155,7 @@ function fixture(t) {
   write(root, "scripts/site-release.mjs", "// Fixture release script\n");
   write(root, "scripts/site-release.test.mjs", "// Fixture release tests\n");
   write(root, "apps/desktop/unrelated.ts", "This unrelated app must not be exported.\n");
-  const commitSha = commit(root);
-  return { base, root, snapshot, commitSha, rootPackage };
-}
-
-function prepared(t, target = "sites") {
-  const state = fixture(t);
-  state.provenance = prepare(state.root, state.snapshot, target);
-  return state;
+  return { commitSha: commit(root), rootPackage };
 }
 
 function workerFixture(root, target = "sites") {

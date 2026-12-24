@@ -51,8 +51,6 @@ jobs:
           pnpm web:typecheck
           pnpm web:build
           pnpm web:test
-      - name: Check native lifecycle regressions
-        run: go test -tags=tammy_sqlcipher ./services/core/internal/app
       - name: Install browser
         run: pnpm --dir apps/web exec playwright install chromium
       - name: Exercise accounting through the browser
@@ -65,5 +63,94 @@ jobs:
           path: |
             apps/web/test-results/**
             apps/web/playwright-report/**
+          if-no-files-found: warn
+          retention-days: 14
+
+  accounting-core:
+    name: Accounting core on its real encrypted database (${{ matrix.part }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Posting 1,000 purchases takes over ten minutes by itself, so it has its own machine.
+        include:
+          - part: 1,000 purchases
+            tests: ./services/core/internal/purchases -run Accepts1000ModernRoots
+          - part: purchases, BAS and invoices
+            tests: >-
+              ./services/core/internal/purchases ./services/core/internal/baspreparation
+              ./services/core/internal/invoices -skip Accepts1000ModernRoots
+          - part: everything else
+    runs-on: macos-15
+    timeout-minutes: 45
+    env:
+      # The core deliberately rejects symlinked path components.
+      TMPDIR: /private/tmp
+    steps:
+      - name: Check out source
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 26.13.1
+          package-manager-cache: false
+      - name: Set up pinned Go
+        uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
+        with:
+          go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
+      - name: Install pinned dependencies
+        run: |
+          npm install --global corepack@0.36.0
+          corepack enable pnpm
+          corepack prepare pnpm@11.15.0 --activate
+          pnpm install --frozen-lockfile
+      - name: Build real SQLCipher accounting core
+        run: pnpm core:build
+      - name: Test the accounting core
+        env:
+          TESTS: ${{ matrix.tests }}
+        # Without this tag the purchase, GST, BAS and invoice tests aren't even compiled. The macOS
+        # foundation job covers storage/sqlcipher; the two SBR packages need the signed helper.
+        run: |
+          if [ -z "$TESTS" ]; then
+            TESTS=$(go list ./services/core/... | grep -vE '/(sbrhelper|sbrprofile|purchases|baspreparation|invoices)$')
+          fi
+          # Splitting $TESTS into words is the point.
+          # shellcheck disable=SC2086
+          go test -timeout 30m -tags=tammy_sqlcipher $TESTS
+
+  site-narrow:
+    name: Public site at phone width
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@93cb6efe18208431cddfb8368fd83d5badbf9bfd
+        with:
+          persist-credentials: false
+      - name: Set up pinned Node.js
+        uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
+        with:
+          node-version: 26.13.1
+          package-manager-cache: false
+      - name: Install pinned dependencies
+        run: |
+          npm install --global corepack@0.36.0
+          corepack enable pnpm
+          corepack prepare pnpm@11.15.0 --activate
+          pnpm install --frozen-lockfile
+      - name: Install browser
+        run: pnpm --dir apps/web exec playwright install --with-deps chromium
+      - name: Open every public page at 320, 360, 390 and 500 px
+        run: pnpm --dir apps/web site:narrow
+      - name: Retain failure evidence
+        if: failure()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: site-narrow-failure-evidence
+          path: apps/web/test-results/**
           if-no-files-found: warn
           retention-days: 14

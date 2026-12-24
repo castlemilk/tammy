@@ -1516,6 +1516,7 @@ test("local Task front door preserves the safe development contract", async () =
   assert.deepEqual(shellCommands(ciTasks.linux), [
     ...ciBaseCommands,
     "go test -race ./services/core/...",
+    "pnpm --filter @tammy/connect-client --filter @tammy/local-api --filter @tammy/reporting test",
     "command -v xvfb-run",
     "xvfb-run -a pnpm desktop:test",
     "pnpm desktop:typecheck",

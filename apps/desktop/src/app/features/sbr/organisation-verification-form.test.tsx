@@ -9,7 +9,7 @@ import {
   RecordEntityVerificationResponseSchema,
   VerificationSourceMethod,
 } from "@tammy/connect-client/tammy/v1/organisation_pb.js";
-import { act, screen } from "@testing-library/react";
+import { act, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { StrictMode } from "react";
 import { expect, it, vi } from "vitest";
@@ -137,6 +137,8 @@ it("synchronously prevents duplicate verification submits", async () => {
     new File([new Uint8Array([1])], "evidence.pdf", { type: "application/pdf" }),
   );
   await user.dblClick(screen.getByRole("button", { name: "Record verification" }));
+  // The command follows an asynchronous read and digest of the evidence.
+  await waitFor(() => expect(recordEntityVerification).toHaveBeenCalled());
   expect(recordEntityVerification).toHaveBeenCalledOnce();
 });
 

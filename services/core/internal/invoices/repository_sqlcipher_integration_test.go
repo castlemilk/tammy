@@ -8,9 +8,9 @@ import (
 	tammyv1 "github.com/tammyapp/tammy/services/core/internal/gen/tammy/v1"
 	"github.com/tammyapp/tammy/services/core/internal/organisations"
 	"github.com/tammyapp/tammy/services/core/internal/storage/sqlcipher"
+	"github.com/tammyapp/tammy/services/core/internal/testkit"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
-	"path/filepath"
 	"testing"
 	"time"
 )
@@ -23,16 +23,7 @@ const sourceID = "018f0000-0000-7000-8000-000000000040"
 func invoiceDB(t *testing.T) *sqlcipher.Database {
 	t.Helper()
 	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "workspace.db")
-	key := make([]byte, 32)
-	if _, err := sqlcipher.MigrateWorkspace(ctx, path, key, 12); err != nil {
-		t.Fatal(err)
-	}
-	db, err := sqlcipher.Open(ctx, path, key)
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { _ = db.Close() })
+	db := testkit.NewEncryptedWorkspaceAtVersion(t, 12).Database
 	if _, err := db.ExecContext(ctx, `INSERT INTO users(id,email,display_name,status,created_at,updated_at) VALUES (?, 'owner@example.test','Owner','ACTIVE','2026-09-30','2026-09-30')`, userID); err != nil {
 		t.Fatal(err)
 	}

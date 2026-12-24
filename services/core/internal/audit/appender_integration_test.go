@@ -9,13 +9,13 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"sync"
 	"testing"
 	"time"
 
 	tammyv1 "github.com/tammyapp/tammy/services/core/internal/gen/tammy/v1"
 	"github.com/tammyapp/tammy/services/core/internal/storage/sqlcipher"
+	"github.com/tammyapp/tammy/services/core/internal/testkit"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 )
@@ -53,18 +53,7 @@ func (*failingMirrorStore) CompareAndSwap(context.Context, *tammyv1.AuditMirrorB
 
 func newEncryptedAuditDatabase(t *testing.T) *sqlcipher.Database {
 	t.Helper()
-	ctx := context.Background()
-	path := filepath.Join(t.TempDir(), "audit.db")
-	key := bytes.Repeat([]byte{0x41}, sqlcipher.KeySize)
-	if _, err := sqlcipher.MigrateWorkspace(ctx, path, key, 3); err != nil {
-		t.Fatalf("migrate audit database: %v", err)
-	}
-	database, err := sqlcipher.Open(ctx, path, key)
-	if err != nil {
-		t.Fatalf("open audit database: %v", err)
-	}
-	t.Cleanup(func() { _ = database.Close() })
-	return database
+	return testkit.NewEncryptedWorkspaceAtVersion(t, 3).Database
 }
 
 func TestAuditChainHeaderRejectsDirectSQLTampering(t *testing.T) {

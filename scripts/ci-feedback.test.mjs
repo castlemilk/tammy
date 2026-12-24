@@ -17,7 +17,7 @@ import YAML from "yaml";
 
 for (const [file, count] of [
   ["foundation-ci", 3],
-  ["web-ci", 1],
+  ["web-ci", 2],
 ]) {
   test(`${file} validates PRs once, preserves master and manual gates, and keys Go by the service modules`, () => {
     const url = new URL(`../.github/workflows/${file}.yml`, import.meta.url);

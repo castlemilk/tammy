@@ -133,6 +133,25 @@ function safeSourcePath(name) {
   )
     fail(`Unexpected generated or sensitive source path: ${name}`);
 }
+/** Read every blob through one Git process; one process per file took longer than the export. */
+function readBlobs(root, oids) {
+  const blobs = new Map(oids.map((oid) => [oid, null]));
+  const batch = execFileSync("git", ["cat-file", "--batch"], {
+    cwd: root,
+    input: [...blobs.keys(), ""].join("\n"),
+    maxBuffer: 1024 * 1024 * 1024,
+  });
+  let offset = 0;
+  for (const oid of blobs.keys()) {
+    const end = batch.indexOf("\n", offset);
+    const match = /^([a-f0-9]+) blob ([0-9]+)$/.exec(batch.toString("latin1", offset, end));
+    if (match?.[1] !== oid) fail(`Git could not read a source blob: ${oid}`);
+    offset = end + 1 + Number(match[2]);
+    blobs.set(oid, batch.subarray(end + 1, offset));
+    offset += 1;
+  }
+  return blobs;
+}
 export function prepare(root, output, target = "sites") {
   if (!TARGETS.includes(target)) fail("Unknown release target.");
   root = realpathSync(root);
@@ -158,12 +177,13 @@ export function prepare(root, output, target = "sites") {
   );
   assertHosting(hosting);
   const out = newOutput(root, output);
+  const blobs = readBlobs(
+    root,
+    entries.map((entry) => entry.oid),
+  );
   const original = [];
   for (const entry of entries) {
-    const contents = execFileSync("git", ["cat-file", "blob", entry.oid], {
-      cwd: root,
-      maxBuffer: 32 * 1024 * 1024,
-    });
+    const contents = blobs.get(entry.oid);
     mkdirSync(path.dirname(path.join(out, entry.path)), { recursive: true });
     writeFileSync(path.join(out, entry.path), contents);
     chmodSync(path.join(out, entry.path), entry.mode === "100755" ? 0o755 : 0o644);

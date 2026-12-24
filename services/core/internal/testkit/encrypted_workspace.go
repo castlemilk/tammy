@@ -5,7 +5,9 @@ package testkit
 
 import (
 	"context"
+	"os"
 	"path/filepath"
+	"sync"
 	"testing"
 
 	"github.com/tammyapp/tammy/services/core/internal/storage/sqlcipher"
@@ -31,8 +33,8 @@ func NewEncryptedWorkspaceAtVersion(t testing.TB, version uint32) *EncryptedWork
 	for index := range key {
 		key[index] = byte(index + 1)
 	}
-	if _, err := sqlcipher.MigrateWorkspace(context.Background(), path, key, version); err != nil {
-		t.Fatalf("migrate encrypted workspace: %v", err)
+	if err := os.WriteFile(path, migratedWorkspace(t, key, version), 0o600); err != nil {
+		t.Fatalf("copy migrated workspace: %v", err)
 	}
 	database, err := sqlcipher.Open(context.Background(), path, key)
 	if err != nil {
@@ -46,4 +48,33 @@ func NewEncryptedWorkspaceAtVersion(t testing.TB, version uint32) *EncryptedWork
 		}
 	})
 	return workspace
+}
+
+var migratedWorkspaces = struct {
+	sync.Mutex
+	files map[uint32][]byte
+}{files: map[uint32][]byte{}}
+
+// migratedWorkspace returns the encrypted file that the real migrations produce.
+// Every test gets its own copy, so each version is migrated only once per package.
+func migratedWorkspace(t testing.TB, key []byte, version uint32) []byte {
+	t.Helper()
+	migratedWorkspaces.Lock()
+	defer migratedWorkspaces.Unlock()
+	if file, ok := migratedWorkspaces.files[version]; ok {
+		return file
+	}
+	path := filepath.Join(t.TempDir(), "workspace.db")
+	if _, err := sqlcipher.MigrateWorkspace(context.Background(), path, key, version); err != nil {
+		t.Fatalf("migrate encrypted workspace: %v", err)
+	}
+	if log, err := os.Stat(path + "-wal"); err == nil && log.Size() > 0 {
+		t.Fatal("migrated workspace still has changes outside its main file")
+	}
+	file, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read migrated workspace: %v", err)
+	}
+	migratedWorkspaces.files[version] = file
+	return file
 }

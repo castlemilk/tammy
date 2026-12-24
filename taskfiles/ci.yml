@@ -22,6 +22,7 @@ tasks:
       - pnpm check:toolchain
       - node scripts/check-clean-tree.mjs
       - go test -race ./services/core/...
+      - pnpm --filter @tammy/connect-client --filter @tammy/local-api --filter @tammy/reporting test
       - command -v xvfb-run
       - xvfb-run -a pnpm desktop:test
       - pnpm desktop:typecheck
