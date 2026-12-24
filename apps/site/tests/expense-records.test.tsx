@@ -97,7 +97,7 @@ describe("Local-only expense records, not taxable deductions", () => {
 describe("Expense tool presentation and discovery", () => {
   it("adds a source-record row and updates totals without signing in", () => {
     const {container}=render(<ExpensePage />);
-    expect(screen.getByRole("heading",{level:1}).textContent).toContain("spent");
+    expect(screen.getByRole("heading",{level:1}).textContent).toBe("Receipt and expense organiser");
     expect(screen.getByRole("heading",{name:"No expenses recorded yet"})).toBeTruthy();
     expect(screen.getByRole("button",{name:"Export CSV"})).toHaveProperty("disabled",true);
     fireEvent.change(screen.getByLabelText("Transaction date *"),{target:{value:"2026-11-05"}});
@@ -129,7 +129,7 @@ describe("Expense tool presentation and discovery", () => {
     expect(metadata.alternates).toEqual({canonical:"/tools/expense-organiser"});
     expect(publicTools.find(t=>t.href==="/tools/expense-organiser")?.category).toBe("bookkeeping");
     expect(matchTools("receipt","bookkeeping").map(t=>t.href)).toEqual(["/tools/expense-organiser"]);
-    const origin="https://tammy-accounting.castlemilk.chatgpt.site";
+    const origin="https://tammy.tax";
     expect(readFileSync("public/sitemap.xml","utf8")).toContain(origin+"/tools/expense-organiser</loc>");
     expect(readFileSync("public/llms.txt","utf8")).toContain(origin+"/tools/expense-organiser");
   });

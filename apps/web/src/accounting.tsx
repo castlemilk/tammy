@@ -1,7 +1,7 @@
-import { Plus } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { ApiError, api, type JournalInput } from "./api";
-import { amountInput, formatAmount, parseAmount, sumAmounts } from "./money";
+import { Plus } from "./icons";
+import { amountInput, formatAmount, ledgerAmount, parseAmount, sumAmounts } from "./money";
 import { AppLink } from "./shell";
 import type { ListPage } from "./types";
 import { useCommandKey } from "./use-command-key";
@@ -56,17 +56,19 @@ export function ChartScreen() {
           <h1>Chart of accounts</h1>
           <p>Accounts used to organise your books</p>
         </div>
-        <button
-          className="button primary"
-          onClick={() => {
-            setAdding(!adding);
-            setError(undefined);
-          }}
-          type="button"
-        >
-          <Plus aria-hidden="true" />
-          Add account
-        </button>
+        {adding ? null : (
+          <button
+            className="button primary"
+            onClick={() => {
+              setAdding(true);
+              setError(undefined);
+            }}
+            type="button"
+          >
+            <Plus aria-hidden="true" />
+            Add account
+          </button>
+        )}
       </div>
       {adding ? (
         <section className="panel form-panel">
@@ -245,17 +247,19 @@ export function JournalsScreen({
           <h1>Journals</h1>
           <p>Balanced entries and the accounts behind them</p>
         </div>
-        <button
-          className="button primary"
-          onClick={() => {
-            setAdding(!adding);
-            setError(undefined);
-          }}
-          type="button"
-        >
-          <Plus aria-hidden="true" />
-          {pending ? "Resume journal" : "New journal"}
-        </button>
+        {adding ? null : (
+          <button
+            className="button primary"
+            onClick={() => {
+              setAdding(true);
+              setError(undefined);
+            }}
+            type="button"
+          >
+            <Plus aria-hidden="true" />
+            {pending ? "Resume journal" : "New journal"}
+          </button>
+        )}
       </div>
       {pending ? (
         <p className="notice" role="status">
@@ -393,7 +397,7 @@ export function JournalsScreen({
                     <th>Description</th>
                     <th>Status</th>
                     <th className="numeric">Debit (AUD)</th>
-                    <th className="numeric">Credit (AUD)</th>
+                    <th className="numeric optional-col">Credit (AUD)</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -409,11 +413,17 @@ export function JournalsScreen({
                           {entry.description || "Journal entry"}
                         </button>
                       </td>
-                      <td className="capitalize">{entry.state}</td>
+                      <td>
+                        <span
+                          className={`status capitalize ${entry.state === "posted" ? "ready" : ""}`}
+                        >
+                          {entry.state}
+                        </span>
+                      </td>
                       <td className="numeric">
                         {formatAmount(sumAmounts(entry.lines.map((line) => line.debitMinor)))}
                       </td>
-                      <td className="numeric">
+                      <td className="numeric optional-col">
                         {formatAmount(sumAmounts(entry.lines.map((line) => line.creditMinor)))}
                       </td>
                     </tr>
@@ -457,8 +467,8 @@ export function JournalsScreen({
                       {line.accountCode} {line.accountName}
                     </td>
                     <td>{line.description || "—"}</td>
-                    <td className="numeric">{formatAmount(line.debitMinor)}</td>
-                    <td className="numeric">{formatAmount(line.creditMinor)}</td>
+                    <td className="numeric">{ledgerAmount(line.debitMinor)}</td>
+                    <td className="numeric">{ledgerAmount(line.creditMinor)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -539,8 +549,8 @@ export function TrialBalanceScreen() {
                   <tr key={`${line.accountId}-${line.accountCode}`}>
                     <td>{line.accountCode}</td>
                     <td className="strong">{line.accountName}</td>
-                    <td className="numeric">{formatAmount(line.debitMinor)}</td>
-                    <td className="numeric">{formatAmount(line.creditMinor)}</td>
+                    <td className="numeric">{ledgerAmount(line.debitMinor)}</td>
+                    <td className="numeric">{ledgerAmount(line.creditMinor)}</td>
                   </tr>
                 ))}
                 <tr className="total-row">

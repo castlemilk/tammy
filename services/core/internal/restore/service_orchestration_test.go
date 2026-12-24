@@ -269,12 +269,13 @@ func TestRestoreServiceSuccessOrchestrationOrder(t *testing.T) {
 	operationID := "018f0000-0000-7000-8000-000000000099"
 	seed := sha256.Sum256([]byte("restore orchestration signing key"))
 	privateKey := ed25519.NewKeyFromSeed(seed[:])
+	objects, headerHash := restoreFixtureMembers([]byte("verified staged database"))
 	input := backup.ArchiveInput{WorkspaceID: workspaceID, SchemaVersion: 3, AppVersion: "0.1.0",
 		AuditGeneration: 2, AuditSequence: 7, AuditHead: bytes.Repeat([]byte{0x42}, sha256.Size),
 		AuditRoot: bytes.Repeat([]byte{0x43}, sha256.Size), SigningKeyID: "018f0000-0000-7000-8000-000000000002",
-		SigningKeyEpoch: 1, WorkspaceHeaderHash: bytes.Repeat([]byte{0x44}, sha256.Size),
+		SigningKeyEpoch: 1, WorkspaceHeaderHash: headerHash,
 		MigrationManifestHash: bytes.Repeat([]byte{0x45}, sha256.Size),
-		Objects:               []backup.Object{{Path: "database/workspace.db", Provider: "workspace", ProviderVersion: 1, Bytes: []byte("verified staged database")}}}
+		Objects:               objects}
 	passphrase := []byte("correct horse battery staple")
 	archive, err := backup.Seal(input, passphrase, privateKey, bytes.NewReader(bytes.Repeat([]byte{0x7b}, 128)))
 	if err != nil {
@@ -321,13 +322,13 @@ func TestRestoreServiceFailureBoundaryMatrix(t *testing.T) {
 	operationID := "018f0000-0000-7000-8000-000000000099"
 	seed := sha256.Sum256([]byte("restore failure matrix signing key"))
 	privateKey := ed25519.NewKeyFromSeed(seed[:])
+	objects, headerHash := restoreFixtureMembers([]byte("verified staged database"))
 	input := backup.ArchiveInput{WorkspaceID: workspaceID, SchemaVersion: 3, AppVersion: "0.1.0",
 		AuditGeneration: 2, AuditSequence: 7, AuditHead: bytes.Repeat([]byte{0x42}, sha256.Size),
 		AuditRoot: bytes.Repeat([]byte{0x43}, sha256.Size), SigningKeyID: "018f0000-0000-7000-8000-000000000002",
-		SigningKeyEpoch: 1, WorkspaceHeaderHash: bytes.Repeat([]byte{0x44}, sha256.Size),
+		SigningKeyEpoch: 1, WorkspaceHeaderHash: headerHash,
 		MigrationManifestHash: bytes.Repeat([]byte{0x45}, sha256.Size),
-		Objects: []backup.Object{{Path: "database/workspace.db", Provider: "workspace", ProviderVersion: 1,
-			Bytes: []byte("verified staged database")}}}
+		Objects:               objects}
 	passphrase := []byte("correct horse battery staple")
 	archive, err := backup.Seal(input, passphrase, privateKey, bytes.NewReader(bytes.Repeat([]byte{0x7c}, 128)))
 	if err != nil {

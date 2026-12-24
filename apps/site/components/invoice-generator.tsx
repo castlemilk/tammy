@@ -1,9 +1,11 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import type { InvoiceDraftData, InvoiceTaxTreatment } from "@tammy/invoices/model";
 import { calculateInvoice, formatAud, validateAbn, validateInvoiceDraft, validateInvoiceForIssue } from "@tammy/invoices/model";
-import { parseAudCents, parseQuantityMilli } from "../lib/tools/calculations";
+import { australianShortDate, parseAudCents, parseQuantityMilli } from "../lib/tools/calculations";
+import { missingDetails, plainDocumentError, previewTotals } from "../lib/tools/document-errors";
+import { QuoteInvoiceImport, type InvoiceSource } from "./quote-invoice-import";
 import { useBrowserReady } from "./use-browser-ready";
 
 type EditableLine = {
@@ -40,6 +42,7 @@ export function InvoiceGenerator() {
   const [customerName, setCustomerName] = useState("");
   const [customerAddress, setCustomerAddress] = useState("");
   const [customerAbn, setCustomerAbn] = useState("");
+  const invoiceNumberInput = useRef<HTMLInputElement>(null);
   const [number, setNumber] = useState("INV-001");
   const [issueDate, setIssueDate] = useState("");
   const [dueDate, setDueDate] = useState("");
@@ -73,6 +76,8 @@ export function InvoiceGenerator() {
     }
   }, [number, issueDate, dueDate, customerName, customerAddress, customerAbn, sellerAddress, gstRegistered, notes, paymentInstructions, lines]);
 
+  const preview = useMemo(() => previewTotals(lines, gstRegistered), [lines, gstRegistered]);
+
   const updateLine = (id: number, patch: Partial<EditableLine>) => {
     setLines(rows => rows.map(row => row.id === id ? { ...row, ...patch } : row));
     setPdfMessage("");
@@ -85,9 +90,41 @@ export function InvoiceGenerator() {
     }]);
   };
 
+  function copyQuote(source: InvoiceSource) {
+    setSellerName(source.sellerName);
+    setSellerAbn(source.sellerAbn);
+    setSellerAddress(source.sellerAddress);
+    setCustomerName(source.customerName);
+    setCustomerAddress(source.customerAddress);
+    setGstRegistered(source.gstRegistered);
+    setLines(source.lines.map((line, index) => ({
+      id: index + 1, description: line.description, quantity: line.quantity,
+      price: line.unitPrice, treatment: line.treatment,
+    })));
+    // Neither quote validity nor a previous customer's payment details belong on a new invoice.
+    setNumber("");
+    setIssueDate("");
+    setDueDate("");
+    setCustomerAbn("");
+    setNotes("");
+    setPaymentInstructions("");
+    setPdfStatus("idle");
+    setPdfMessage("");
+    invoiceNumberInput.current?.focus();
+  }
+
   async function downloadPdf() {
     setPdfMessage("");
     try {
+      const missing = missingDetails([
+        ["your business name", sellerName], ["your ABN", sellerAbn], ["your business address", sellerAddress],
+        ["the customer name", customerName], ["the customer address", customerAddress],
+        ["the invoice number", number], ["the issue date", issueDate], ["the due date", dueDate],
+        ...lines.map((line, index): [string, string] => [
+          lines.length === 1 ? "an item description" : `a description for item ${index + 1}`, line.description,
+        ]),
+      ]);
+      if (missing) throw new Error(missing);
       if (!compiled.draft) throw new Error(compiled.error || "Complete the line items first.");
       const normalizedAbn = validateAbn(sellerAbn, "seller ABN", true);
       if (!sellerName.trim()) throw new Error("Enter your business name.");
@@ -119,7 +156,7 @@ export function InvoiceGenerator() {
       setPdfMessage("Your PDF has been generated locally. It was not saved to Tammy or sent to your customer.");
     } catch (error) {
       setPdfStatus("idle");
-      setPdfMessage(error instanceof Error ? error.message : "Unable to generate the invoice PDF.");
+      setPdfMessage(error instanceof Error ? plainDocumentError(error.message) : "Unable to generate the invoice PDF.");
     }
   }
 
@@ -127,6 +164,7 @@ export function InvoiceGenerator() {
     <fieldset className="tools-invoice-form tools-document-fields" disabled={!ready} aria-busy={!ready} aria-labelledby="invoice-editor-heading">
       <div className="tools-form-heading"><div><h2 id="invoice-editor-heading">Invoice details</h2></div><span className="tools-local-indicator">{ready ? "On-device only" : "Preparing form…"}</span></div>
       <noscript><p className="tools-help">Enable JavaScript to prepare and download an invoice in your browser.</p></noscript>
+      <QuoteInvoiceImport disabled={pdfStatus === "generating"} onConfirm={copyQuote} />
       <fieldset className="tools-form-section"><legend>From</legend>
         <div className="tools-form-two">
           <label className="tools-field"><span>Business name *</span><input value={sellerName} maxLength={256} onChange={e => setSellerName(e.target.value)} placeholder="Your business name" /></label>
@@ -146,7 +184,7 @@ export function InvoiceGenerator() {
 
       <fieldset className="tools-form-section"><legend>Invoice</legend>
         <div className="tools-form-three">
-          <label className="tools-field"><span>Invoice number *</span><input maxLength={40} value={number} onChange={e => setNumber(e.target.value)} /></label>
+          <label className="tools-field"><span>Invoice number *</span><input ref={invoiceNumberInput} maxLength={40} value={number} onChange={e => setNumber(e.target.value)} /></label>
           <label className="tools-field"><span>Issue date *</span><input type="date" value={issueDate} onChange={e => setIssueDate(e.target.value)} /><button className="tools-plain-action" type="button" onClick={() => setIssueDate(todayLocalIso())}>Use today</button></label>
           <label className="tools-field"><span>Due date *</span><input type="date" value={dueDate} min={issueDate || undefined} onChange={e => setDueDate(e.target.value)} /></label>
         </div>
@@ -171,9 +209,10 @@ export function InvoiceGenerator() {
       </fieldset>
 
       <div className="tools-form-actions">
-        <button type="button" className="tools-download" onClick={() => void downloadPdf()} disabled={pdfStatus === "generating"}>{pdfStatus === "generating" ? "Generating PDF..." : "Download invoice PDF"}</button>
-        {compiled.error && <output className="tools-error">{compiled.error}</output>}
-        {pdfMessage && <output className={pdfStatus === "ready" ? "tools-success" : "tools-error"}>{pdfMessage}</output>}
+        <button type="button" className="tools-download" onClick={() => void downloadPdf()} disabled={pdfStatus === "generating"} aria-busy={pdfStatus === "generating" || undefined}>{pdfStatus === "generating" ? "Generating PDF…" : "Download invoice PDF"}</button>
+        {pdfMessage && (pdfStatus === "ready"
+          ? <output className="tools-success">{pdfMessage}</output>
+          : <p className="tools-error" role="alert">{pdfMessage}</p>)}
         <p className="tools-help">No login, no upload, no saved data. A PDF is created only after you supply valid invoice details. You are responsible for sending it to the customer.</p>
       </div>
     </fieldset>
@@ -181,21 +220,21 @@ export function InvoiceGenerator() {
     <aside className="tools-invoice-preview" aria-label="Live invoice preview">
       <div className="tools-preview-toolbar"><span>Live document preview</span><span>Australian dollars</span></div>
       <article className="tools-invoice-paper">
-        <div className="tools-paper-heading"><div><span className="tools-paper-mark" aria-hidden="true" /><strong>{sellerName || "Your business"}</strong></div><h2>{gstRegistered ? "Tax invoice" : "Invoice"}</h2></div>
+        <div className="tools-paper-heading"><div><strong>{sellerName || "Your business"}</strong></div><h2>{gstRegistered ? "Tax invoice" : "Invoice"}</h2></div>
         <dl className="tools-invoice-metadata">
           <div><dt>Number</dt><dd>{number || "Not set"}</dd></div>
-          <div><dt>Issued</dt><dd>{issueDate || "Not set"}</dd></div>
-          <div><dt>Due</dt><dd>{dueDate || "Not set"}</dd></div>
+          <div><dt>Issued</dt><dd>{issueDate ? australianShortDate(issueDate) : "Not set"}</dd></div>
+          <div><dt>Due</dt><dd>{dueDate ? australianShortDate(dueDate) : "Not set"}</dd></div>
         </dl>
         <div className="tools-paper-parties"><div><span>From</span><strong>{sellerName || "Business name"}</strong><p>{sellerAddress || "Business address"}</p><small>{sellerAbn ? `ABN ${formatAbn(sellerAbn)}` : "ABN required for PDF"}</small></div><div><span>Billed to</span><strong>{customerName || "Customer name"}</strong><p>{customerAddress || "Customer address"}</p>{customerAbn && <small>ABN {formatAbn(customerAbn)}</small>}</div></div>
         <p className="tools-paper-scroll-hint" id="invoice-scroll-hint">Scroll the line items to see GST and totals.</p>
         {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
         <section className="tools-paper-table-scroll" aria-label="Invoice line items" aria-describedby="invoice-scroll-hint" tabIndex={0}>
         <table className="tools-paper-items"><thead><tr><th scope="col">Description</th><th scope="col">Qty</th><th scope="col">Unit ex GST</th><th scope="col">GST</th><th scope="col">Total</th></tr></thead><tbody>
-          {lines.map((row, index) => <tr key={row.id}><td>{row.description || "Item description"}</td><td>{row.quantity}</td><td>{compiled.draft?.lines[index] ? formatAud(compiled.draft.lines[index].unitPriceMinor) : "–"}</td><td>{compiled.totals && compiled.totals.lines[index] ? formatAud(compiled.totals.lines[index].gstMinor) : "–"}</td><td>{compiled.totals && compiled.totals.lines[index] ? formatAud(compiled.totals.lines[index].totalMinor) : "–"}</td></tr>)}
+          {lines.map((row, index) => <tr key={row.id}><td>{row.description || "Item description"}</td><td>{row.quantity}</td><td>{preview ? formatAud(preview.unitPrices[index] ?? 0) : "–"}</td><td>{preview?.totals.lines[index] ? formatAud(preview.totals.lines[index].gstMinor) : "–"}</td><td>{preview?.totals.lines[index] ? formatAud(preview.totals.lines[index].totalMinor) : "–"}</td></tr>)}
         </tbody></table>
         </section>
-        <dl className="tools-paper-totals"><div><dt>Subtotal (ex GST)</dt><dd>{compiled.totals ? formatAud(compiled.totals.subtotalMinor) : "–"}</dd></div><div><dt>GST</dt><dd>{compiled.totals ? formatAud(compiled.totals.gstMinor) : "–"}</dd></div><div className="tools-paper-total"><dt>Total due</dt><dd>{compiled.totals ? formatAud(compiled.totals.totalMinor) : "–"}</dd></div></dl>
+        <dl className="tools-paper-totals"><div><dt>Subtotal (ex GST)</dt><dd>{preview ? formatAud(preview.totals.subtotalMinor) : "–"}</dd></div><div><dt>GST</dt><dd>{preview ? formatAud(preview.totals.gstMinor) : "–"}</dd></div><div className="tools-paper-total"><dt>Total due</dt><dd>{preview ? formatAud(preview.totals.totalMinor) : "–"}</dd></div></dl>
         {paymentInstructions && <p className="tools-paper-note"><strong>Payment</strong> {paymentInstructions}</p>}
         {notes && <p className="tools-paper-note"><strong>Notes</strong> {notes}</p>}
         <p className="tools-paper-disclaimer">Preview only. A PDF is generated after validation. No invoice is issued in the desktop app.</p>

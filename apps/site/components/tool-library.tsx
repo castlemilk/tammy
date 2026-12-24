@@ -1,17 +1,53 @@
 "use client";
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves these same-origin routes. */
 /* oxlint-disable next/no-img-element -- Local vector category icons have no raster payload. */
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
 import { GammaEmptyState } from "./gamma/empty-state";
-import { matchTools, publicTools, toolCategories, type ToolCategory } from "../lib/tool-library";
+import { matchTools, publicTools, toolCategories, toolGroups, type PublicTool, type ToolCategory } from "../lib/tool-library";
+
+function ToolCard({ tool, headingLevel }: { tool: PublicTool; headingLevel: "h3" | "h4" }) {
+  const Heading = headingLevel;
+  return <a className="tools-library-item" href={tool.href} aria-label={`${tool.name} ${tool.summary} ${tool.note}`}>
+    <span className="tools-library-icon" aria-hidden="true">
+      <img src={"/assets/" + tool.icon + ".svg"} alt="" width="28" height="28" loading="lazy"/>
+    </span>
+    <div className="tools-library-copy">
+      <Heading>{tool.name}</Heading>{" "}
+      <p>{tool.summary}</p>
+    </div>{" "}
+    <span className="tools-library-foot">
+      <span>{tool.note}</span>
+      <span className="tools-library-direction" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
+          <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </span>
+    </span>
+  </a>;
+}
 
 export function ToolLibrary() {
   const [category, setCategory] = useState<ToolCategory | "all">("all");
   const [query, setQuery] = useState("");
   const searchInput = useRef<HTMLInputElement>(null);
   const results = matchTools(query, category);
+  const grouped = category === "all" && !query.trim();
+
+  // The category links in the section bar point at #<category> on this page.
+  // Show the grouped view again so the linked heading exists to scroll to.
+  useEffect(() => {
+    function showGroupFromHash() {
+      const id = window.location.hash.slice(1);
+      if (!toolCategories.some((item) => item.id === id && id !== "all")) return;
+      setCategory("all");
+      setQuery("");
+      requestAnimationFrame(() => document.getElementById(id)?.scrollIntoView());
+    }
+    window.addEventListener("hashchange", showGroupFromHash);
+    return () => window.removeEventListener("hashchange", showGroupFromHash);
+  }, []);
 
   function reset() {
     setQuery("");
@@ -54,28 +90,21 @@ export function ToolLibrary() {
       {results.length === 1 ? "1 tool" : results.length + " tools"} available
       {category !== "all" || query.trim() ? " for this selection" : ""}
     </output>
-    {results.length > 0 ? <div className="tools-card-grid tools-library-grid" id="tool-results">
-      {results.map((tool) => <a className="tools-card tools-library-item"
-          key={tool.href} href={tool.href} aria-label={tool.name}>
-        <div className="tools-library-top">
-          <span className="tools-library-icon" aria-hidden="true">
-            <img src={"/assets/" + tool.icon + ".svg"} alt="" width="34" height="34" loading="lazy"/>
-          </span>
+    {results.length === 0 ? null : grouped ? <div className="tools-library-groups" id="tool-results">
+      {toolGroups().map((group) => <section key={group.id} id={group.id} className="tools-library-group"
+          aria-labelledby={group.id + "-heading"}>
+        <header className="tools-library-group-head">
+          <h3 id={group.id + "-heading"}>{group.label}</h3>
+          <p>{group.description}</p>
+        </header>
+        <div className="tools-library-list">
+          {group.tools.map((tool) => <ToolCard key={tool.href} tool={tool} headingLevel="h4" />)}
         </div>
-        <div className="tools-library-copy">
-          <h3>{tool.name}</h3>
-          <p>{tool.summary}</p>
-        </div>
-        <span className="tools-card-foot">
-          <span>{tool.note}</span>
-          <span className="tools-library-direction" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path d="M5 12h14m-6-6 6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"/>
-            </svg>
-          </span>
-        </span>
-      </a>)}
-    </div> : <GammaEmptyState className="tools-library-empty" title="No matching tools."
+      </section>)}
+    </div> : <div className="tools-library-list" id="tool-results">
+      {results.map((tool) => <ToolCard key={tool.href} tool={tool} headingLevel="h3" />)}
+    </div>}
+    {results.length === 0 && <GammaEmptyState className="tools-library-empty" title="No matching tools."
       description="Try a different search, or reset the filters to see all twelve tools.">
       <Button type="button" onClick={reset}>Show all tools</Button>
     </GammaEmptyState>}

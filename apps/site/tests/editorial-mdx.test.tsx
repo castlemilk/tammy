@@ -10,9 +10,9 @@ import { BarChart, Callout, MoneyTable } from "../components/mdx/tammy-component
 afterEach(cleanup);
 
 const cases = [
-  { Page: PriceArticle, slug: "the-price-rise-that-didnt-fix-margin", metadata: priceMetadata, figure: "journal-price-sensitivity.svg" },
-  { Page: AgeingArticle, slug: "the-invoice-ageing-trap", metadata: ageingMetadata, figure: "journal-invoice-ageing.svg" },
-  { Page: CashArticle, slug: "when-profit-and-cash-part-ways", metadata: cashMetadata, figure: "journal-profit-to-cash.svg" },
+  { Page: PriceArticle, slug: "the-price-rise-that-didnt-fix-margin", metadata: priceMetadata, figure: "journal-price-sensitivity.webp" },
+  { Page: AgeingArticle, slug: "the-invoice-ageing-trap", metadata: ageingMetadata, figure: "journal-invoice-ageing.webp" },
+  { Page: CashArticle, slug: "when-profit-and-cash-part-ways", metadata: cashMetadata, figure: "journal-profit-to-cash.webp" },
 ] as const;
 
 describe("Tammy MDX editorial renderer", () => {

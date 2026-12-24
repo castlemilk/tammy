@@ -60,7 +60,7 @@ describe("Tammy shadcn / Gamma / Tailwind contract", () => {
     expect(container.querySelector('[data-slot="select"]')).toBeTruthy();
     expect(container.querySelectorAll('[data-slot="card"]')).toHaveLength(2);
     fireEvent.click(screen.getByRole("radio", { name: "Q2" }));
-    expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("2027-02-28");
+    expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("28 Feb 2027");
     expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("$1,350");
   });
 

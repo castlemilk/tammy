@@ -20,7 +20,7 @@ export function GammaEmptyState({
     "px-6 py-10 text-center text-[var(--gamma-ink)]",className,
   )}>
     {icon && <span aria-hidden="true" className="grid size-11 place-items-center rounded-[var(--gamma-radius-control)] bg-[var(--gamma-surface)]">{icon}</span>}
-    <h3 className="max-w-[35ch] text-lg font-semibold tracking-tight">{title}</h3>
+    <h3 className="gamma-empty-title max-w-[35ch] text-lg font-semibold tracking-tight">{title}</h3>
     <p className="max-w-[45ch] text-sm leading-6 text-[var(--gamma-muted)]">{description}</p>
     {children && <div className="mt-2 flex flex-wrap items-center justify-center gap-2">{children}</div>}
   </div>;

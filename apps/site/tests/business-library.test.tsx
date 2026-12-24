@@ -59,7 +59,7 @@ describe("exact AUD business models", () => {
 describe("new calculators and articles are usable and indexable", () => {
   it("updates the break-even calculation from the form", () => {
     render(<BreakEvenPage />);
-    expect(screen.getByRole("heading", { level: 1 }).textContent).toContain("costs");
+    expect(screen.getByRole("heading", { level: 1 }).textContent).toBe("Break-even calculator");
     expect(screen.getByText("75")).toBeTruthy();
     expect(screen.getByText("$9,000.00")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("Selling price per unit, ex GST (AUD)"), { target: { value: "80.00" } });
@@ -112,8 +112,8 @@ describe("new calculators and articles are usable and indexable", () => {
       "/tools/break-even-calculator", "/tools/cash-runway-calculator",
       "/blog", ...blogPosts.map(blogPath),
     ]) {
-      expect(sitemap).toContain("https://tammy-accounting.castlemilk.chatgpt.site" + path + "</loc>");
-      expect(llms).toContain("https://tammy-accounting.castlemilk.chatgpt.site" + path);
+      expect(sitemap).toContain("https://tammy.tax" + path + "</loc>");
+      expect(llms).toContain("https://tammy.tax" + path);
     }
     for (const post of blogPosts) expect(feed).toContain("<title>" + post.title + "</title>");
   });

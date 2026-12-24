@@ -19,7 +19,6 @@ import {
   SaveDocumentReviewRequestSchema,
   SaveDocumentReviewResponseSchema,
 } from "@tammy/connect-client/tammy/v1/documents_pb.js";
-import { Check, FileText, RefreshCw, Upload, X } from "lucide-react";
 import { type ChangeEvent, type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
@@ -30,6 +29,7 @@ import {
 } from "../../../shared/document-limits";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { Check, FileText, RefreshCw, Upload, X } from "../../components/icons";
 import {
   WorkFilters,
   WorkHeading,
@@ -224,14 +224,18 @@ export function DocumentsScreen({
         setRetainedSelection(current);
       setLocating(false);
     } else if (locating) return;
-    else if (!selectedID && state.documents[0] && !selectionDismissed) {
-      setSelectedID(state.documents[0].id);
-      setRetainedSelection(state.documents[0]);
+    else if (!selectedID && !selectionDismissed) {
+      const first = firstToReview(state.documents);
+      if (!first) return;
+      setSelectedID(first.id);
+      setRetainedSelection(first);
     }
   }, [locating, retainedSelection, selectedID, selectionDismissed, state]);
   const effectiveSelectedID =
     selectedID ||
-    (state.status === "ready" && !selectionDismissed ? state.documents[0]?.id : undefined);
+    (state.status === "ready" && !selectionDismissed
+      ? firstToReview(state.documents)?.id
+      : undefined);
   const currentSelection =
     state.status === "ready"
       ? state.documents.find((item) => item.id === effectiveSelectedID)
@@ -346,7 +350,7 @@ export function DocumentsScreen({
       <WorkHeading
         area="Documents"
         title="Documents"
-        description="Keep the evidence close. Check source details before posting a purchase."
+        description="Keep each invoice and receipt, and check its details before you post it."
         action={
           <>
             <input
@@ -367,6 +371,7 @@ export function DocumentsScreen({
               }
               onClick={() => input.current?.click()}
               type="button"
+              variant={selected ? "outline" : "default"}
             >
               <Upload aria-hidden="true" className="size-4" />
               {busy ? "Retaining…" : "Upload document"}
@@ -406,7 +411,7 @@ export function DocumentsScreen({
           <label className="block w-[180px] max-[700px]:w-full">
             <span className="sr-only">Accounting state</span>
             <select
-              className="focus-ring h-11 w-full rounded-xl border border-border bg-surface px-3 text-[13px]"
+              className="focus-ring h-11 w-full rounded-md border border-[var(--border-control)] bg-surface px-3 text-[13px]"
               value={accountingFilter ?? 0}
               onChange={(event) => {
                 setAccountingFilter(Number(event.target.value) || undefined);
@@ -457,28 +462,26 @@ export function DocumentsScreen({
         ) : visible.length === 0 ? (
           <WorkState
             title={
-              documents.length || hasActiveFilters
-                ? "No matching documents"
-                : "Your next clear step"
+              documents.length || hasActiveFilters ? "No matching documents" : "No documents yet"
             }
             description={
               documents.length
                 ? "Try a different name or status. Your retained documents are still here."
                 : hasActiveFilters
                   ? "Try a different name or status, or clear filters to view all documents."
-                  : "Upload a local invoice or receipt. Check extracted details, then review any purchase posting and evidence separately."
+                  : "Upload an invoice or receipt to start. You check its details before anything is posted."
             }
           />
         ) : (
           <HorizontalScrollArea label="Scrollable retained documents">
             <table
-              className="work-table document-index-table min-w-[650px]"
+              className="work-table document-index-table min-w-[650px] max-[900px]:min-w-[560px]"
               aria-label="Retained documents"
             >
               <thead>
                 <tr>
                   <th>Document & supplier</th>
-                  <th>Invoice</th>
+                  <th className="max-[900px]:hidden">Invoice</th>
                   <th>Date</th>
                   <th className="text-right">Total · AUD</th>
                   <th>Status</th>
@@ -510,7 +513,7 @@ export function DocumentsScreen({
                       >
                         <span
                           aria-hidden="true"
-                          className={`inline-flex h-6 w-10 shrink-0 items-center justify-center rounded-md text-[10px] font-bold ${document.mimeType === "application/pdf" ? "bg-warning-soft text-warning" : "bg-forest-soft text-forest"}`}
+                          className="inline-flex h-6 w-10 shrink-0 items-center justify-center rounded-sm border border-border bg-muted font-mono text-[10px] font-medium"
                         >
                           {document.mimeType === "application/pdf"
                             ? "PDF"
@@ -528,14 +531,16 @@ export function DocumentsScreen({
                         </span>
                       </button>
                     </td>
-                    <td className="whitespace-nowrap">
+                    <td className="whitespace-nowrap max-[900px]:hidden">
                       {document.candidate?.invoiceNumber || "—"}
                     </td>
                     <td className="whitespace-nowrap tabular-nums">
                       {formatDate(document.candidate?.documentDate)}
                     </td>
                     <td className="whitespace-nowrap text-right font-semibold tabular-nums">
-                      {formatMoney(document.candidate?.total?.minorUnits)}
+                      {document.candidate?.total?.minorUnits
+                        ? formatMoney(document.candidate.total.minorUnits)
+                        : "—"}
                     </td>
                     <td>
                       <DocumentStatusLabel reviewed={document.status === DocumentStatus.REVIEWED} />
@@ -594,6 +599,7 @@ export function DocumentsScreen({
           }
           api={api}
           document={selected}
+          empty={documents.length === 0}
           workspace={workspace}
           onClose={() => {
             const closedID = selected?.id;
@@ -625,16 +631,14 @@ export function DocumentsScreen({
   );
 }
 
+// Open on the work: the first document that still needs a person, then the newest.
+function firstToReview(documents: readonly Document[]) {
+  return documents.find((item) => item.status !== DocumentStatus.REVIEWED) ?? documents[0];
+}
+
 function DocumentStatusLabel({ reviewed }: { readonly reviewed: boolean }) {
   return (
-    <span
-      className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-[12px] font-semibold ${reviewed ? "bg-success-soft text-forest" : "bg-warning-soft text-warning"}`}
-    >
-      {reviewed ? (
-        <Check aria-hidden="true" className="size-3" />
-      ) : (
-        <span aria-hidden="true" className="size-1.5 rounded-full bg-warning" />
-      )}
+    <span className={`tm-chip ${reviewed ? "tm-chip-done" : "tm-chip-todo"}`}>
       {reviewed ? "Reviewed" : "Needs review"}
     </span>
   );
@@ -643,12 +647,14 @@ function DocumentStatusLabel({ reviewed }: { readonly reviewed: boolean }) {
 function ReviewPanel({
   api,
   document,
+  empty,
   onSaved,
   onClose,
   workspace,
 }: {
   readonly api: Pick<TammyConveyorModule<"documents">, "saveDocumentReview">;
   readonly document: Document | undefined;
+  readonly empty: boolean;
   readonly onSaved: (document: Document) => void;
   readonly onClose: () => void;
   readonly workspace: AuthenticatedWorkspace | undefined;
@@ -702,10 +708,10 @@ function ReviewPanel({
     }
   };
   if (!document)
-    return (
+    return empty ? null : (
       <WorkState
-        title="Select a document"
-        description="Retained source text and review details appear here. Purchase posting and provenance controls are available when a document is selected."
+        title="No document selected"
+        description="Choose a document above to check its details and post it."
       />
     );
   return (
@@ -742,7 +748,6 @@ function ReviewPanel({
             label="Retained source text"
             className="max-h-[420px] min-h-48 overflow-y-auto rounded-xl border border-border bg-surface p-4"
           >
-            <FileText aria-hidden="true" className="mb-3 size-5 text-forest" />
             <pre className="whitespace-pre-wrap break-words font-sans text-[13px] leading-6 text-foreground">
               {document.extractedText ||
                 "No native text was found. Enter the details from the source image manually."}
@@ -846,7 +851,7 @@ function Field({
     <label className="grid gap-1.5 text-[12px] font-semibold">
       {label}
       <input
-        className={`focus-ring h-11 min-w-0 w-full rounded-xl border border-border bg-surface px-3 text-[14px] font-normal read-only:bg-background ${type === "number" ? "tabular-nums" : ""}`}
+        className={`focus-ring h-11 min-w-0 w-full rounded-md border border-[var(--border-control)] bg-surface px-3 text-[14px] font-normal read-only:bg-background ${type === "number" ? "tabular-nums" : ""}`}
         min={type === "number" ? "0" : undefined}
         step={type === "number" ? "0.01" : undefined}
         onChange={(event) => onChange(event.target.value)}

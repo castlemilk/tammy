@@ -1,7 +1,8 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 /* oxlint-disable next/no-img-element -- Static abstract vector artwork. */
+import { LinkArrow } from "../../components/link-arrow";
 import type { Metadata } from "next";
-import { ToolsShell, origin } from "../../components/tools-shell";
+import { SiteBreadcrumb, ToolsShell, origin } from "../../components/tools-shell";
 import { blogPath, blogPosts } from "../../lib/blog/posts";
 
 export const metadata: Metadata = {
@@ -18,10 +19,8 @@ const lead = blogPosts[0];
 const others = blogPosts.slice(1);
 
 export default function BlogPage() {
-  return <ToolsShell section="journal">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Journal</span>
-    </nav>
+  return <ToolsShell section="journal" path="/blog">
+    <SiteBreadcrumb current="Journal" />
     <header className="blog-index-intro">
       <div><h1>Tammy Journal</h1></div>
       <p>Australian accounting guides and worked examples, with sources you can check.</p>
@@ -31,7 +30,7 @@ export default function BlogPage() {
         <p className="blog-issue-meta"><span>{lead.category}</span><time dateTime={lead.publishedAt}>{lead.publishedLabel}</time></p>
         <h2 id="blog-feature-title"><a href={blogPath(lead)}>{lead.title}</a></h2>
         <p>{lead.description}</p>
-        <a className="blog-story-link" href={blogPath(lead)}>Read the article <span aria-hidden="true">↗</span></a>
+        <a className="blog-story-link" href={blogPath(lead)}>Read the article <LinkArrow /></a>
       </div>
       <div className="blog-feature-figure" aria-label="Featured article illustration and key figure">
         {lead.cover && <img className="blog-feature-hero-art" src={lead.cover} alt={lead.coverAlt ?? ""} width="1200" height="720" loading="eager" />}
@@ -50,7 +49,7 @@ export default function BlogPage() {
             {post.cover && <img className="blog-archive-art" src={post.cover} alt="" width="240" height="145" loading="lazy" />}
             <div><h3>{post.title}</h3><p>{post.description}</p></div>
           </div>
-          <span className="blog-archive-symbol" aria-hidden="true">↗</span>
+          <span className="blog-archive-symbol"><LinkArrow /></span>
         </a>)}
       </div>
     </section>

@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"math"
 	"strconv"
+	"strings"
 	"time"
 
 	"github.com/tammyapp/tammy/services/core/internal/app"
@@ -474,28 +475,36 @@ func (repository *JournalRepository) TrialBalance(
 	return lines, totalDebits, totalCredits, revision, nil
 }
 
+// GeneralLedger returns a bounded list of matching entries. Running balances
+// accumulate within the requested date range, not from prior periods.
 func (repository *JournalRepository) GeneralLedger(ctx context.Context, organisationID string,
 	accountIDs []string, startDate, endDate string, limit int,
 ) ([]*tammyv1.LedgerEntry, error) {
 	if repository == nil || repository.executor == nil || ctx == nil || !ids.IsCanonicalV7(organisationID) ||
-		!validDateString(startDate) || !validDateString(endDate) || startDate > endDate || limit < 1 || limit > 200 {
+		!validDateString(startDate) || !validDateString(endDate) || startDate > endDate || limit < 1 || limit > 200 || len(accountIDs) > 200 {
 		return nil, ErrJournalRepository
 	}
-	filter := make(map[string]struct{}, len(accountIDs))
+	arguments := []any{organisationID, startDate, endDate}
 	for _, id := range accountIDs {
 		if !ids.IsCanonicalV7(id) {
 			return nil, ErrJournalRepository
 		}
-		filter[id] = struct{}{}
+		arguments = append(arguments, id)
 	}
-	rows, err := repository.executor.QueryContext(ctx, `
+	query := `
 		SELECT j.id, j.version, j.journal_date, l.id, l.account_id, l.debit_minor,
 		       l.credit_minor, a.normal_balance
 		FROM journals j JOIN journal_lines l ON l.journal_id=j.id
 		JOIN accounts a ON a.id=l.account_id
 		WHERE j.organisation_id=? AND j.state IN ('POSTED','REVERSED')
-		  AND j.journal_date>=? AND j.journal_date<=?
-		ORDER BY j.journal_date, j.id, l.line_number LIMIT ?`, organisationID, startDate, endDate, limit)
+		  AND j.journal_date>=? AND j.journal_date<=?`
+	// Apply the account filter before LIMIT. Only placeholders are added to
+	// the statement; the account IDs remain bound parameters.
+	if len(accountIDs) != 0 {
+		query += ` AND l.account_id IN (?` + strings.Repeat(",?", len(accountIDs)-1) + ")"
+	}
+	query += ` ORDER BY j.journal_date, j.id, l.line_number LIMIT ?`
+	rows, err := repository.executor.QueryContext(ctx, query, append(arguments, limit)...)
 	if err != nil {
 		return nil, fmt.Errorf("%w: general ledger: %v", ErrJournalRepository, err)
 	}
@@ -508,11 +517,6 @@ func (repository *JournalRepository) GeneralLedger(ctx context.Context, organisa
 		var debit, credit int64
 		if err := rows.Scan(&journalID, &version, &date, &lineID, &accountID, &debit, &credit, &normal); err != nil {
 			return nil, ErrJournalRepository
-		}
-		if len(filter) != 0 {
-			if _, selected := filter[accountID]; !selected {
-				continue
-			}
 		}
 		movement := debit - credit
 		if normal == "CREDIT" {

@@ -9,11 +9,11 @@ import {
   VerificationEvidenceSchema,
   VerificationSourceMethod,
 } from "@tammy/connect-client/tammy/v1/organisation_pb.js";
-import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { LoaderCircle } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import {
   authentication,
@@ -236,8 +236,8 @@ export function OrganisationVerificationForm({
         </span>
       </div>
       <p className="text-[14px] leading-6 text-muted-foreground">
-        Record bounded evidence from an independent ABR extract. The core retains it encrypted and
-        authors the expiry.
+        Attach an independent extract from the Australian Business Register. Tammy keeps it
+        encrypted on this device and sets when it expires.
       </p>
       {expiry ? <p className="text-[12px]">Evidence expiry: {expiry}</p> : null}
       {admin ? (
@@ -282,7 +282,7 @@ export function OrganisationVerificationForm({
             Independent evidence
             <input
               accept="application/pdf,image/jpeg,image/png"
-              className="focus-ring block min-h-11 text-[13px]"
+              className="focus-ring block min-h-11 w-full bg-transparent text-[13px]"
               onChange={(event) => selectEvidence(event.target.files?.[0])}
               ref={fileInputRef}
               type="file"
@@ -290,7 +290,7 @@ export function OrganisationVerificationForm({
           </label>
           {fileReady ? (
             <p className="text-[12px] text-ready-foreground">
-              Evidence selected and bounded. Contents are not displayed.
+              File selected. Its contents are not shown here.
             </p>
           ) : null}
           <Button className="h-11 w-fit text-[13px]" disabled={busy || !fileReady} type="submit">

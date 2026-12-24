@@ -1,5 +1,7 @@
 # Forecast table discovery and reduced-motion navigation
 
+> **Brought up to date on 24 December 2026.** On the Instrument design this change is smaller. It keeps the comma line breaks for large amounts, the scrolling cue and the note outside the weekly table. The separate summary tiles are gone, because the shared graphite result display replaced them. The skip-link fix is gone too, because the redesign moved that link outside the reduced-motion rule that uncovered it. The captures and measurements below were taken on the earlier design and have not been retaken.
+
 Local review on 8 November 2026, based on `8bb2c6d56393c55fc3d88fd527709f0f6f2688fa`. This independent branch leaves PR 51's held candidate `f82c4882fe7a2baf969466a2a92683d85d0e4bcb` unchanged. It has not been pushed, merged or deployed.
 
 ## What changed

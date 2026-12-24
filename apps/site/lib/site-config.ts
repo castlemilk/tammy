@@ -1,5 +1,8 @@
-/** Keep the existing Sites host canonical until tammy.tax serves the same deployment.
- * When the custom domain is verified: update this value, regenerate public
- * sitemap.xml / robots.txt / llms.txt, and inspect the live canonical tags.
+/** Canonical public origin. tammy.tax has served this site from Vercel since
+ * 14 November 2026. Changing it means regenerating public sitemap.xml / robots.txt /
+ * llms.txt / rss.xml links and inspecting the live canonical tags.
+ *
+ * The desktop app's privacy and support links and the macOS App Store evidence
+ * tooling use the same origin (PRIVACY.md, apps/desktop/src/shared/official-resources.ts).
  */
-export const SITE_ORIGIN = "https://tammy-accounting.castlemilk.chatgpt.site";
+export const SITE_ORIGIN = "https://tammy.tax";

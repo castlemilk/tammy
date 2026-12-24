@@ -207,7 +207,7 @@ function Amount({
   return (
     <div
       data-testid={testId}
-      className={`flex flex-wrap items-baseline justify-between gap-3 text-[14px] ${strong ? "border-t border-border pt-3 font-semibold" : ""} ${highlight ? "rounded-xl bg-warning-soft px-3 py-3 font-semibold" : ""}`}
+      className={`flex flex-wrap items-baseline justify-between gap-3 text-[14px] ${strong ? "border-t border-border pt-3 font-semibold" : ""} ${highlight ? "rounded-xl bg-muted px-3 py-3 font-semibold" : ""}`}
     >
       <dt>{label}</dt>
       <dd className="whitespace-nowrap tabular-nums">
