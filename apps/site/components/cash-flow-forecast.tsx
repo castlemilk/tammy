@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { Fragment, useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { addCalendarDays, aud, australianShortDate } from "../lib/tools/calculations";
 import {
   computeCashForecast, exampleForecast, forecastToCsv, parseForecastMoney,
@@ -29,6 +29,38 @@ function downloadCsv(content: string, name: string) {
   const link = document.createElement("a");
   link.href=url;link.download=name;document.body.appendChild(link);link.click();link.remove();
   window.setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+
+/** A complete AUD amount that, when it can't fit on one line, breaks after a comma rather than inside a figure. */
+function ForecastAmount({cents}:{cents:number}) {
+  const groups=aud(cents).split(",");
+  return <>{groups.map((group,index)=><Fragment key={index+"-"+group}>{group}{index<groups.length-1&&<>,<wbr/></>}</Fragment>)}</>;
+}
+
+/** The weekly table's own scroll area. It says that it scrolls only when some columns are out of view. */
+function ForecastTableViewport({children}:{children:ReactNode}) {
+  const regionRef=useRef<HTMLElement>(null);
+  const [overflow,setOverflow]=useState(false);
+  useEffect(()=>{
+    const region=regionRef.current;
+    if(!region) return;
+    const measure=()=>setOverflow(region.scrollWidth>region.clientWidth+1);
+    measure();
+    const observer=typeof ResizeObserver==="undefined"?null:new ResizeObserver(measure);
+    observer?.observe(region);
+    if(region.firstElementChild) observer?.observe(region.firstElementChild);
+    window.addEventListener("resize",measure);
+    return ()=>{observer?.disconnect();window.removeEventListener("resize",measure);};
+  },[children]);
+  return <div>
+    <p className="tools-forecast-scroll-hint" id="forecast-scroll-hint" hidden={!overflow}>Scroll sideways to see every cash column.</p>
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+    <section tabIndex={0} ref={regionRef} className="tools-forecast-table-scroll" aria-label="Weekly forecast"
+      aria-describedby={overflow?"forecast-scroll-hint":undefined}>
+      {children}
+    </section>
+    <p id="forecast-table-note" className="pt-3 text-xs leading-5 text-muted-foreground">Illustrative twelve-week cash forecast. Amounts in AUD, based on the entered expected dates.</p>
+  </div>;
 }
 /** A row that was just added and not touched yet isn't a mistake, so it isn't counted or flagged. */
 const started = (lines: readonly EditableMovement[]) =>
@@ -191,15 +223,14 @@ export function CashFlowForecast() {
         {result
           ? <>
             <dl className="tools-display">
-              <div data-key-figure><dt>Lowest closing</dt><dd>{aud(result.lowestClosingCents)}</dd></div>
-              <div><dt>Week 12 cash</dt><dd>{aud(result.endingCents)}</dd></div>
-              <div><dt>Cash out</dt><dd>{aud(result.totalPaymentsCents)}</dd></div>
+              <div data-key-figure><dt>Lowest closing</dt><dd><ForecastAmount cents={result.lowestClosingCents}/></dd></div>
+              <div><dt>Week 12 cash</dt><dd><ForecastAmount cents={result.endingCents}/></dd></div>
+              <div><dt>Cash out</dt><dd><ForecastAmount cents={result.totalPaymentsCents}/></dd></div>
             </dl>
             {result.lowestClosingCents<0 && <output className="tools-notice" data-tone="warning">One or more weeks closes below zero. Check the timing and feasibility of forecast receipts.</output>}
-            {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
-            <section className="overflow-x-auto overscroll-x-contain" aria-label="Weekly forecast" tabIndex={0}>
-              <Table className="tools-ledger min-w-[560px]">
-                <TableCaption>Illustrative twelve-week cash forecast. Amounts in AUD, based on the entered expected dates.</TableCaption>
+            <ForecastTableViewport>
+              <Table className="tools-ledger min-w-[560px]" aria-describedby="forecast-table-note">
+                <TableCaption className="sr-only">Weekly cash forecast, AUD</TableCaption>
                 <TableHeader><TableRow><TableHead scope="col">Week beginning</TableHead><TableHead scope="col" className="text-right">Opening</TableHead><TableHead scope="col" className="text-right">In</TableHead><TableHead scope="col" className="text-right">Out</TableHead><TableHead scope="col" className="text-right">Closing</TableHead></TableRow></TableHeader>
                 <TableBody>{result.weeks.map(week=><TableRow key={week.week} className={week.closingCents<0?"bg-[var(--tammy-warning-soft)]":undefined}>
                   <TableCell><time dateTime={week.start} className="whitespace-nowrap">{australianShortDate(week.start)}</time></TableCell><TableCell className="text-right">{aud(week.openingCents)}</TableCell>
@@ -207,7 +238,7 @@ export function CashFlowForecast() {
                   <TableCell className={"text-right font-bold "+(week.closingCents<0?"text-destructive":"")}>{aud(week.closingCents)}</TableCell>
                 </TableRow>)}</TableBody>
               </Table>
-            </section>
+            </ForecastTableViewport>
           </>
           : <GammaEmptyState title="Check the forecast inputs" description="A complete weekly calculation appears when the dates, amounts and descriptions are valid."/>
         }
