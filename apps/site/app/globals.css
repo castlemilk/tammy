@@ -87,9 +87,10 @@ a:focus-visible {
   outline-offset: 4px;
 }
 
+/* Above the sticky site header (z-index 20), or keyboard users can't see it. */
 .skip-link {
   position: fixed;
-  z-index: 10;
+  z-index: 30;
   top: 0.75rem;
   left: 0.75rem;
   min-height: 44px;
@@ -106,7 +107,12 @@ a:focus-visible {
   transform: translateY(0);
 }
 
-/* The skip link moves focus here; the page itself needs no ring around it. */
+/* The skip link moves focus here. The margin keeps the first lines clear of the sticky header. */
+main[tabindex="-1"] {
+  scroll-margin-top: 140px;
+}
+
+/* The page itself needs no ring around it. */
 main[tabindex="-1"]:focus-visible {
   outline: none;
 }
