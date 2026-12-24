@@ -2,6 +2,7 @@
 import type { Metadata } from "next";
 import { pageMetadata } from "../../lib/site-metadata";
 import { publicContent } from "../../content/public-content.generated";
+import { SiteBreadcrumb, ToolsShell } from "../../components/tools-shell";
 
 const { deletionGuidance, identity, marketingVersion } = publicContent;
 const minimumMacOSLabel = identity.minimumMacOSVersion.replace(/\.0$/, "");
@@ -14,25 +15,10 @@ export const metadata: Metadata = pageMetadata({
 
 export default function SupportPage() {
   return (
-    <div className="site-shell">
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <header className="site-header">
-        <a className="wordmark" href="/" aria-label={`${identity.installedName} home`}>
-          {identity.installedName}
-        </a>
-        <nav aria-label="Primary navigation">
-          <a href="/privacy">Privacy</a>
-          <a aria-current="page" href="/support">
-            Support
-          </a>
-        </nav>
-      </header>
-
-      <main className="document-page" id="main-content">
+    <ToolsShell section="help" path="/support">
+      <SiteBreadcrumb current="Support" />
+      <div className="document-page">
         <header className="document-heading">
-          <p className="eyebrow">Help with Tammy</p>
           <h1>Support</h1>
           <p>
             Email <a href={`mailto:${identity.supportEmail}`}>{identity.supportEmail}</a>.
@@ -106,12 +92,7 @@ export default function SupportPage() {
         <p className="document-contact">
           Read the <a href="/privacy">privacy policy</a> for Tammy’s full data-handling boundary.
         </p>
-      </main>
-
-      <footer className="site-footer">
-        <span>{identity.publisher}</span>
-        <span>{identity.copyright}</span>
-      </footer>
-    </div>
+      </div>
+    </ToolsShell>
   );
 }

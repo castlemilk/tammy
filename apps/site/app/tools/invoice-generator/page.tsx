@@ -12,11 +12,11 @@ export const metadata: Metadata = pageMetadata({
   alternates: { canonical: "/tools/invoice-generator" },
 });
 export default function InvoiceGeneratorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Invoice generator" />
+  return <ToolsShell path="/tools/invoice-generator">
+    <ToolsBreadcrumb current="Invoice generator" path="/tools/invoice-generator" />
     <header className="tools-page-heading">
       <h1>Free Australian invoice generator</h1>
-      <p>Prepare a regular invoice or an Australian tax invoice, check the totals and download a PDF. Your details stay in your browser, with no account or data upload.</p>
+      <p>Prepare an invoice or Australian tax invoice, check the totals and download a PDF. No account, and nothing is uploaded.</p>
     </header>
     <InvoiceGenerator />
     <section className="tools-explain">

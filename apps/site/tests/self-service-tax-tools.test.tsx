@@ -54,7 +54,7 @@ describe("Narrow self-service BAS arithmetic", () => {
 describe("Tools and article routes", () => {
   it("shows G1, 1A, 1B and live updates with explicit limitation", () => {
     const { container } = renderUi(<BasPage />);
-    expect(screenUi.getByRole("heading",{level:1}).textContent).toContain("Prepare the figures");
+    expect(screenUi.getByRole("heading",{level:1}).textContent).toBe("Simpler BAS workpaper");
     expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("$22,000");
     expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("$1,350");
     fireUi.change(screenUi.getByLabelText("Taxable sales, including 10% GST (AUD)"),{target:{value:"11000.00"}});
@@ -90,16 +90,17 @@ describe("Tools and article routes", () => {
       "quarterly-bas-due-dates-australia",
     ]);
   });
-  it("includes indexable source and lightweight original vectors", () => {
+  it("includes indexable source and lightweight local illustrations", () => {
     const rss=readFileSync("public/rss.xml","utf8");
     const sitemap=readFileSync("public/sitemap.xml","utf8");
     for(const post of blogPosts.slice(0,3)) {
       const root="https://tammy.tax/blog/"+post.slug;
       expect(rss).toContain("<link>"+root+"</link>");
       expect(sitemap).toContain("<loc>"+root+"</loc>");
-      const svg=readFileSync("public"+post.cover,"utf8");
-      expect(svg).toContain("<svg");
-      expect(svg).not.toMatch(/<script|<text\b|<foreignObject/i);
+      const art=readFileSync("public"+post.cover);
+      expect(art.subarray(0,4).toString("latin1")).toBe("RIFF");
+      expect(art.subarray(8,12).toString("latin1")).toBe("WEBP");
+      expect(art.length).toBeLessThan(200_000);
     }
   });
 });

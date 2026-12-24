@@ -1,7 +1,7 @@
 import { formatAud } from "@tammy/invoices/model";
-import { RefreshCw } from "lucide-react";
 import { useState } from "react";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { RefreshCw } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import { SurfaceHeading } from "../../components/workspace-primitives";
 import type { InvoiceExpense } from "./invoice-editor";
@@ -131,11 +131,7 @@ export function ReviewedExpenseTable({
                   </td>
                   <td className="px-4 py-4">
                     <span>{expense.description}</span>
-                    {added ? (
-                      <span className="ml-2 rounded-full border border-border px-2.5 py-1.5 text-[12px] text-muted-foreground">
-                        Added
-                      </span>
-                    ) : null}
+                    {added ? <span className="ml-2 tm-chip tm-chip-plain">Added</span> : null}
                   </td>
                   <td className="whitespace-nowrap px-4 py-4 text-right tabular-nums">
                     {formatAud(expense.subtotalMinor)}

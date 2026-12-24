@@ -12,11 +12,11 @@ import {
   GetCurrentUserRequestSchema,
   GetCurrentUserResponseSchema,
 } from "@tammy/connect-client/tammy/v1/identity_pb.js";
-import { LoaderCircle, ShieldCheck } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { LoaderCircle, ShieldCheck } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
 import {

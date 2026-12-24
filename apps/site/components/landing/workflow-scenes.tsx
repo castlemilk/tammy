@@ -13,6 +13,7 @@
  */
 import type { CSSProperties, ReactNode } from "react";
 import { aud } from "../../lib/tools/calculations";
+import { TammyMark } from "../site-brand";
 import { AppWindow, cx, Icon, type IconName, Money, Pill, Tick } from "./kit";
 import { business, manualJournal, pendingDocument, purchase, statement, trialBalance } from "./scenario";
 
@@ -171,7 +172,10 @@ const rail: readonly { group: string; items: readonly { name: string; icon: Icon
 function Rail({ current }: { current: Screen }) {
   return (
     <div className="lp-workflow-rail" aria-hidden="true">
-      <span className="lp-workflow-wordmark">tammy</span>
+      <span className="lp-workflow-wordmark">
+        <TammyMark />
+        tammy
+      </span>
       {rail.map(({ group, items }) => (
         <div className="lp-workflow-rail-group" key={group}>
           <span className="lp-app-eyebrow">{group}</span>

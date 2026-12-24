@@ -1,4 +1,5 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
 import { pageMetadata } from "../../../lib/site-metadata";
 import { CashRunwayCalculator } from "../../../components/cash-runway-calculator";
@@ -11,12 +12,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function CashRunwayCalculatorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Cash runway calculator" />
+  return <ToolsShell path="/tools/cash-runway-calculator">
+    <ToolsBreadcrumb current="Cash runway calculator" path="/tools/cash-runway-calculator" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Cash flow planning</p>
-      <h1>How far will the cash carry you?</h1>
-      <p>Estimate runway from a cash balance and expected monthly receipts and payments. See the gap before it becomes a surprise.</p>
+      <h1>Cash runway calculator</h1>
+      <p>How long your cash lasts at the current monthly receipts and payments.</p>
     </header>
     <CashRunwayCalculator />
     <section className="tools-explain" aria-labelledby="cash-explanation">
@@ -27,8 +27,8 @@ export default function CashRunwayCalculatorPage() {
       <p>For a forecast template and explanation, see <a href="https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement" target="_blank" rel="noopener noreferrer">business.gov.au: Set up a cash flow statement</a>.</p>
     </section>
     <aside className="tools-related" aria-label="Related resources">
-      <a href="/blog/the-12-week-cash-flow-view">Read the 12-week cash-flow guide <span aria-hidden="true">↗</span></a>
-      <a href="/tools/invoice-due-date-calculator">Work out an invoice due date <span aria-hidden="true">↗</span></a>
+      <a href="/blog/the-12-week-cash-flow-view">Read the 12-week cash-flow guide <LinkArrow /></a>
+      <a href="/tools/invoice-due-date-calculator">Work out an invoice due date <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Cash runway calculator" description="Estimate cash runway from opening cash, expected monthly receipts and monthly payments." path="/tools/cash-runway-calculator" />
   </ToolsShell>;

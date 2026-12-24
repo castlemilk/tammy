@@ -46,18 +46,18 @@ describe("Tammy anonymous quote generator", () => {
     window.print = spy;
     try {
       renderReact(<QuotePage />);
-      expect(screenReact.getByRole("heading", { level: 1 }).textContent).toContain("quote");
+      expect(screenReact.getByRole("heading", { level: 1 }).textContent).toBe("Free Australian quote generator");
       const btn = screenReact.getByRole("button", { name: "Print or save quote as PDF" });
       fireReact.click(btn);
       expect(spy).not.toHaveBeenCalled();
-      expect(screenReact.getByRole("alert").textContent).toContain("Business name");
+      expect(screenReact.getByRole("alert").textContent).toBe("Add your business name, the customer name, the quote date, the valid-until date and a description of the work.");
       expect(screenReact.getAllByText(/Business name/).length).toBeGreaterThan(0);
 
       fireReact.change(screenReact.getByLabelText("Business name *"), { target: { value: "Sample Business" } });
       fireReact.change(screenReact.getByLabelText("Customer name *"), { target: { value: "Example Customer" } });
       fireReact.change(screenReact.getByLabelText("Quote date *"), { target: { value: "2026-11-05" } });
       fireReact.change(screenReact.getByLabelText("Valid until *"), { target: { value: "2026-12-05" } });
-      fireReact.change(screenReact.getByLabelText("Line 1 description *"), { target: { value: "Service" } });
+      fireReact.change(screenReact.getByLabelText("Description *"), { target: { value: "Service" } });
       fireReact.change(screenReact.getByLabelText("Unit price (ex GST, AUD)"), { target: { value: "100.00" } });
       fireReact.click(btn);
       expect(spy).toHaveBeenCalledOnce();

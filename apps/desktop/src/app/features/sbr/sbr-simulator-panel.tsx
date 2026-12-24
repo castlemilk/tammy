@@ -12,11 +12,11 @@ import {
   SbrReadinessFixtureOutcome,
   SbrReadinessState,
 } from "@tammy/connect-client/tammy/v1/sbr_pb.js";
-import { FlaskConical, LoaderCircle, RotateCcw } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { FlaskConical, LoaderCircle, RotateCcw } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
 import { assertFreshFactor, commandContext, fieldClassName, SBR_PURPOSE } from "./sbr-form-support";
@@ -438,9 +438,7 @@ export function SbrSimulatorPanel({
             </p>
           </div>
         </div>
-        <span className="shrink-0 rounded-full border border-border px-3 py-1.5 text-[12px] font-semibold uppercase tracking-[0.09em] text-muted-foreground">
-          Test evidence
-        </span>
+        <span className="tm-chip tm-chip-plain">Test evidence</span>
       </div>
 
       <dl className="grid grid-cols-2 px-5 text-[12px] max-[620px]:grid-cols-1">

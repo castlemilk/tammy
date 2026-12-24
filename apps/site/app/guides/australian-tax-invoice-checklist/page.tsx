@@ -1,7 +1,8 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
 import { pageMetadata } from "../../../lib/site-metadata";
-import { ToolsShell } from "../../../components/tools-shell";
+import { SiteBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 import { GuideStructuredData } from "../../../components/guide-structured-data";
 
 export const metadata: Metadata = pageMetadata({
@@ -21,11 +22,10 @@ const essentials = [
 ] as const;
 
 export default function TaxInvoiceChecklistPage() {
-  return <ToolsShell section="guides">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><span aria-current="page">Tax invoice checklist</span></nav>
+  return <ToolsShell section="guides" path="/guides/australian-tax-invoice-checklist">
+    <SiteBreadcrumb trail={[{ href: "/guides", label: "Guides" }]} current="Tax invoice checklist" />
     <article className="tools-editorial">
       <header className="tools-editorial-heading">
-        <p className="tools-overline">Australian invoicing</p>
         <h1>What goes on a tax invoice?</h1>
         <p className="tools-editorial-lede">The details behind a document your customer can use to account for a GST-creditable purchase, without unnecessary paperwork theatre.</p>
         <div className="tools-editorial-meta"><span>For Australian businesses</span><span>Includes a practical checklist</span></div>
@@ -79,8 +79,8 @@ export default function TaxInvoiceChecklistPage() {
       </div>
     </article>
     <section className="tools-article-action">
-      <div><p className="tools-overline">Put the checklist to work</p><h2>Create an Australian invoice.</h2><p>Enter your business details, items, dates and GST treatment, then download a PDF without an account.</p></div>
-      <a className="tools-primary-link" href="/tools/invoice-generator">Open invoice generator <span aria-hidden="true">↗</span></a>
+      <div><h2>Create an Australian invoice.</h2><p>Enter your business details, items, dates and GST treatment, then download a PDF without an account.</p></div>
+      <a className="tools-primary-link" href="/tools/invoice-generator">Open invoice generator <LinkArrow /></a>
     </section>
     <GuideStructuredData name="Australian tax invoice requirements: a practical checklist" description="A practical checklist for Australian tax invoices, including supplier ABNs, taxable supplies, GST, the $1,000 recipient threshold and worked examples." path="/guides/australian-tax-invoice-checklist" />
   </ToolsShell>;

@@ -1,4 +1,5 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves same-origin static routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
 import { pageMetadata } from "../../../lib/site-metadata";
 import { ExpenseOrganiser } from "../../../components/expense-organiser";
@@ -12,12 +13,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function ExpenseOrganiserPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Expense organiser" />
+  return <ToolsShell path="/tools/expense-organiser">
+    <ToolsBreadcrumb current="Expense organiser" path="/tools/expense-organiser" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Free local-only business utility</p>
-      <h1>Keep a clear trail of what you spent.</h1>
-      <p>Build a manual expense register, compare estimated business-use amounts and export the records without signing in or uploading your receipts.</p>
+      <h1>Receipt and expense organiser</h1>
+      <p>Build an expense register, compare estimated business-use amounts and export it. Your receipts are not uploaded.</p>
     </header>
     <ExpenseOrganiser />
     <section className="tools-explain" aria-labelledby="expenses-explained">
@@ -27,9 +27,9 @@ export default function ExpenseOrganiserPage() {
       <p>For Australian source-document requirements, consult the <a target="_blank" rel="noopener noreferrer" href="https://www.ato.gov.au/businesses-and-organisations/preparing-lodging-and-paying/record-keeping-for-business">ATO business record-keeping guidance</a> and <a href="/blog/business-receipts-five-year-record-keeping">Tammy&apos;s record-keeping guide</a>.</p>
     </section>
     <aside className="tools-related" aria-label="Related resources">
-      <a href="/blog/business-receipts-five-year-record-keeping">Why keeping source records matters <span aria-hidden="true">↗</span></a>
-      <a href="/tools/bas-workpaper">Explore a BAS GST workpaper <span aria-hidden="true">↗</span></a>
-      <a href="/tools/cash-flow-forecast">Build a cash flow forecast <span aria-hidden="true">↗</span></a>
+      <a href="/blog/business-receipts-five-year-record-keeping">Why keeping source records matters <LinkArrow /></a>
+      <a href="/tools/bas-workpaper">Explore a BAS GST workpaper <LinkArrow /></a>
+      <a href="/tools/cash-flow-forecast">Build a cash flow forecast <LinkArrow /></a>
     </aside>
     <ToolStructuredData
       name="Expense and receipt organiser"

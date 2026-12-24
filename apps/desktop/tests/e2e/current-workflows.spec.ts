@@ -274,10 +274,10 @@ test("covers workspace setup, recovery, accounting, and interaction journeys thr
   ).toHaveCount(0);
 
   await assertRoute(page, "Documents", "/documents", "Documents");
-  await expect(page.getByText("Your next clear step", { exact: true })).toBeVisible();
+  await expect(page.getByText("No documents yet", { exact: true })).toBeVisible();
   await captureJourney(page, "28-documents-empty");
   await assertRoute(page, "Banking", "/banking", "Banking");
-  await expect(page.getByText("A calm start to reconciliation", { exact: true })).toBeVisible();
+  await expect(page.getByText("No statement lines yet", { exact: true })).toBeVisible();
   await captureJourney(page, "29-banking-empty");
   const createdWorkspace = await authenticatedWorkspace(page);
   expect(createdWorkspace.workspaceId).toMatch(UUID_V7);

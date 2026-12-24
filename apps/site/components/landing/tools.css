@@ -322,7 +322,7 @@
 
 .lp-tools .lp-tools-cell:focus-visible {
   outline-offset: -6px;
-  border-radius: 10px;
+  border-radius: var(--l-r-control);
   background: var(--cell-warm);
 }
 

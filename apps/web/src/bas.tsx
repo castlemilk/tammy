@@ -49,7 +49,7 @@ export function BasScreen() {
           </button>
         ) : null}
       </div>
-      <p className="notice">
+      <p className="supporting-copy">
         Drafts cover periods within calendar 2024. Full BAS preparation, declaration and lodgement
         are not available in the web app.
       </p>
@@ -124,26 +124,6 @@ export function BasScreen() {
                   changes.
                 </p>
               ) : null}
-              {workpaper.reviewWarnings.length ? (
-                <div className="notice">
-                  <p>Review before relying on this draft</p>
-                  <ul>
-                    {workpaper.reviewWarnings.map((warning) => (
-                      <li key={warning}>{warning}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
-              {workpaper.limitations.length ? (
-                <div className="notice">
-                  <p>About this draft</p>
-                  <ul>
-                    {workpaper.limitations.map((limitation) => (
-                      <li key={limitation}>{limitation}</li>
-                    ))}
-                  </ul>
-                </div>
-              ) : null}
               <section className="panel">
                 <h2>GST summary</h2>
                 <dl className="summary-list">
@@ -165,6 +145,30 @@ export function BasScreen() {
                   </div>
                 </dl>
               </section>
+              {workpaper.reviewWarnings.length || workpaper.limitations.length ? (
+                <section className="panel caution-panel">
+                  {workpaper.reviewWarnings.length ? (
+                    <div>
+                      <h2>Review before relying on this draft</h2>
+                      <ul>
+                        {workpaper.reviewWarnings.map((warning) => (
+                          <li key={warning}>{warning}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                  {workpaper.limitations.length ? (
+                    <div>
+                      <h2>About this draft</h2>
+                      <ul>
+                        {workpaper.limitations.map((limitation) => (
+                          <li key={limitation}>{limitation}</li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </section>
+              ) : null}
               {workpaper.sources.length || workpaper.candidateGstMinor === null ? (
                 <section className="panel table-panel">
                   <div className="panel-heading">

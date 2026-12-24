@@ -25,7 +25,8 @@ export default function BankReconciliationArticlePage() {
       <h2>Match the movements, not just the totals.</h2>
       <p>Work through each statement transaction, identifying the related entry in the books. A clear match normally needs more than an identical amount: check the counterparty, date, reference, bank account and the transaction&apos;s nature. Record the reason for any manual judgement.</p>
       <p>Deposits, supplier payments, internal transfers and refunds may look similar in a statement export. An internal transfer should not be misclassified as new sales revenue simply because cash arrived in the account.</p>
-      <div className="blog-table-scroll">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+      <section className="blog-table-scroll" aria-label="Fictional bank movement example" tabIndex={0}>
         <table className="blog-data-table">
           <caption>Fictional bank movement example, AUD. Statement and ledger figures are deliberately compared.</caption>
           <thead><tr><th scope="col">Movement</th><th scope="col">Bank statement</th><th scope="col">Book balance</th></tr></thead>
@@ -36,7 +37,7 @@ export default function BankReconciliationArticlePage() {
             <tr><th scope="row">Closing balance</th><td>$10,650.00</td><td>$10,690.00</td></tr>
           </tbody>
         </table>
-      </div>
+      </section>
       <p>The bank closing balance is $10,650 but the ledger shows $10,690, a $40 difference. The book has not recorded one charge that appears in the statement. That is a hypothesis to verify, not permission to manufacture a balancing transaction.</p>
     </section>
 

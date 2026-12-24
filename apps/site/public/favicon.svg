@@ -1,6 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96">
-  <title>Tammy Accounting</title>
-  <rect x="2" y="2" width="92" height="92" rx="20" fill="#235c4b"/>
-  <path fill="#fffcf6" d="M41 29h2v27a25 25 0 0 1-25 25h-2V54a25 25 0 0 1 25-25Z" transform="rotate(-12 30 55)"/>
-  <path fill="#fffcf6" d="M53 19h2a25 25 0 0 1 25 25v27h-2a25 25 0 0 1-25-25Z" transform="rotate(12 66 45)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48"><style>.k{fill:#1B1C1E}@media (prefers-color-scheme:dark){.k{fill:#ECECE8}}</style><rect class="k" x="4" y="4" width="18" height="18" rx="3"/><rect x="26" y="4" width="18" height="18" rx="3" fill="#FF5A1F"/><rect class="k" x="4" y="26" width="18" height="18" rx="3"/><rect class="k" x="26" y="26" width="18" height="18" rx="3"/></svg>

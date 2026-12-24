@@ -351,15 +351,15 @@ test("unsupported GST method is retained as a specific review finding and cannot
   await expect(page.getByRole("heading", { name: "BAS preparation", exact: true })).toBeVisible();
   await page.getByLabel("Effective from", { exact: true }).fill("2026-07-01");
   for (const [label, value] of [
-    ["GST obligation", "active"],
-    ["GST registration status", "registered"],
-    ["GST reporting method", "unsupported"],
-    ["GST turnover category", "small"],
-    ["GST basis", "cash"],
-    ["GST cadence", "quarterly"],
-    ["PAYGW obligation", "not applicable"],
-    ["PAYGI obligation", "not applicable"],
-    ["PAYGI method", "not applicable"],
+    ["GST obligation", "Active"],
+    ["GST registration status", "Registered"],
+    ["GST reporting method", "Unsupported"],
+    ["GST turnover category", "Small"],
+    ["GST basis", "Cash"],
+    ["GST cadence", "Quarterly"],
+    ["PAYGW obligation", "Not applicable"],
+    ["PAYGI obligation", "Not applicable"],
+    ["PAYGI method", "Not applicable"],
   ] as const) {
     await page.getByRole("combobox", { name: label, exact: true }).selectOption({ label: value });
   }
@@ -375,7 +375,7 @@ test("unsupported GST method is retained as a specific review finding and cannot
   ]) {
     await page
       .getByRole("combobox", { name: label, exact: true })
-      .selectOption({ label: "not applicable" });
+      .selectOption({ label: "Not applicable" });
   }
   await page
     .getByLabel("GST decision reason", { exact: true })
@@ -419,7 +419,7 @@ test("unsupported GST method is retained as a specific review finding and cannot
   if (!suggestion) throw new Error("BAS_GUARD_Q3_SUGGESTION_MISSING");
   await periodSelect.selectOption(suggestion.value);
   await page.getByRole("combobox", { name: "Due-date basis", exact: true }).selectOption({
-    label: "user recorded external date",
+    label: "User recorded external date",
   });
   await page.getByLabel("Confirmed due date", { exact: true }).fill("2026-10-28");
   await fillEvidenceGroup(page, "Actual statement due-date evidence identity", dueDateEvidence);

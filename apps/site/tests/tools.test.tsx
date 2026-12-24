@@ -6,6 +6,7 @@ import InvoiceGeneratorPage, { metadata as invoiceMetadata } from "../app/tools/
 import DueDateCalculatorPage, { metadata as dueMetadata } from "../app/tools/invoice-due-date-calculator/page";
 import { addCalendarDays, aud, gstBreakdown, parseAudCents, parseQuantityMilli } from "../lib/tools/calculations";
 import { calculateInvoice, validateInvoiceDraft } from "@tammy/invoices/model";
+import { plainDocumentError } from "../lib/tools/document-errors";
 import { readFileSync } from "node:fs";
 
 afterEach(cleanup);
@@ -86,7 +87,7 @@ describe("Tammy business tools", () => {
     render(<DueDateCalculatorPage />);
     fireEvent.change(screen.getByLabelText("Invoice issue date"), { target: { value: "2028-02-28" } });
     fireEvent.change(screen.getByLabelText("Payment terms (calendar days)"), { target: { value: "30" } });
-    expect(screen.getByText("2028-03-29")).toBeTruthy();
+    expect(screen.getByText("Wednesday 29 March 2028")).toBeTruthy();
     expect(dueMetadata.alternates).toEqual({ canonical: "/tools/invoice-due-date-calculator" });
   });
 
@@ -98,6 +99,18 @@ describe("Tammy business tools", () => {
     expect(invoiceMetadata.alternates).toEqual({ canonical: "/tools/invoice-generator" });
     expect(screen.getByLabelText("My business is registered for GST")).toBeTruthy();
     expect(screen.getByRole("button", { name: /Add line item/ })).toBeTruthy();
+  });
+
+  it("says nothing is wrong until a download is attempted, then names what is missing in plain words", () => {
+    render(<InvoiceGeneratorPage />);
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Download invoice PDF" }));
+    const alert = screen.getByRole("alert").textContent ?? "";
+    expect(alert).toMatch(/^Add your business name, your ABN/);
+    expect(alert).not.toMatch(/lines\[|is required/);
+    expect(plainDocumentError("lines[1].description: is required")).toBe("Item 2: add a description.");
+    expect(plainDocumentError("dueDate: cannot precede issueDate")).toBe("Check the due date. It can’t be earlier than the first date.");
+    expect(plainDocumentError("Something else")).toBe("Something else");
   });
 
   it("indexes every public tool and references the canonical host", () => {

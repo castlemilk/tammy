@@ -6,7 +6,7 @@
  *
  * Composition: the statement and the brand mark share the top row as two
  * masses of the same height; the copy and the actions share the row beneath;
- * the version line closes the band. The only motion is the mark opening once
+ * the version line closes the band. The only motion is the orange key going down once
  * (closing-mark.tsx).
  */
 import { publicContent } from "../../content/public-content.generated";
@@ -43,7 +43,7 @@ export function Closing() {
             <p>A public Mac download is not available from this site yet.</p>
           </div>
           <div className="lp-closing-actions">
-            <a className="lp-btn lp-btn--light" href={enquiryHref}>
+            <a className="lp-btn lp-btn--solid" href={enquiryHref}>
               Enquire about Tammy
               <Arrow />
             </a>

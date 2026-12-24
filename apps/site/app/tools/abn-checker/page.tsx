@@ -1,4 +1,5 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
 import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
@@ -12,12 +13,11 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default function AbnCheckerPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="ABN checker" />
+  return <ToolsShell path="/tools/abn-checker">
+    <ToolsBreadcrumb current="ABN checker" path="/tools/abn-checker" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Australian business identifiers</p>
-      <h1>Check the number. Then check the register.</h1>
-      <p>Check whether an Australian Business Number has the correct 11-digit format and checksum, without submitting it anywhere.</p>
+      <h1>ABN checker</h1>
+      <p>Check that an Australian Business Number has the right 11-digit format and checksum. Nothing is sent anywhere.</p>
     </header>
     <AbnChecker />
     <section className="tools-explain" aria-labelledby="abn-check-explain">
@@ -27,8 +27,8 @@ export default function AbnCheckerPage() {
       <p>The method is documented by <a href="https://abr.business.gov.au/Help/AbnFormat" target="_blank" rel="noopener noreferrer">ABN Lookup’s format guide</a>. This tool does not query or scrape ABR records.</p>
     </section>
     <aside className="tools-related" aria-label="Related tools">
-      <a href="/tools/invoice-generator">Prepare an invoice <span aria-hidden="true">↗</span></a>
-      <a href="/guides/australian-tax-invoice-checklist">Read the tax invoice checklist <span aria-hidden="true">↗</span></a>
+      <a href="/tools/invoice-generator">Prepare an invoice <LinkArrow /></a>
+      <a href="/guides/australian-tax-invoice-checklist">Read the tax invoice checklist <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Australian ABN checksum checker" description="Validate 11-digit Australian Business Number format using the official modulus-89 checksum, locally in the browser." path="/tools/abn-checker" />
   </ToolsShell>;

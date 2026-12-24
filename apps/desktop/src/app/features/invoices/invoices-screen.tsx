@@ -6,7 +6,6 @@ import {
   validateInvoiceForIssue,
 } from "@tammy/invoices/model";
 import { assertInvoicePdfReady } from "@tammy/invoices/pdf-policy";
-import { ArrowLeft, Download, Eye, Plus } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { normalizeAbnInput } from "../../../shared/abn";
 import type {
@@ -14,6 +13,7 @@ import type {
   InvoiceLogoPreview,
   InvoiceTemplateDefaults,
 } from "../../../shared/invoice-template";
+import { ArrowLeft, Download, Eye, Plus } from "../../components/icons";
 import { WorkNotice } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -504,7 +504,6 @@ export function InvoicesScreen({ api }: { readonly api: InvoicesApi }) {
       ) : null}
       <ScreenHeading
         area="Sales · Invoices"
-        variant="workspace"
         headingRef={headingRef}
         title={showEditor ? current?.draft.number || "New invoice" : "Invoices"}
         description={
@@ -522,7 +521,7 @@ export function InvoicesScreen({ api }: { readonly api: InvoicesApi }) {
               "Review the details and save your draft before issuing."
             )
           ) : (
-            "Create, view and manage your invoices."
+            "Draft, issue and track your invoices."
           )
         }
         status={
@@ -684,7 +683,7 @@ export function InvoicesScreen({ api }: { readonly api: InvoicesApi }) {
           ) : (
             <form className="grid min-w-0 gap-6" onSubmit={save}>
               <div className="grid min-w-0 items-start gap-6 min-[1280px]:grid-cols-[minmax(0,1fr)_340px]">
-                <div className="grid min-w-0 content-start gap-4">
+                <div className="work-surface grid min-w-0 content-start gap-4 p-5">
                   <fieldset className="grid min-w-0 gap-3" disabled={busy || issued}>
                     <legend
                       className="focus-ring mb-3 w-fit rounded-lg text-[16px] font-semibold text-foreground"

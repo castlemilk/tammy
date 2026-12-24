@@ -22,9 +22,9 @@ export function Hero() {
         <div className="lp-grid lp-hero-top">
           <div className="lp-hero-statement">
             <h1 className="lp-h1" id="landing-heading">
-              Mac accounting.{" "}
+              Your books.{" "}
               <br />
-              <span>For Australia.</span>
+              <span>On your Mac.</span>
             </h1>
           </div>
           <div className="lp-hero-intro">
@@ -34,12 +34,12 @@ export function Hero() {
               your browser today.
             </p>
             <div className="lp-hero-actions">
-              <a className="lp-btn lp-btn--solid" href="#workflow">
+              <a className="lp-btn lp-btn--solid" href="#free-tools">
+                Try free tools
+              </a>
+              <a className="lp-btn lp-btn--outline" href="#workflow">
                 See how it works
                 <Arrow />
-              </a>
-              <a className="lp-btn lp-btn--outline" href="#free-tools">
-                Try free tools
               </a>
             </div>
             <div className="lp-hero-status">

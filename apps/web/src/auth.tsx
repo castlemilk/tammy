@@ -1,6 +1,7 @@
-import { LockKeyhole } from "lucide-react";
 import { type FormEvent, type ReactNode, useState } from "react";
 import { ApiError, api } from "./api";
+import { TammyWordmark } from "./brand";
+import { LockKeyhole } from "./icons";
 import type { Session } from "./types";
 import { deadlineLabel, errorMessage } from "./utils";
 
@@ -131,7 +132,7 @@ export function WorkspaceAccess({
     <main className="auth-page">
       <section className="auth-card">
         <header className="auth-heading">
-          <span className="wordmark">Tammy</span>
+          <TammyWordmark className="wordmark" label="Tammy" />
           <h1>
             {recovery
               ? "Save your recovery code"
