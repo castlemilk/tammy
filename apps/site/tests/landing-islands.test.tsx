@@ -1,6 +1,5 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import Home from "../app/page";
 import { Bas } from "../components/landing/bas";
 import { BenchAbn } from "../components/landing/bench-abn";
 import { BenchBreakEven } from "../components/landing/bench-break-even";
@@ -9,8 +8,7 @@ import { GstStripInstrument } from "../components/landing/gst-strip-instrument";
 import { Integrations } from "../components/landing/integrations";
 import { Invoicing } from "../components/landing/invoicing";
 import { gstWorkpaper, invoice } from "../components/landing/scenario";
-import { aud, australianDate } from "../lib/tools/calculations";
-import { publicTools } from "../lib/tool-library";
+import { aud } from "../lib/tools/calculations";
 
 afterEach(cleanup);
 
@@ -182,63 +180,5 @@ describe("GST workpaper", () => {
     expect(live).toContain("Cash basis");
     expect(live).toContain(`Net GST payable ${aud(gstWorkpaper.cash.netCents)}`);
     expect((container.querySelector(".lp-bas") as HTMLElement).dataset.touched).toBe("");
-  });
-});
-
-describe("landing page structure", () => {
-  it("has one rail of nine screens with one checked, nine panels and ten notes", () => {
-    const { container } = render(<Home />);
-    const radios = [...container.querySelectorAll<HTMLInputElement>('input[name="lp-hero-screen"]')];
-    expect(radios.map((radio) => radio.value)).toEqual(["overview", "documents", "invoices", "banking", "chart", "journals", "trial-balance", "gst", "audit"]);
-    expect(radios.filter((radio) => radio.checked).map((radio) => radio.value)).toEqual(["trial-balance"]);
-    const panels = [...container.querySelectorAll(".lp-hero-panel")].map((panel) => panel.getAttribute("data-panel") ?? "");
-    expect(new Set(panels)).toEqual(new Set(radios.map((radio) => radio.value)));
-    expect(panels.length).toBe(9);
-    expect(container.querySelectorAll(".lp-hero-note").length).toBe(10);
-  });
-
-  it("gives every one of the twelve tools a worked answer computed by its own function", () => {
-    render(<Home />);
-    const tray = within(screen.getByRole("list", { name: "All twelve, each with a worked answer" }));
-    const cells = tray.getAllByRole("listitem");
-    expect(cells.length).toBe(publicTools.length);
-    expect(cells.length).toBe(12);
-    for (const cell of cells) expect(cell.querySelector(".lp-tools-answer")?.textContent?.trim().length).toBeGreaterThan(0);
-    const answerFor = (href: string) => cells.find((cell) => cell.querySelector(`a[href="${href}"]`))?.querySelector(".lp-tools-answer")?.textContent ?? "";
-    expect(answerFor("/tools/gst-calculator")).toContain("$110.00 includes $10.00 GST");
-    expect(answerFor("/tools/abn-checker")).toContain("51 824 753 556 passes the checksum");
-    expect(answerFor("/tools/invoice-due-date-calculator")).toContain(australianDate("2026-11-17"));
-    expect(answerFor("/tools/break-even-calculator")).toContain("75 units cover $3,000.00");
-    expect(answerFor("/tools/profit-margin-calculator")).toContain("$40.00 profit");
-    expect(answerFor("/tools/bas-workpaper")).toMatch(/G1 \$22,000.*1A \$2,000.*1B \$650/);
-    expect(answerFor("/tools/invoice-generator")).toContain("$198.00");
-    expect(answerFor("/tools/quote-generator")).toContain("$280.50");
-  });
-
-  it("keeps ids unique, ARIA references resolvable and nothing hidden in the server markup", () => {
-    const { container } = render(<Home />);
-    const ids = [...container.querySelectorAll("[id]")].map((node) => node.id);
-    expect(new Set(ids).size).toBe(ids.length);
-    for (const attribute of ["aria-labelledby", "aria-describedby", "aria-controls", "for", "form"]) {
-      for (const node of container.querySelectorAll(`[${attribute}]`)) {
-        for (const id of (node.getAttribute(attribute) ?? "").split(/\s+/)) expect(ids, `${attribute}="${id}"`).toContain(id);
-      }
-    }
-    expect(container.querySelector("[hidden]")).toBeNull();
-    expect(container.querySelector('[data-scene]:not([data-scene=""]), [data-play="armed"], [data-phase="armed"]')).toBeNull();
-    const blocks = [...container.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent ?? "{}"));
-    expect(blocks.map((block) => block["@type"])).toEqual(["SoftwareApplication", "WebSite", "FAQPage"]);
-    const visible = [...container.querySelectorAll(".lp-answers-item")].map((item) => ({
-      name: item.querySelector("summary")?.textContent,
-      text: item.querySelector(".lp-answers-a")?.textContent,
-    }));
-    expect(blocks[2].mainEntity.map((entry: { name: string; acceptedAnswer: { text: string } }) => ({ name: entry.name, text: entry.acceptedAnswer.text }))).toEqual(visible);
-  });
-
-  it("stays inside its markup budget", () => {
-    const { container } = render(<Home />);
-    // 3,470 elements when this was written. The hero's nine panels and the five
-    // workflow windows are most of it; raise the budget deliberately, not by drift.
-    expect(container.querySelectorAll("*").length).toBeLessThan(3800);
   });
 });

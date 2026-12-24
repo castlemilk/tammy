@@ -587,6 +587,23 @@
   }
 }
 
+/* On a 320px phone the usual gaps push the last digits of the amounts out of the window. */
+@container (max-width: 329.98px) {
+  .lp-features-ov-entries th,
+  .lp-features-ov-entries td {
+    padding-inline: 4px 2px;
+  }
+
+  .lp-features-ov-entries th[data-num],
+  .lp-features-ov-entries td[data-num] {
+    padding-left: 4px;
+  }
+
+  .lp-features-ov-entries .lp-code {
+    margin-right: 4px;
+  }
+}
+
 @container (min-width: 330px) {
   .lp-features-ov-fields {
     grid-template-columns: repeat(2, minmax(0, 1fr));

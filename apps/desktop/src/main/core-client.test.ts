@@ -84,7 +84,7 @@ import {
   UnlockWorkspaceRequestSchema,
   WorkspaceService,
 } from "@tammy/connect-client/tammy/v1/workspace_pb.js";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { CoreReadiness } from "../shared/readiness";
 import {
@@ -109,6 +109,16 @@ const READINESS = Object.freeze({
   caPem: "SECRET TEST CA",
   capability: CAPABILITY,
 }) satisfies Readonly<CoreReadiness>;
+
+afterEach(() => vi.useRealTimers());
+
+/** Runs calls against a clock that only moves when told to, past the 5-second default deadline. */
+async function pastDefaultDeadline<T>(start: () => Promise<T>): Promise<T> {
+  vi.useFakeTimers();
+  const pending = start();
+  await vi.advanceTimersByTimeAsync(5_300);
+  return await pending;
+}
 
 function fakeTransport(
   response: {
@@ -754,11 +764,15 @@ describe("createCoreClient", () => {
     const preparationClient = client.basPreparation;
     if (!preparationClient) throw new Error("BAS preparation client is unavailable.");
     const proofReads = basProofReadOperations(preparationClient);
-    const results = await Promise.allSettled([
-      client.getDiagnostics(),
-      preparationClient.listBasObligationsProfiles(create(ListBasObligationsProfilesRequestSchema)),
-      ...proofReads.map((read) => read.call()),
-    ]);
+    const results = await pastDefaultDeadline(() =>
+      Promise.allSettled([
+        client.getDiagnostics(),
+        preparationClient.listBasObligationsProfiles(
+          create(ListBasObligationsProfilesRequestSchema),
+        ),
+        ...proofReads.map((read) => read.call()),
+      ]),
+    );
 
     for (const result of results.slice(0, 2)) {
       expect(result.status).toBe("rejected");
@@ -784,7 +798,7 @@ describe("createCoreClient", () => {
       expect(matching[0]?.timeoutMs).toBeLessThanOrEqual(30_000);
       expect(matching[0]?.headers.get("X-Tammy-Capability")).toBe(CAPABILITY);
     }
-  }, 8_000);
+  });
 
   it("bounds workspace creation at 30 seconds while ordinary RPCs keep the 5-second default", async () => {
     const { factory, receivedTimeouts, receivedWorkspaceCreateCalls } = fakeTransport(
@@ -793,10 +807,12 @@ describe("createCoreClient", () => {
       5_300,
     );
     const client = createCoreClient(READINESS, factory);
-    const [ordinaryResult, workspaceResult] = await Promise.allSettled([
-      client.getDiagnostics(),
-      client.createWorkspace(create(CreateWorkspaceRequestSchema)),
-    ]);
+    const [ordinaryResult, workspaceResult] = await pastDefaultDeadline(() =>
+      Promise.allSettled([
+        client.getDiagnostics(),
+        client.createWorkspace(create(CreateWorkspaceRequestSchema)),
+      ]),
+    );
 
     expect(ordinaryResult.status).toBe("rejected");
     if (ordinaryResult.status === "rejected")
@@ -809,7 +825,7 @@ describe("createCoreClient", () => {
     expect(receivedWorkspaceCreateCalls[0]?.timeoutMs).toBeGreaterThan(29_000);
     expect(receivedWorkspaceCreateCalls[0]?.timeoutMs).toBeLessThanOrEqual(30_000);
     expect(receivedWorkspaceCreateCalls[0]?.headers.get("X-Tammy-Capability")).toBe(CAPABILITY);
-  }, 8_000);
+  });
 
   it("bounds BAS regeneration and revision commands at 30 seconds without changing other RPCs", async () => {
     const { factory, receivedTimeouts, receivedBasCommandCalls } = fakeTransport(
@@ -823,6 +839,7 @@ describe("createCoreClient", () => {
 
     const revisionController = new AbortController();
     const regenerationController = new AbortController();
+    vi.useFakeTimers();
     const pending = Promise.allSettled([
       client.getDiagnostics(),
       preparation.regenerateBasPreparation(create(RegenerateBasPreparationRequestSchema)),
@@ -849,6 +866,7 @@ describe("createCoreClient", () => {
     await vi.waitFor(() => expect(receivedBasCommandCalls).toHaveLength(6));
     regenerationController.abort();
     revisionController.abort();
+    await vi.advanceTimersByTimeAsync(5_300);
     const results = await pending;
 
     expect(results[0]?.status).toBe("rejected");
@@ -899,7 +917,7 @@ describe("createCoreClient", () => {
       expect(cancelled?.timeoutMs).toBeLessThanOrEqual(30_000);
       for (const call of calls) expect(call.headers.get("X-Tammy-Capability")).toBe(CAPABILITY);
     }
-  }, 8_000);
+  });
 
   it("preserves explicit shorter BAS read deadlines, cancellation signals, and caller headers", async () => {
     const { factory, receivedBasPreparationCalls } = fakeTransport(undefined, undefined, 500);

@@ -27,6 +27,7 @@ describe("Movement fields on a narrow screen", () => {
 describe("Keeping a forecast when exploring sample figures", () => {
   it("protects an edited opening balance even with no movements and lets Escape keep it", () => {
     render(<CashFlowForecast />);
+    expect(screen.getByText(/No receipts or payments yet/i)).toBeTruthy();
     fireEvent.change(opening(), { target: { value: "9750.37" } });
     fireEvent.click(sample());
     expect(confirmation()).toBeTruthy();

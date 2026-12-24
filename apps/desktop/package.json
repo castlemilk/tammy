@@ -16,7 +16,7 @@
     "package": "pnpm build && electron-builder --config electron-builder.yml --dir --publish never",
     "package:mas:unsigned": "pnpm build && electron-builder --config electron-builder.yml --mac mas --arm64 --publish never",
     "pretest": "pnpm prepare:runtime",
-    "test": "vitest run --maxWorkers=1",
+    "test": "vitest run",
     "pretest:watch": "pnpm prepare:runtime",
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",

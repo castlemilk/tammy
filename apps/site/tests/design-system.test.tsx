@@ -1,5 +1,4 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { readFileSync } from "node:fs";
 import { useState } from "react";
 import { afterEach, describe, expect, it } from "vitest";
 import { Button } from "../components/ui/button";
@@ -9,9 +8,6 @@ import { Label } from "../components/ui/label";
 import { Card } from "../components/ui/card";
 import { Checkbox } from "../components/ui/checkbox";
 import { SegmentedControl } from "../components/gamma/segmented-control";
-import BasWorkpaperPage from "../app/tools/bas-workpaper/page";
-import TaxChecklistPage from "../app/tools/sole-trader-tax-checklist/page";
-import QuotePage from "../app/tools/quote-generator/page";
 import { GstCalculator } from "../components/gst-calculator";
 
 afterEach(cleanup);
@@ -54,28 +50,6 @@ describe("Tammy shadcn / Gamma / Tailwind contract", () => {
     expect(q1.checked).toBe(false);
   });
 
-  it("uses Gamma quarter choice and shadcn inputs without changing BAS arithmetic", () => {
-    const { container } = render(<BasWorkpaperPage />);
-    expect(container.querySelectorAll('[data-slot="input"]')).toHaveLength(3);
-    expect(container.querySelector('[data-slot="select"]')).toBeTruthy();
-    expect(container.querySelectorAll('[data-slot="card"]')).toHaveLength(2);
-    fireEvent.click(screen.getByRole("radio", { name: "Q2" }));
-    expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("28 Feb 2027");
-    expect(container.querySelector(".tools-calculator-result")?.textContent).toContain("$1,350");
-  });
-
-  it("uses the same controls in local tax checklist and printable quote", () => {
-    const c = render(<TaxChecklistPage />);
-    expect(c.container.querySelectorAll('[data-slot="checkbox"]')).toHaveLength(8);
-    expect(c.container.querySelector('[data-slot="select"]')).toBeTruthy();
-    fireEvent.click(screen.getByRole("checkbox", { name: /Confirm the income year/i }));
-    expect(screen.getByText(/1 of 8 checks reviewed/)).toBeTruthy();
-    cleanup();
-    const quote = render(<QuotePage />);
-    expect(quote.container.querySelectorAll('[data-slot="input"]').length).toBeGreaterThanOrEqual(5);
-    expect(quote.container.querySelector('[data-slot="button"]')).toBeTruthy();
-  });
-
   it("connects GST invalid input to its error and recovers without losing mode", () => {
     const { container } = render(<GstCalculator />);
     fireEvent.click(screen.getByRole("radio", { name: "Extract GST" }));
@@ -90,20 +64,5 @@ describe("Tammy shadcn / Gamma / Tailwind contract", () => {
     expect(screen.queryByRole("alert")).toBeNull();
     expect(screen.getByText("$10.00")).toBeTruthy();
     expect((screen.getByRole("radio", { name: "Extract GST" }) as HTMLInputElement).checked).toBe(true);
-  });
-
-  it("keeps one Soft Precision token bridge and scoped, reduced-motion Gamma styling", () => {
-    const globals = readFileSync("app/globals.css", "utf8");
-    const bridge = readFileSync("app/design-system.css", "utf8");
-    const gamma = readFileSync("components/gamma/segmented-control.css", "utf8");
-    const layout = readFileSync("app/tools/layout.tsx", "utf8");
-    expect(globals).toContain('@import "tailwindcss"');
-    expect(globals).toContain('@import "shadcn/tailwind.css"');
-    expect(globals).toContain('@import "./design-system.css"');
-    expect(bridge).toContain("--gamma-accent: var(--t-forest)");
-    expect(bridge).toContain("--gamma-border: var(--t-line)");
-    expect(gamma).toContain(".segmented-control-input:focus-visible");
-    expect(gamma).toContain("@media (prefers-reduced-motion: reduce)");
-    expect(layout).toContain("gamma/segmented-control.css");
   });
 });

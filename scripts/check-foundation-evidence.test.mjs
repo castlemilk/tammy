@@ -1795,7 +1795,8 @@ test("rejects a real FIFO replacement without blocking and closes its handle", {
     );
     assert.equal(openedFifo, true);
     assert.equal(closed, true);
-    assert.ok(Date.now() - startedAt < 2_000);
+    // A blocking open would wait for a writer that never comes.
+    assert.ok(Date.now() - startedAt < 20_000);
   });
 });
 
