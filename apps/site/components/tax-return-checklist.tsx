@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { LinkArrow } from "./link-arrow";
 import { Button } from "./ui/button";
 import { Card } from "./ui/card";
 import { Checkbox } from "./ui/checkbox";
@@ -25,7 +26,7 @@ export function TaxReturnChecklist() {
   }
   return <Card className="tools-checker" aria-labelledby="sole-trader-checklist-heading">
     <div className="tools-checker-header">
-      <div><p className="tools-overline">Local reading checklist</p><h2 id="sole-trader-checklist-heading">Prepare the records you need.</h2></div>
+      <div><h2 id="sole-trader-checklist-heading">Prepare the records you need.</h2></div>
       <div className="flex min-w-[190px] flex-col gap-2">
         <Label htmlFor="sole-trader-income-year">Income year</Label>
         <Select id="sole-trader-income-year" value={year} onChange={(event) => setYear(event.target.value)}>
@@ -45,7 +46,7 @@ export function TaxReturnChecklist() {
     <div className="tools-checker-actions">
       <Button onClick={() => window.print()}>Print checklist</Button>
       <Button variant="outline" disabled={checked.length === 0} onClick={() => setChecked([])}>Reset checks</Button>
-      <a href="https://www.ato.gov.au/" target="_blank" rel="noopener noreferrer">Open the ATO website <span aria-hidden="true">↗</span></a>
+      <a href="https://www.ato.gov.au/" target="_blank" rel="noopener noreferrer">Open the ATO website <LinkArrow /></a>
     </div>
     <p className="tools-help">No names, incomes, ABNs, amounts or selections are saved or transmitted. Checking a task is for your own preparation, not proof of eligibility or completion of lodgement.</p>
   </Card>;

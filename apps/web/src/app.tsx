@@ -4,6 +4,7 @@ import { ApiError, api } from "./api";
 import { WorkspaceAccess } from "./auth";
 import { BankingScreen } from "./banking";
 import { BasScreen } from "./bas";
+import { TammyWordmark } from "./brand";
 import { DocumentsScreen } from "./documents";
 import { ConnectionsScreen, IntelligenceScreen } from "./insights";
 import { OverviewScreen } from "./overview";
@@ -92,7 +93,7 @@ export function App() {
     return (
       <main className="auth-page">
         <section className="auth-card">
-          <span className="wordmark">Tammy</span>
+          <TammyWordmark className="wordmark" label="Tammy" />
           <h1>Local service unavailable</h1>
           <p>{error}</p>
           <button

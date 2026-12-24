@@ -55,7 +55,7 @@ for (const filename of entries) {
   for (const [index, pattern] of banned.entries()) {
     if (pattern.test(mdx)) failuresForFile.push("editorial cliché pattern " + (index + 1));
   }
-  for (const match of mdx.matchAll(/<Figure[^>]+src="(\/assets\/[a-z0-9-]+\.svg)"/g)) {
+  for (const match of mdx.matchAll(/<Figure[^>]+src="(\/assets\/[a-z0-9-]+\.(?:svg|webp))"/g)) {
     if (!existsSync(join(site, "public", match[1])))
       failuresForFile.push("missing local illustration " + match[1]);
   }

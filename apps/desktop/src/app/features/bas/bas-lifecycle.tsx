@@ -123,7 +123,7 @@ import {
   GetCurrentUserResponseSchema,
   Role,
 } from "@tammy/connect-client/tammy/v1/identity_pb.js";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { isBasPreparationCorrectionCode } from "../../../shared/bas-preparation-errors";
 import { BAS_PREPARATION_RESPONSE_FRAME_LIMIT } from "../../../shared/bas-preparation-ipc";
@@ -1993,7 +1993,7 @@ export function BasPreparationLifecycle({
       <ScreenHeading
         area="Reporting · Australian tax"
         title="BAS preparation"
-        description="Prepare, validate and review exact local snapshots. Tammy never submits BAS information to the ATO."
+        description="Work out this period's BAS from your records, then review it. Tammy never submits BAS information to the ATO."
         action={
           <p className="max-w-[360px] text-[12px] leading-5 text-muted-foreground">{lodgerCopy}</p>
         }
@@ -2009,7 +2009,7 @@ export function BasPreparationLifecycle({
             key={tab}
             onClick={() => setStage(tab)}
             type="button"
-            variant={stage === tab ? "default" : "ghost"}
+            variant={stage === tab ? "current" : "ghost"}
           >
             {tab}
           </Button>
@@ -2476,11 +2476,11 @@ function PrepareStage(props: any) {
       />
       <section className="work-surface grid gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-[17px] font-semibold">Obligations profile</h2>
+          <h2 className="text-[16px] font-semibold leading-6">Obligations profile</h2>
           <label className="grid gap-1.5 text-[12px] font-semibold">
             Selected immutable profile
             <select
-              className="work-input h-11 min-w-[240px] text-[14px]"
+              className="work-input h-11 w-full min-w-0 text-[14px] sm:min-w-[240px]"
               onChange={(event) => setSelectedProfile(event.target.value)}
               value={selectedProfile ?? ""}
             >
@@ -2496,17 +2496,19 @@ function PrepareStage(props: any) {
             </select>
           </label>
         </div>
-        <p className="text-[12px] leading-5 text-muted-foreground">
-          Profiles are retained as immutable revisions. Unknown means the question is still
-          unresolved; it does not mean inactive.
+        <p className="max-w-[720px] text-[13px] leading-5 text-muted-foreground">
+          Answer what you know. Unknown means still to be decided; it does not mean an obligation is
+          inactive. Each save is kept as its own revision.
         </p>
-        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 max-[560px]:grid-cols-1">
+        <FieldGroup title="When these answers apply">
           <DateInput label="Effective from" value={effectiveStart} setValue={setEffectiveStart} />
           <DateInput
             label="Effective through (optional)"
             value={effectiveEnd}
             setValue={setEffectiveEnd}
           />
+        </FieldGroup>
+        <FieldGroup title="GST">
           <EnumField
             label="GST obligation"
             value={gstApplicability}
@@ -2567,7 +2569,7 @@ function PrepareStage(props: any) {
             ])}
           />
           <TextInput label="GST decision reason" value={gstReason} setValue={setGstReason} />
-        </div>
+        </FieldGroup>
         {!effectiveStart ? (
           <p className="text-[12px] leading-5 text-warning" role="note">
             Enter the profile effective start date before saving.
@@ -2603,7 +2605,7 @@ function PrepareStage(props: any) {
             ) : null}
           </div>
         ) : null}
-        <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <FieldGroup title="PAYG withholding (PAYGW)">
           <EnumField
             label="PAYGW obligation"
             value={paygwApplicability}
@@ -2648,6 +2650,8 @@ function PrepareStage(props: any) {
             ])}
           />
           <TextInput label="PAYGW reason" value={paygwReason} setValue={setPaygwReason} />
+        </FieldGroup>
+        <FieldGroup title="PAYG instalments (PAYGI)">
           <EnumField
             label="PAYGI obligation"
             value={paygiApplicability}
@@ -2680,32 +2684,29 @@ function PrepareStage(props: any) {
             ])}
           />
           <TextInput label="PAYGI reason" value={paygiReason} setValue={setPaygiReason} />
-        </div>
+        </FieldGroup>
         {!paygiProfileMethodConsistent ? (
           <p className="text-[12px] leading-5 text-warning" role="note">
             Not-applicable PAYGI must use the not-applicable method. Active PAYGI cannot use that
             method.
           </p>
         ) : null}
-        <div className="grid gap-3 rounded-xl border border-border bg-background p-4">
-          <h3 className="text-[14px] font-semibold">Other activity statement obligations</h3>
-          <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-            {OTHER_OBLIGATIONS.map(([key, label]) => (
-              <EnumField
-                key={key}
-                label={label}
-                value={otherAnswers[key] ?? BasApplicability.UNKNOWN}
-                setValue={(value: BasApplicability) =>
-                  setOtherAnswers((current: Record<string, BasApplicability>) => ({
-                    ...current,
-                    [key]: value,
-                  }))
-                }
-                options={applicabilityOptions}
-              />
-            ))}
-          </div>
-        </div>
+        <FieldGroup title="Other activity statement obligations">
+          {OTHER_OBLIGATIONS.map(([key, label]) => (
+            <EnumField
+              key={key}
+              label={label}
+              value={otherAnswers[key] ?? BasApplicability.UNKNOWN}
+              setValue={(value: BasApplicability) =>
+                setOtherAnswers((current: Record<string, BasApplicability>) => ({
+                  ...current,
+                  [key]: value,
+                }))
+              }
+              options={applicabilityOptions}
+            />
+          ))}
+        </FieldGroup>
         {paygiMethodNeedsIncomeYear ? (
           <div className="grid gap-3 rounded-xl border border-border bg-background p-4">
             <h3 className="text-[14px] font-semibold">PAYGI confirmed income year</h3>
@@ -2742,16 +2743,17 @@ function PrepareStage(props: any) {
             ) : null}
           </div>
         ) : null}
-        <EvidenceEditor
-          value={evidence}
-          setValue={setEvidence}
-          label="Shared retained profile evidence identity"
-        />
-        <p className="text-[12px] leading-5 text-muted-foreground">
-          This exact source is attached to GST, PAYGW, PAYGI and each selected active or not
-          applicable answer in the other-obligations inventory. It also confirms the PAYGI income
-          year. Unknown answers remain unresolved and receive no reason or evidence.
-        </p>
+        <EvidenceDisclosure
+          help="One record backs every answer above that isn't Unknown, and the PAYGI income year."
+          needed={hasDecidedObligation}
+          title="Record that supports these answers"
+        >
+          <EvidenceEditor
+            value={evidence}
+            setValue={setEvidence}
+            label="Shared retained profile evidence identity"
+          />
+        </EvidenceDisclosure>
         {hasDecidedObligation && !profileEvidenceComplete ? (
           <p className="text-[12px] leading-5 text-warning" role="note">
             Enter a complete retained source identity before saving a decided obligation or selected
@@ -2770,8 +2772,8 @@ function PrepareStage(props: any) {
           setValue={setProfileReason}
         />
         <p className="text-[12px] leading-5 text-muted-foreground">
-          This reviewed profile reason is also retained as the reason for every selected active or
-          not applicable answer in the other-obligations inventory.
+          This reason is also kept for each answer you gave under other activity statement
+          obligations.
         </p>
         <Button
           className="h-11 w-fit text-[13px]"
@@ -2784,7 +2786,7 @@ function PrepareStage(props: any) {
       </section>
 
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">Period selection and due date</h2>
+        <h2 className="text-[16px] font-semibold leading-6">Period selection and due date</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4 max-[560px]:grid-cols-1">
           <label className="grid gap-1.5 text-[12px] font-semibold">
             Confirmed period history
@@ -2848,11 +2850,17 @@ function PrepareStage(props: any) {
             records the confirmation as unsupported.
           </p>
         ) : null}
-        <EvidenceEditor
-          value={actualDueDateEvidence}
-          setValue={setActualDueDateEvidence}
-          label="Actual statement due-date evidence identity"
-        />
+        <EvidenceDisclosure
+          help="Needed for the period to count as supported. The calendar date alone is guidance."
+          needed={hasDecidedObligation || Boolean(selectedPeriod)}
+          title="Record that shows the due date"
+        >
+          <EvidenceEditor
+            value={actualDueDateEvidence}
+            setValue={setActualDueDateEvidence}
+            label="Actual statement due-date evidence identity"
+          />
+        </EvidenceDisclosure>
         <TextInput
           label="Period confirmation reason"
           value={periodReason}
@@ -2878,7 +2886,7 @@ function PrepareStage(props: any) {
       <section className="work-surface grid gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[17px] font-semibold">Prepare this period</h2>
+            <h2 className="text-[16px] font-semibold leading-6">Prepare this period</h2>
             <p className="mt-1 text-[12px] leading-5 text-muted-foreground">
               Regeneration retains an immutable exact calculation and reports incomplete coverage as
               blockers or warnings.
@@ -2907,7 +2915,7 @@ function PrepareStage(props: any) {
 
       {selectedPreparation ? (
         <section className="work-surface grid gap-4 p-5">
-          <h2 className="text-[17px] font-semibold">PAYGW and PAYGI labels</h2>
+          <h2 className="text-[16px] font-semibold leading-6">PAYGW and PAYGI labels</h2>
           <p className="text-[12px] leading-5 text-muted-foreground">
             Each label is entered as unknown, not applicable, known zero or an exact positive
             amount. Evidence stays linked to the saved input snapshot.
@@ -3007,7 +3015,7 @@ function PrepareStage(props: any) {
                   ])}
                 />
               </div>
-              <p className="text-[8px] leading-4 text-muted-foreground">
+              <p className="text-[12px] leading-5 text-muted-foreground">
                 An active PAYGI notice can be used only after its operativeness and prior variation
                 status are confirmed from the retained evidence. Unknown stays blocked; uncertain or
                 new variation handling remains unsupported.
@@ -3059,7 +3067,7 @@ function ReviewStage(props: any) {
       <section className="work-surface grid gap-3 p-4">
         <div className="grid items-end gap-3 md:grid-cols-[minmax(0,1fr)_minmax(240px,320px)]">
           <div>
-            <h2 className="text-[17px] font-semibold">Exact review snapshot</h2>
+            <h2 className="text-[16px] font-semibold leading-6">Exact review snapshot</h2>
             <p className="mt-1 max-w-3xl text-[12px] leading-5 text-muted-foreground">
               Validation is pinned to the calculation, input hash and source snapshot. Freeze
               re-reads this exact identity before asking for the fresh factor.
@@ -3302,7 +3310,7 @@ function FreezeStage(props: any) {
       <section className="work-surface grid gap-4 p-5">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[17px] font-semibold">Freeze for manual handoff</h2>
+            <h2 className="text-[16px] font-semibold leading-6">Freeze for manual handoff</h2>
             <p className="mt-1 max-w-3xl text-[12px] leading-5 text-muted-foreground">
               Only a Business Lodger can approve this action. Workspace admins can prepare and read
               BAS records, but cannot use approval actions. The command is bound to a fresh TOTP
@@ -3367,7 +3375,7 @@ function FreezeStage(props: any) {
         </Button>
       </section>
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">Frozen identity and replacements</h2>
+        <h2 className="text-[16px] font-semibold leading-6">Frozen identity and replacements</h2>
         <label className="grid gap-1.5 text-[12px] font-semibold">
           Frozen history
           <select
@@ -3470,7 +3478,9 @@ function ExportStage(props: {
   return (
     <div className="grid gap-4">
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">Export an exact retained BAS version</h2>
+        <h2 className="text-[16px] font-semibold leading-6">
+          Export an exact retained BAS version
+        </h2>
         <p className="text-[12px] leading-5 text-muted-foreground">
           The report reads only the selected immutable calculation or frozen snapshot identity. It
           does not read current profile or workpaper data and does not lodge the BAS.
@@ -3580,7 +3590,7 @@ function ExportStage(props: {
       <section aria-label="Exact-target export history" className="work-surface grid gap-4 p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-[17px] font-semibold">Exact-target export history</h2>
+            <h2 className="text-[16px] font-semibold leading-6">Exact-target export history</h2>
             <p className="text-[12px] leading-5 text-muted-foreground">
               Only events for the selected retained target are shown. Destination paths and report
               bytes are not stored.
@@ -3707,7 +3717,7 @@ function ExternalStage(props: any) {
   return (
     <div className="grid gap-4">
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">
+        <h2 className="text-[16px] font-semibold leading-6">
           Record what the user says happened outside Tammy
         </h2>
         <p className="text-[12px] leading-5 text-muted-foreground">
@@ -3806,7 +3816,7 @@ function ExternalStage(props: any) {
       </section>
 
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">External history and corrections</h2>
+        <h2 className="text-[16px] font-semibold leading-6">External history and corrections</h2>
         {observations.length === 0 ? (
           <p className="text-[12px] text-muted-foreground">
             No external observations for this frozen identity. Refresh will preserve the selected
@@ -3888,7 +3898,9 @@ function ExternalStage(props: any) {
       </section>
 
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">Create a revision from the confirmed chain</h2>
+        <h2 className="text-[16px] font-semibold leading-6">
+          Create a revision from the confirmed chain
+        </h2>
         <p className="text-[12px] leading-5 text-muted-foreground">
           A revision starts from the exact latest confirmed head and effective original supplied by
           the server. Choose the applicable retained profile and period in Prepare.
@@ -3918,7 +3930,9 @@ function ExternalStage(props: any) {
       </section>
 
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">Resolve a contested external history</h2>
+        <h2 className="text-[16px] font-semibold leading-6">
+          Resolve a contested external history
+        </h2>
         <p className="text-[12px] text-muted-foreground">
           Current family overlay: {disputeOverlayLabel(currentDisputeOverlay)} · branch resolution:{" "}
           {currentBranchResolution?.id ?? "none"} · frozen barrier:{" "}
@@ -3998,7 +4012,7 @@ function ExternalStage(props: any) {
       </section>
 
       <section className="work-surface grid gap-4 p-5">
-        <h2 className="text-[17px] font-semibold">Replace a rejected attempt</h2>
+        <h2 className="text-[16px] font-semibold leading-6">Replace a rejected attempt</h2>
         <p className="text-[12px] leading-5 text-muted-foreground">
           Replacement is enabled only when the selected exact attempt has a retained rejection
           observation; it does not erase that attempt.
@@ -4114,6 +4128,38 @@ function EnumField<E extends number>({
     </label>
   );
 }
+function FieldGroup({ title, children }: { readonly title: string; readonly children: ReactNode }) {
+  return (
+    <div className="grid gap-3 border-t border-border pt-4">
+      <h3 className="text-[14px] font-semibold">{title}</h3>
+      <div className="grid grid-cols-2 items-end gap-x-4 gap-y-3 md:grid-cols-4 max-[560px]:grid-cols-1">
+        {children}
+      </div>
+    </div>
+  );
+}
+// Record identities stay folded until an answer needs one, then open by themselves.
+function EvidenceDisclosure({
+  title,
+  help,
+  needed,
+  children,
+}: {
+  readonly title: string;
+  readonly help: string;
+  readonly needed: boolean;
+  readonly children: ReactNode;
+}) {
+  return (
+    <details className="border-t border-border pt-4" open={needed}>
+      <summary className="focus-ring w-fit cursor-pointer text-[14px] font-semibold">
+        {title}
+      </summary>
+      <p className="mb-3 mt-1 text-[12px] leading-5 text-muted-foreground">{help}</p>
+      {children}
+    </details>
+  );
+}
 function EvidenceEditor({
   value,
   setValue,
@@ -4124,8 +4170,7 @@ function EvidenceEditor({
   readonly label: string;
 }) {
   return (
-    <fieldset className="grid gap-3 rounded-xl border border-border bg-background/50 p-4">
-      <legend className="px-1 text-[12px] font-semibold text-foreground">{label}</legend>
+    <fieldset aria-label={label} className="grid gap-3">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4 max-[560px]:grid-cols-1">
         <TextInput
           label="Source type"
@@ -4149,7 +4194,7 @@ function EvidenceEditor({
         />
       </div>
       <p className="text-[12px] leading-5 text-muted-foreground">
-        Paste an exact identity already retained in Tammy. Do not enter a local file path or SBR
+        Copy these from a record already kept in Tammy. Do not enter a file path or an SBR
         credential.
       </p>
     </fieldset>
@@ -4162,7 +4207,7 @@ function enumOptions<E extends Record<string, string | number>>(
   return names
     .map((name) => ({
       value: enumObject[name] as number,
-      label: name.replaceAll("_", " ").toLowerCase(),
+      label: name.charAt(0) + name.slice(1).replaceAll("_", " ").toLowerCase(),
     }))
     .filter((option) => typeof option.value === "number");
 }

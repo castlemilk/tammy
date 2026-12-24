@@ -1,30 +1,31 @@
-import {
-  BookOpen,
-  Calculator,
-  ChevronDown,
-  FileText,
-  House,
-  Landmark,
-  Lightbulb,
-  Link2,
-  List,
-  ListTree,
-  LockKeyhole,
-  Scale,
-} from "lucide-react";
 import { type MouseEvent, type ReactNode, useState } from "react";
+import { TammyWordmark } from "./brand";
+import {
+  ChevronDown,
+  IconAccounts,
+  IconBanking,
+  IconDocuments,
+  IconGstBas,
+  IconJournals,
+  IconLink,
+  IconMenu,
+  IconOverview,
+  IconReports,
+  IconTrialBalance,
+  LockKeyhole,
+} from "./icons";
 import type { Session } from "./types";
 
 export const navigation = [
-  { path: "/overview", label: "Overview", icon: House },
-  { path: "/documents", label: "Documents", icon: FileText },
-  { path: "/banking", label: "Banking", icon: Landmark },
-  { path: "/accounts", label: "Chart of accounts", icon: ListTree },
-  { path: "/journals", label: "Journals", icon: BookOpen },
-  { path: "/trial-balance", label: "Trial balance", icon: Scale },
-  { path: "/gst-bas", label: "GST & BAS", icon: Calculator },
-  { path: "/intelligence", label: "Intelligence", icon: Lightbulb },
-  { path: "/connections", label: "Connections", icon: Link2 },
+  { path: "/overview", label: "Overview", icon: IconOverview },
+  { path: "/documents", label: "Documents", icon: IconDocuments },
+  { path: "/banking", label: "Banking", icon: IconBanking },
+  { path: "/accounts", label: "Chart of accounts", icon: IconAccounts },
+  { path: "/journals", label: "Journals", icon: IconJournals },
+  { path: "/trial-balance", label: "Trial balance", icon: IconTrialBalance },
+  { path: "/gst-bas", label: "GST & BAS", icon: IconGstBas },
+  { path: "/intelligence", label: "Intelligence", icon: IconReports },
+  { path: "/connections", label: "Connections", icon: IconLink },
 ] as const;
 
 export function AppLink({
@@ -80,7 +81,7 @@ export function Shell({
     <div className={`app-shell${menuOpen ? " menu-open" : ""}`}>
       <aside className="sidebar">
         <div className="brand-row">
-          <span className="wordmark">Tammy</span>
+          <TammyWordmark className="wordmark" label="Tammy" />
           <button
             aria-expanded={menuOpen}
             aria-label="Toggle navigation"
@@ -88,7 +89,7 @@ export function Shell({
             onClick={() => setMenuOpen(!menuOpen)}
             type="button"
           >
-            <List />
+            <IconMenu />
           </button>
         </div>
         <p className="business-name">{name}</p>
@@ -154,9 +155,7 @@ export function Shell({
         </header>
         <main className="main-content">
           {children}
-          <footer className="workspace-footer">
-            AUD <span>·</span> Single workspace
-          </footer>
+          <footer className="workspace-footer">All amounts in Australian dollars</footer>
         </main>
       </div>
     </div>

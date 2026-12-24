@@ -12,9 +12,9 @@ import { blogPosts, blogPath } from "../lib/blog/posts";
 afterEach(cleanup);
 
 const entries = [
-  { Page: GstTimingArticle, slug: "which-quarter-gets-the-gst", cover: "journal-gst-two-periods.svg", metadata: gstMetadata },
-  { Page: BankDepositArticle, slug: "not-every-bank-deposit-is-sales", cover: "journal-deposit-pathways.svg", metadata: depositsMetadata },
-  { Page: MonthEndArticle, slug: "the-month-end-review-that-found-220", cover: "journal-month-end-close.svg", metadata: closeMetadata },
+  { Page: GstTimingArticle, slug: "which-quarter-gets-the-gst", cover: "journal-gst-two-periods.webp", metadata: gstMetadata },
+  { Page: BankDepositArticle, slug: "not-every-bank-deposit-is-sales", cover: "journal-deposit-pathways.webp", metadata: depositsMetadata },
+  { Page: MonthEndArticle, slug: "the-month-end-review-that-found-220", cover: "journal-month-end-close.webp", metadata: closeMetadata },
 ] as const;
 
 describe("Tammy accounting editorial blocks", () => {
@@ -102,7 +102,7 @@ describe("Tammy accounting editorial blocks", () => {
   });
 
   it("indexes every source and keeps the illustrations text-free", () => {
-    const root = "https://tammy-accounting.castlemilk.chatgpt.site";
+    const root = "https://tammy.tax";
     const rss = readFileSync("public/rss.xml", "utf8");
     const sitemap = readFileSync("public/sitemap.xml", "utf8");
     const llms = readFileSync("public/llms.txt", "utf8");
@@ -114,9 +114,10 @@ describe("Tammy accounting editorial blocks", () => {
       const source = readFileSync("content/blog/" + item.slug + ".mdx", "utf8");
       const post = blogPosts.find((p) => p.slug === item.slug);
       for (const toc of post?.toc ?? [])expect(source).toContain('<h2 id="' + toc.id + '">');
-      const svg = readFileSync("public/assets/" + item.cover, "utf8");
-      expect(svg).toMatch(/<svg/);
-      expect(svg).not.toMatch(/<script|<foreignObject|<text\b|<image\b/i);
+      const art = readFileSync("public/assets/" + item.cover);
+      expect(art.subarray(0, 4).toString("latin1")).toBe("RIFF");
+      expect(art.subarray(8, 12).toString("latin1")).toBe("WEBP");
+      expect(art.length).toBeLessThan(200_000);
     }
   });
 

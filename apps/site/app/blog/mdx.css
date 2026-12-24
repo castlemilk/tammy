@@ -1,5 +1,5 @@
 /*
- * Tammy MDX blocks | Soft Precision editorial.
+ * Tammy MDX blocks on Instrument.
  * Real accounting artefacts carry hierarchy; not a grid of decorative cards.
  */
 .blog-story-copy .tammy-mdx-callout,
@@ -14,7 +14,7 @@
 .blog-story-copy .tammy-mdx-callout {
   padding: 24px 27px 25px;
   background: var(--t-sage);
-  border-radius: 12px;
+  border-radius: var(--tammy-radius-surface);
   border: 1px solid var(--t-line);
 }
 .blog-story-copy .tammy-mdx-callout-caution { background: var(--t-ivory); }
@@ -56,7 +56,7 @@
   padding: 22px 28px;
   border: 1px solid var(--t-line);
   background: var(--t-paper);
-  border-radius: 12px;
+  border-radius: var(--tammy-radius-surface);
 }
 .blog-story-copy .tammy-mdx-formula figcaption { color: var(--t-muted); font-size: 13px; margin-bottom: 13px; }
 .blog-story-copy .tammy-mdx-formula-expression {
@@ -86,7 +86,7 @@
   padding: clamp(21px, 3.3vw, 36px);
   background: var(--t-forest);
   color: var(--t-paper);
-  border-radius: 12px;
+  border-radius: var(--tammy-radius-surface);
   --chart-track: color-mix(in srgb, var(--t-sage) 18%, var(--t-forest));
 }
 .blog-story-copy .tammy-mdx-chart > figcaption {
@@ -113,14 +113,14 @@
   overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
 }
 .blog-story-copy .tammy-mdx-chart-note { font-size: 11px; color: var(--t-sage); margin: 24px 0 0; }
-.blog-story-copy .tammy-mdx-figure img { display: block; width: 100%; height: auto; background: var(--t-sage); border-radius: 12px; }
+.blog-story-copy .tammy-mdx-figure img { display: block; width: 100%; height: auto; background: var(--t-sage); border-radius: var(--tammy-radius-surface); }
 .blog-story-copy .tammy-mdx-figure figcaption { font-size: 12px; color: var(--t-muted); padding-top: 11px; line-height: 1.55; }
 .blog-story-copy .tammy-mdx-tool-link {
   display: flex; justify-content: space-between; align-items: center; gap: 20px;
   background: var(--t-sage);
   padding: 20px 24px; margin: 30px 0 40px;
   color: var(--t-forest); text-decoration: none;
-  border-radius: 12px;
+  border-radius: var(--tammy-radius-surface);
 }
 .blog-story-copy .tammy-mdx-tool-link strong { display: block; font: 550 26px/1.2 var(--t-display); }
 .blog-story-copy .tammy-mdx-tool-link small { display: block; margin-top: 6px; color: var(--t-muted); font-size: 13px; }
@@ -159,7 +159,7 @@
 }
 .blog-story-copy .tammy-mdx-scenarios {
   padding: clamp(22px, 4vw, 33px);
-  border-radius: 14px;
+  border-radius: var(--tammy-radius-surface);
   background: var(--t-sage);
 }
 .blog-story-copy .tammy-mdx-scenarios-heading {
@@ -198,7 +198,7 @@
   border: 1px solid var(--t-line);
   background: var(--t-paper);
   color: var(--t-ink);
-  border-radius: 10px;
+  border-radius: var(--tammy-radius-control);
   font: 650 13px/1.3 var(--t-body);
 }
 .blog-story-copy .tammy-mdx-scenario-options button:hover {
@@ -219,7 +219,7 @@
   background: var(--t-paper);
   border: 1px solid var(--t-line);
   padding: clamp(20px, 3vw, 28px);
-  border-radius: 10px;
+  border-radius: var(--tammy-radius-control);
 }
 .blog-story-copy .tammy-mdx-scenario-data > p:first-child {
   color: var(--t-muted);
@@ -248,7 +248,7 @@
 .blog-story-copy .tammy-mdx-review {
   padding: clamp(22px, 4vw, 35px);
   border: 1px solid var(--t-line);
-  border-radius: 14px;
+  border-radius: var(--tammy-radius-surface);
   background: var(--t-paper);
 }
 .blog-story-copy .tammy-mdx-review-heading {
@@ -288,7 +288,7 @@
 .blog-story-copy .tammy-mdx-review-footer button {
   flex: 0 0 auto;
   background: transparent; border: 1px solid var(--t-forest);
-  color: var(--t-forest); border-radius: 9px;
+  color: var(--t-forest); border-radius: var(--tammy-radius-control);
   min-height: 44px; padding: 8px 13px;
   font: 650 13px var(--t-body);
   cursor: pointer;
@@ -299,7 +299,7 @@
 .blog-story-copy .tammy-mdx-journal-entry {
   background: var(--t-paper);
   border: 1px solid var(--t-line);
-  border-radius: 12px;
+  border-radius: var(--tammy-radius-surface);
   padding: clamp(15px, 3vw, 30px);
   overflow-x: auto;
 }

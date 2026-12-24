@@ -19,12 +19,12 @@ import {
   MoneySchema,
   PageRequestSchema,
 } from "@tammy/connect-client/tammy/v1/common_pb.js";
-import { ArrowLeft, Plus, RefreshCw } from "lucide-react";
 import { type FormEvent, type Ref, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { ArrowLeft, Plus, RefreshCw } from "../../components/icons";
 import { WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -405,7 +405,7 @@ export function JournalsScreen({
       ) : (
         <section aria-label="Journal history" className="work-surface min-w-0 overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-4 py-3">
-            <h2 className="font-serif text-[24px] leading-8">Journal history</h2>
+            <h2 className="text-[16px] font-semibold leading-6">Journal history</h2>
             <div className="flex w-full max-w-[360px] min-w-0 items-center gap-2">
               <WorkSearch
                 inputRef={searchInput}
@@ -576,7 +576,7 @@ function JournalForm(props: {
       }}
     >
       <div className="border-b border-border px-4 py-3">
-        <h2 className="font-serif text-[24px] leading-8">Manual entry</h2>
+        <h2 className="text-[16px] font-semibold leading-6">Manual entry</h2>
       </div>
       <fieldset disabled={props.posting} className="min-w-0">
         <legend className="sr-only">Journal details</legend>
@@ -802,7 +802,7 @@ function JournalDetail({
 }
 
 function fieldClassName(): string {
-  return "focus-ring h-11 w-full min-w-0 rounded-xl border border-border bg-surface px-3 text-[14px] outline-none";
+  return "focus-ring h-11 w-full min-w-0 rounded-[4px] border border-[var(--border-control)] bg-surface px-3 text-[14px] outline-none";
 }
 function amountToMinor(value: string): bigint {
   if (!/^\d+(?:\.\d{1,2})?$/.test(value)) return 0n;

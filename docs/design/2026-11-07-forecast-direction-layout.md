@@ -1,5 +1,7 @@
 # Read the whole movement direction
 
+> **Brought up to date on 24 December 2026.** The change now sits on the Instrument design: the movement fields still stack below 640px and pair above it, and nothing else about the tool changes. The captures and measurements below were taken on the earlier green and cream design, so read them for the layout, not the look. They have not been retaken.
+
 At a 320px viewport, the deployed forecast at `8bb2c6d56393c55fc3d88fd527709f0f6f2688fa` clipped both native Direction selections. A receipt and a payment are different financial movements; the selected label needs to remain readable. The adjacent date also had little room for its native affordance.
 
 Movement fields now stack below the existing `sm` breakpoint. Date and Direction each get a full row, while the wider two-column layout stays the same. The implementation changes three class strings. It keeps native controls, 14px type, 44px targets, the existing Soft Precision tokens and keyboard order. Financial calculations, validation, sample replacement, CSV serialization and PDF generation are unchanged.

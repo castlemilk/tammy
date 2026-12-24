@@ -1,35 +1,36 @@
-import {
-  BookOpen,
-  Building2,
-  Calculator,
-  FileText,
-  House,
-  Landmark,
-  ListTree,
-  RadioTower,
-  Receipt,
-  Scale,
-  Settings,
-  ShieldCheck,
-} from "lucide-react";
 import type { MouseEvent } from "react";
 
+import {
+  IconAccounts,
+  IconBanking,
+  IconContacts,
+  IconDocuments,
+  IconGstBas,
+  IconInvoices,
+  IconJournals,
+  IconLink,
+  IconOverview,
+  IconSettings,
+  IconTrialBalance,
+  IconVault,
+} from "../components/icons";
+
 export const PRIMARY_NAVIGATION = Object.freeze([
-  { href: "/overview", icon: House, label: "Overview" },
-  { href: "/documents", icon: FileText, label: "Documents" },
-  { href: "/invoices", icon: Receipt, label: "Invoices" },
-  { href: "/banking", icon: Landmark, label: "Banking" },
-  { href: "/accounting/chart", icon: ListTree, label: "Chart of accounts" },
-  { href: "/accounting/journals", icon: BookOpen, label: "Journals" },
-  { href: "/accounting/trial-balance", icon: Scale, label: "Trial balance" },
-  { href: "/gst-bas", icon: Calculator, label: "GST & BAS" },
-  { href: "/audit", icon: ShieldCheck, label: "Audit trail" },
-  { href: "/settings", icon: Settings, label: "Settings" },
+  { href: "/overview", icon: IconOverview, label: "Overview" },
+  { href: "/documents", icon: IconDocuments, label: "Documents" },
+  { href: "/invoices", icon: IconInvoices, label: "Invoices" },
+  { href: "/banking", icon: IconBanking, label: "Banking" },
+  { href: "/accounting/chart", icon: IconAccounts, label: "Chart of accounts" },
+  { href: "/accounting/journals", icon: IconJournals, label: "Journals" },
+  { href: "/accounting/trial-balance", icon: IconTrialBalance, label: "Trial balance" },
+  { href: "/gst-bas", icon: IconGstBas, label: "GST & BAS" },
+  { href: "/audit", icon: IconVault, label: "Audit trail" },
+  { href: "/settings", icon: IconSettings, label: "Settings" },
 ] as const);
 const SETTINGS_NAVIGATION = PRIMARY_NAVIGATION[9];
 const SETTINGS_ROUTES = Object.freeze([
-  { href: "/settings/organisation", icon: Building2, label: "Organisation" },
-  { href: "/settings/sbr", icon: RadioTower, label: "SBR readiness" },
+  { href: "/settings/organisation", icon: IconContacts, label: "Organisation" },
+  { href: "/settings/sbr", icon: IconLink, label: "SBR readiness" },
 ] as const);
 
 interface NavigationProps {
@@ -104,6 +105,8 @@ function NavigationItem({
   const path = activePath.split("?", 1)[0] ?? activePath;
   const current = path === item.href;
   const active = current || path.startsWith(`${item.href}/`);
+  // Settings opens its own list, so the page inside it is the key that lights up.
+  const lit = current || (active && item !== SETTINGS_NAVIGATION);
   const Icon = item.icon;
   const navigate = (event: MouseEvent<HTMLAnchorElement>) => {
     event.preventDefault();
@@ -114,16 +117,18 @@ function NavigationItem({
     <li>
       <a
         aria-current={current ? "page" : undefined}
-        className={`focus-ring flex min-h-11 items-center gap-3 rounded-xl px-3 text-[14px] font-medium leading-4 no-underline transition-colors max-[900px]:justify-center max-[900px]:px-1 ${
-          active
-            ? "bg-forest-soft text-forest"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground"
+        className={`focus-ring flex min-h-11 items-center gap-3 rounded-[4px] px-3 text-[14px] font-medium leading-4 no-underline transition-colors max-[900px]:justify-center max-[900px]:px-1 ${
+          lit
+            ? "tm-nav-active bg-[var(--surface-inverse)] text-[var(--on-inverse)]"
+            : active
+              ? "tm-nav-active text-foreground hover:bg-surface"
+              : "text-muted-foreground hover:bg-surface hover:text-foreground"
         }`}
         href={item.href}
         onClick={navigate}
         title={item.label}
       >
-        <Icon aria-hidden="true" className="size-[18px] shrink-0" strokeWidth={1.8} />
+        <Icon aria-hidden="true" className="size-[18px] shrink-0" />
         <span className="max-[900px]:sr-only">{item.label}</span>
       </a>
     </li>

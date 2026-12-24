@@ -52,7 +52,8 @@ export function MoneyTable({ caption, columns, rows }: {
   if (!columns.length || rows.some((row) => row.length !== columns.length))
     throw new Error("MoneyTable rows must have the same number of cells as columns");
   return <figure className="tammy-mdx-table-wrap">
-    <div className="tammy-mdx-table-scroll">
+    {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+    <section className="tammy-mdx-table-scroll" aria-label={caption} tabIndex={0}>
       <table className="tammy-mdx-table">
         <caption>{caption}</caption>
         <thead><tr>{columns.map((column, i) => <th key={i} scope="col">{column}</th>)}</tr></thead>
@@ -62,7 +63,7 @@ export function MoneyTable({ caption, columns, rows }: {
             : <td key={colIndex}>{cell}</td>)}
         </tr>)}</tbody>
       </table>
-    </div>
+    </section>
   </figure>;
 }
 
@@ -94,7 +95,8 @@ export function BarChart({ title, unit, items }: {
         <span className="tammy-mdx-chart-value">{format.format(item.value)} {unit}</span>
       </div>)}
     </div>
-    <table className="tammy-mdx-chart-data">
+    {/* The hidden wrapper is clipped, not the table: a table ignores a 1px width and widens the page. */}
+    <div className="tammy-mdx-chart-data"><table>
       <caption>{title}. Data values in {unit}.</caption>
       <thead><tr><th scope="col">Scenario</th><th scope="col">Value</th><th scope="col">Context</th></tr></thead>
       <tbody>{items.map((item) => <tr key={item.label}>
@@ -102,7 +104,7 @@ export function BarChart({ title, unit, items }: {
         <td>{format.format(item.value)} {unit}</td>
         <td>{item.detail ?? "Illustrative"}</td>
       </tr>)}</tbody>
-    </table>
+    </table></div>
     <p className="tammy-mdx-chart-note">Illustrative values, not observed business performance.</p>
   </figure>;
 }
@@ -112,8 +114,8 @@ export function Figure({ src, alt, caption }: {
   readonly alt: string;
   readonly caption: string;
 }) {
-  if (!/^\/assets\/[a-z0-9-]+\.svg$/.test(src))
-    throw new Error("Figure expects a local /assets/*.svg illustration");
+  if (!/^\/assets\/[a-z0-9-]+\.(?:svg|webp)$/.test(src))
+    throw new Error("Figure expects a local /assets/*.svg or *.webp illustration");
   return <figure className="tammy-mdx-figure">
     <img src={src} alt={alt} width="1200" height="720" loading="lazy"/>
     <figcaption>{caption}</figcaption>

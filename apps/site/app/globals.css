@@ -4,6 +4,8 @@
 @import "./tokens.css";
 @import "./design-system.css";
 @import "./site-brand.css";
+@import "./instrument.css";
+@import "./site-header.css";
 
 @theme inline {
   --color-background: var(--background);
@@ -104,63 +106,8 @@ a:focus-visible {
   transform: translateY(0);
 }
 
-.site-shell {
-  width: min(1160px, calc(100% - 40px));
-  min-height: 100vh;
-  margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-}
-
-.site-header {
-  min-height: 76px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-}
-
-.wordmark,
 h1 {
-  font-family:
-    Iowan Old Style,
-    Baskerville,
-    "Times New Roman",
-    serif;
-}
-
-.wordmark {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-  font-size: 1.55rem;
-  font-weight: 700;
-  letter-spacing: -0.025em;
-}
-
-.site-header nav {
-  display: flex;
-  align-items: center;
-  gap: 1.5rem;
-  color: var(--muted-foreground);
-  font-size: 0.92rem;
-  font-weight: 650;
-}
-
-.site-header nav a:hover {
-  color: var(--forest);
-}
-
-.site-header nav a {
-  min-height: 44px;
-  display: inline-flex;
-  align-items: center;
-}
-
-.site-header nav a[aria-current="page"] {
-  color: var(--forest);
-  text-decoration: underline;
-  text-underline-offset: 0.35rem;
+  font-family: var(--tammy-font-display);
 }
 
 main {
@@ -174,7 +121,7 @@ main {
 
 .eyebrow {
   margin: 0 0 1.35rem;
-  color: #486458;
+  color: var(--muted-foreground);
   font-size: 0.78rem;
   font-weight: 750;
   letter-spacing: 0.12em;
@@ -193,7 +140,7 @@ h1 {
 .hero-copy {
   max-width: 680px;
   margin: 2.2rem 0 0;
-  color: #344c42;
+  color: var(--foreground);
   font-size: clamp(1.08rem, 2vw, 1.28rem);
   line-height: 1.65;
 }
@@ -232,7 +179,7 @@ h1 {
 }
 
 .primary-link:hover {
-  background: #0f3026;
+  background: color-mix(in srgb, var(--tammy-signal) 88%, #fff) !important;
 }
 
 .secondary-link:hover {
@@ -282,35 +229,27 @@ h1 {
   line-height: 1.45;
 }
 
-.site-footer {
-  min-height: 82px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-  border-top: 1px solid var(--border);
-  color: var(--muted-foreground);
-  font-size: 0.78rem;
-}
-
 .document-page {
   width: min(100%, 760px);
-  padding: clamp(4rem, 10vw, 7rem) 0;
+  padding: 20px 0 72px;
 }
 
 .document-heading {
-  padding-bottom: 2.5rem;
+  padding-bottom: 24px;
   border-bottom: 1px solid var(--border);
 }
 
 .document-heading h1 {
-  font-size: clamp(3rem, 8vw, 5.5rem);
+  margin: 0;
+  font-size: clamp(32px, 3.4vw, 44px);
+  line-height: 1.08;
 }
 
 .document-heading > p:last-child {
-  margin: 1.5rem 0 0;
+  margin: 8px 0 0;
   color: var(--muted-foreground);
-  line-height: 1.6;
+  font-size: 17px;
+  line-height: 1.5;
 }
 
 .document-page a:not(.skip-link) {
@@ -358,20 +297,16 @@ h1 {
 }
 
 .policy-section {
-  padding: 2.4rem 0;
+  padding: 32px 0;
   border-bottom: 1px solid var(--border);
 }
 
 .policy-section h2 {
-  margin: 0 0 1rem;
-  font-family:
-    Iowan Old Style,
-    Baskerville,
-    "Times New Roman",
-    serif;
-  font-size: clamp(1.65rem, 4vw, 2.25rem);
+  margin: 0 0 12px;
+  font-size: 22px;
   font-weight: 600;
   letter-spacing: -0.025em;
+  line-height: 1.2;
 }
 
 .policy-section p,
@@ -388,7 +323,21 @@ h1 {
 
 .policy-section ol,
 .policy-section ul {
-  padding-left: 1.4rem;
+  margin: 16px 0 0;
+  padding-left: 1.6rem;
+}
+
+.policy-section ol {
+  list-style: decimal;
+}
+
+.policy-section ul {
+  list-style: disc;
+}
+
+.policy-section ol > li::marker {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .policy-section li + li {
@@ -404,11 +353,11 @@ h1 {
 }
 
 .warning {
-  padding: 1rem 1.1rem;
-  border: 1px solid var(--border);
+  padding: 12px 16px;
   border-radius: var(--tammy-radius-control);
-  background: var(--sage-soft);
-  font-weight: 650;
+  background: var(--tammy-warning-soft);
+  color: var(--tammy-warning) !important;
+  font-weight: 500;
 }
 
 .document-contact {
@@ -416,24 +365,8 @@ h1 {
 }
 
 @media (max-width: 640px) {
-  .site-shell {
-    width: min(100% - 28px, 1160px);
-  }
-
-  .site-header {
-    min-height: 68px;
-  }
-
-  .site-header nav {
-    gap: 1rem;
-  }
-
   .hero {
     padding-top: 4.5rem;
-  }
-
-  .document-page {
-    padding-top: 3.5rem;
   }
 
   .policy-contents ol {
@@ -442,12 +375,6 @@ h1 {
 
   h1 {
     font-size: clamp(3rem, 17vw, 4.6rem);
-  }
-
-  .site-footer {
-    align-items: flex-start;
-    flex-direction: column;
-    justify-content: center;
   }
 }
 
