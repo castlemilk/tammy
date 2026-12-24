@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "A practical 12-week cash-flow forecast for small business",
-  description: "Build a rolling 12-week cash-flow view with opening balance, expected receipts, payments and closing balances. Includes an Australian small-business example.",
+export const metadata: Metadata = pageMetadata({
+  title: "How to Build a 12-Week Cash Flow Forecast",
+  description:
+    "Build a 12-week cash flow view from dated receipts and payments. Use an Australian small business example to spot a shortfall before it arrives.",
   alternates: { canonical: "/blog/the-12-week-cash-flow-view" },
-  keywords: ["12 week cash flow forecast", "small business cash flow Australia", "weekly cash flow forecast template", "cash runway vs cash flow"],
-  openGraph: { type: "article", title: "See the next twelve weeks | Tammy Journal", url: "/blog/the-12-week-cash-flow-view" },
-};
+  type: "article",
+});
 
 export default function CashFlowArticlePage() {
   return <BlogArticle post={findBlogPost("the-12-week-cash-flow-view")}>

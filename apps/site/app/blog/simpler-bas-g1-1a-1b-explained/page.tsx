@@ -1,15 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "Simpler BAS explained: G1, 1A and 1B with examples",
+export const metadata: Metadata = pageMetadata({
+  title: "Simpler BAS: G1, 1A and 1B Explained",
   description: "Understand the three Simpler BAS GST labels in Australia: G1 total sales, 1A GST on sales, 1B eligible GST on purchases, with a reviewed worked example.",
   alternates: { canonical: "/blog/simpler-bas-g1-1a-1b-explained" },
-  keywords: ["simpler BAS G1 1A 1B", "BAS GST on sales and purchases", "complete BAS for GST example", "Australian GST workpaper"],
-  openGraph: { type: "article", title: "Three BAS labels, one clear workpaper | Tammy Journal", url: "/blog/simpler-bas-g1-1a-1b-explained" },
-};
+  type: "article",
+});
 
 export default function SimplerBasArticlePage() {
   return <BlogArticle post={findBlogPost("simpler-bas-g1-1a-1b-explained")}>

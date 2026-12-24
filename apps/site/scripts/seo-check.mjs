@@ -18,7 +18,7 @@ function walk(dir) {
       const folder = relative(app, dirname(location)).replaceAll("\\", "/");
       const route = folder === "" ? "/" : "/" + folder;
       const source = readFileSync(location, "utf8");
-      if (!/export const metadata\s*:\s*Metadata\s*=/.test(source))
+      if (!/export const metadata\s*:\s*Metadata\s*=\s*pageMetadata\(/.test(source))
         throw new Error(`SEO: ${route} lacks explicit route metadata`);
       if (!/\btitle\s*:/.test(source) || !/\bdescription\s*:/.test(source))
         throw new Error(`SEO: ${route} lacks title/description metadata`);

@@ -227,12 +227,12 @@ describe("landing page structure", () => {
     expect(container.querySelector("[hidden]")).toBeNull();
     expect(container.querySelector('[data-scene]:not([data-scene=""]), [data-play="armed"], [data-phase="armed"]')).toBeNull();
     const blocks = [...container.querySelectorAll('script[type="application/ld+json"]')].map((node) => JSON.parse(node.textContent ?? "{}"));
-    expect(blocks.map((block) => block["@type"])).toEqual(["SoftwareApplication", "FAQPage"]);
+    expect(blocks.map((block) => block["@type"])).toEqual(["SoftwareApplication", "WebSite", "FAQPage"]);
     const visible = [...container.querySelectorAll(".lp-answers-item")].map((item) => ({
       name: item.querySelector("summary")?.textContent,
       text: item.querySelector(".lp-answers-a")?.textContent,
     }));
-    expect(blocks[1].mainEntity.map((entry: { name: string; acceptedAnswer: { text: string } }) => ({ name: entry.name, text: entry.acceptedAnswer.text }))).toEqual(visible);
+    expect(blocks[2].mainEntity.map((entry: { name: string; acceptedAnswer: { text: string } }) => ({ name: entry.name, text: entry.acceptedAnswer.text }))).toEqual(visible);
   });
 
   it("stays inside its markup budget", () => {

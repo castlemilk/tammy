@@ -46,7 +46,7 @@ describe("Tammy anonymous quote generator", () => {
     window.print = spy;
     try {
       renderReact(<QuotePage />);
-      expect(screenReact.getByRole("heading", { level: 1 }).textContent).toBe("Quote generator");
+      expect(screenReact.getByRole("heading", { level: 1 }).textContent).toBe("Free Australian quote generator");
       const btn = screenReact.getByRole("button", { name: "Print or save quote as PDF" });
       fireReact.click(btn);
       expect(spy).not.toHaveBeenCalled();

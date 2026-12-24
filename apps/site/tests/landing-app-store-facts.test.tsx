@@ -12,8 +12,7 @@ describe("home page facts required by the App Store public-site check", () => {
   it("states the app name, publisher, platform and reporting boundary", () => {
     const { container } = render(<Home />);
     const text = (container.textContent ?? "").replace(/\s+/g, " ");
-    const title = String((rootMetadata.title as { default: string }).default);
-    expect(title).toContain(publicContent.identity.appStoreName);
+    expect(rootMetadata.title).toBe(publicContent.identity.appStoreName);
     expect(publicContent.identity.appStoreName).toBe("Tammy Accounting");
     for (const pattern of [
       /Gamma Systems Pty Ltd/i,
