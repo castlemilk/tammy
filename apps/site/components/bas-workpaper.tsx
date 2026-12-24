@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LinkArrow } from "./link-arrow";
 import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
@@ -98,7 +99,7 @@ export function BasWorkpaper() {
         : "Complete the inputs."}</p>
       <p className="tools-help"><strong>Standard due date:</strong> <time dateTime={reference.standardDueDate}>{australianShortDate(reference.standardDueDate)}</time>. {reference.note}</p>
       <p className="tools-help">These are NOT ready-to-lodge figures. Credit eligibility, cash/non-cash attribution, tax adjustments, PAYG and other BAS labels have not been verified. Review each amount against your own ATO statement.</p>
-      <a href="https://www.ato.gov.au/" rel="noopener noreferrer" target="_blank" className="tools-external-link">Continue to the ATO website <span aria-hidden="true">↗</span></a>
+      <a href="https://www.ato.gov.au/" rel="noopener noreferrer" target="_blank" className="tools-external-link">Continue to the ATO website <LinkArrow /></a>
     </Card>
   </section>;
 }

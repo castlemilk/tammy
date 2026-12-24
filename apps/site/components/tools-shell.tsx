@@ -68,7 +68,7 @@ export function ToolsShell({ children, section = "tools", path }: {
         currentSectionHref={bar.current}
       />
       <div className="tools-shell" data-section={section}>
-        <main id="tools-main">{children}</main>
+        <main id="tools-main" tabIndex={-1}>{children}</main>
       </div>
       <ArtFooter tone="light" note={FOOTER_NOTES[section]} />
     </>

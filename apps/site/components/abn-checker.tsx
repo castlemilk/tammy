@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LinkArrow } from "./link-arrow";
 import { checkAbn, formattedAbn } from "../lib/tools/abn";
 
 export function AbnChecker() {
@@ -16,7 +17,7 @@ export function AbnChecker() {
       </label>
       <p className="tools-help">Spaces are optional. Your ABN stays in this browser tab. The check does not contact the Australian Business Register.</p>
       <a className="tools-external-link" href="https://abr.business.gov.au/" target="_blank" rel="noopener noreferrer">
-        Look up registration details on ABN Lookup <span aria-hidden="true">↗</span>
+        Look up registration details on ABN Lookup <LinkArrow />
       </a>
     </div>
     <div className="tools-calculator-result" aria-live="polite">
