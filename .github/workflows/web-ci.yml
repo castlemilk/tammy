@@ -71,14 +71,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Posting 1,000 purchases takes over ten minutes by itself, so it has its own machine.
         include:
-          - part: 1,000 purchases
-            tests: ./services/core/internal/purchases -run Accepts1000ModernRoots
           - part: purchases, BAS and invoices
             tests: >-
               ./services/core/internal/purchases ./services/core/internal/baspreparation
-              ./services/core/internal/invoices -skip Accepts1000ModernRoots
+              ./services/core/internal/invoices
           - part: everything else
     runs-on: macos-15
     timeout-minutes: 45
