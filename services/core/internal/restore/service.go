@@ -376,6 +376,9 @@ func (service *Service) Restore(ctx context.Context, request RestoreRequest) (*R
 	if opened.Manifest == nil || opened.Manifest.WorkspaceId != request.WorkspaceID {
 		return nil, ErrRestore
 	}
+	if !hasBoundWorkspaceMembers(opened.Manifest) {
+		return nil, errors.Join(ErrRestore, backup.ErrArchiveFormat)
+	}
 	if err := service.config.Providers.Validate(ctx, opened.Objects); err != nil {
 		return nil, errors.Join(ErrRestore, err)
 	}
@@ -531,6 +534,24 @@ func (service *Service) Restore(ctx context.Context, request RestoreRequest) (*R
 	}
 	return &RestoreResult{ManifestHash: append([]byte(nil), opened.ManifestHash...), Generation: finalized.Generation,
 		AuditHead: append([]byte(nil), finalized.AuditHead...), PreRestoreArchiveID: preArchive.ArchiveID}, nil
+}
+
+// backup.Open has authenticated the manifest, checked unique paths and
+// verified each member digest. Before dispatching providers or preparing a
+// journal, also require the two v1 workspace members written by backup.Service.Create
+// and bind the separate header commitment to the authenticated header bytes.
+func hasBoundWorkspaceMembers(manifest *tammyv1.BackupArchiveManifest) bool {
+	var database, header bool
+	for _, member := range manifest.Objects {
+		switch member.Path {
+		case "database/workspace.db":
+			database = member.Provider == "workspace" && member.ProviderVersion == 1
+		case "workspace/header.pb":
+			header = member.Provider == "workspace" && member.ProviderVersion == 1 &&
+				subtle.ConstantTimeCompare(member.Sha256, manifest.WorkspaceHeaderHash) == 1
+		}
+	}
+	return database && header
 }
 
 func cloneRestoreProof(proof RestoreProof) (RestoreProof, bool) {

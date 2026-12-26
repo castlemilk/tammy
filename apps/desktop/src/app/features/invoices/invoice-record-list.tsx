@@ -1,7 +1,7 @@
 import { calculateInvoice, formatAud } from "@tammy/invoices/model";
-import { ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { useRef, useState } from "react";
 import { HorizontalScrollArea } from "../../components/horizontal-scroll-area";
+import { ChevronLeft, ChevronRight, RefreshCw } from "../../components/icons";
 import { WorkFilters, WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { Badge } from "../../components/ui/badge";
 import { Button } from "../../components/ui/button";
@@ -51,60 +51,68 @@ export function InvoiceRecordList({
   }
 
   return (
-    <section className="invoice-index min-w-0" aria-label="Saved invoices" aria-busy={loading}>
+    <section
+      className="invoice-index work-surface min-w-0 overflow-hidden"
+      aria-label="Saved invoices"
+      aria-busy={loading}
+    >
       {error ? (
-        <div className="pb-4">
+        <div className="p-3">
           <WorkNotice>{error}</WorkNotice>
         </div>
       ) : null}
       {records.length ? (
-        <div className="grid gap-3 pb-5">
-          <div>
-            <WorkFilters<Filter>
-              variant="solid"
-              label="Invoice status"
+        <div className="flex flex-wrap items-center gap-3 border-b border-border p-3">
+          <WorkFilters<Filter>
+            label="Invoice status"
+            onChange={(value) => {
+              setFilter(value);
+              setPage(0);
+            }}
+            options={[
+              { value: "all", label: "All", count: records.length },
+              {
+                value: "draft",
+                label: "Draft",
+                count: records.filter((r) => r.state === "draft").length,
+              },
+              {
+                value: "issued",
+                label: "Issued",
+                count: records.filter((r) => r.state === "issued").length,
+              },
+            ]}
+            value={filter}
+          />
+          <div className="ml-auto flex w-[300px] min-w-0 items-center gap-1 max-[700px]:w-full">
+            <WorkSearch
+              clearLabel="Clear invoice search"
+              inputRef={searchRef}
+              label="Search saved invoices"
               onChange={(value) => {
-                setFilter(value);
+                setSearch(value);
                 setPage(0);
               }}
-              options={[
-                { value: "all", label: "All", count: records.length },
-                {
-                  value: "draft",
-                  label: "Draft",
-                  count: records.filter((r) => r.state === "draft").length,
-                },
-                {
-                  value: "issued",
-                  label: "Issued",
-                  count: records.filter((r) => r.state === "issued").length,
-                },
-              ]}
-              value={filter}
+              value={search}
             />
-          </div>
-          <div className="flex min-w-0 flex-wrap items-center gap-3">
-            <div className="min-w-0 flex-1 basis-full min-[700px]:max-w-[560px] min-[700px]:basis-auto">
-              <WorkSearch
-                clearLabel="Clear invoice search"
-                inputRef={searchRef}
-                label="Search saved invoices"
-                onChange={(value) => {
-                  setSearch(value);
-                  setPage(0);
-                }}
-                value={search}
-              />
-            </div>
-            <Button disabled={busy || loading} onClick={onRefresh} type="button" variant="outline">
-              <RefreshCw aria-hidden="true" className="size-4" /> Refresh saved invoices
+            <Button
+              aria-label="Refresh saved invoices"
+              disabled={busy || loading}
+              onClick={onRefresh}
+              title="Refresh saved invoices"
+              type="button"
+              variant="ghost"
+            >
+              <RefreshCw aria-hidden="true" className="size-4" />
             </Button>
           </div>
         </div>
       ) : (
-        <Button disabled={busy || loading} onClick={onRefresh} type="button" variant="ghost">
-          <RefreshCw aria-hidden="true" className="size-4" /> Refresh saved invoices
-        </Button>
+        <div className="flex justify-end border-b border-border p-3">
+          <Button disabled={busy || loading} onClick={onRefresh} type="button" variant="ghost">
+            <RefreshCw aria-hidden="true" className="size-4" /> Refresh saved invoices
+          </Button>
+        </div>
       )}
       {loading ? (
         <WorkState
@@ -176,10 +184,7 @@ export function InvoiceRecordList({
                       {invoiceTotal(record)}
                     </td>
                     <td>
-                      <Badge
-                        className="rounded-md border-transparent px-3 py-1"
-                        variant={record.state === "issued" ? "offline" : "outline"}
-                      >
+                      <Badge variant={record.state === "issued" ? "offline" : "outline"}>
                         {record.state === "issued" ? "Issued" : "Draft"}
                       </Badge>
                     </td>
@@ -202,7 +207,7 @@ export function InvoiceRecordList({
               </tbody>
             </table>
           </HorizontalScrollArea>
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border py-3 text-[13px] text-muted-foreground">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border px-3 py-2 text-[12px] text-muted-foreground">
             <p aria-live="polite">
               {start + 1}–{Math.min(start + pageSize, filtered.length)} of {filtered.length}{" "}
               invoices

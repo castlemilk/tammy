@@ -53,3 +53,10 @@ export function australianDate(dateIso: string): string {
     weekday: "long", day: "numeric", month: "long", year: "numeric", timeZone: "UTC"
   }).format(new Date(`${dateIso}T00:00:00.000Z`));
 }
+
+/** "28 Feb 2027": for tables and documents, where the weekday would only add width. */
+export function australianShortDate(dateIso: string): string {
+  return new Intl.DateTimeFormat("en-AU", {
+    day: "numeric", month: "short", year: "numeric", timeZone: "UTC",
+  }).format(new Date(`${dateIso}T00:00:00.000Z`));
+}

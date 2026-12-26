@@ -122,6 +122,9 @@
 }
 /* Tammy implementation-specific accessibility and mobile controls. */
 .tools-shell .segmented-control-face { min-height: 44px; }
+.tools-shell .segmented-control[data-block="true"] .segmented-control-face { width: 100%; }
+/* The chosen key is graphite, the same as the active place in the apps. */
+.tools-shell .segmented-control-input:checked + .segmented-control-face { background: var(--tammy-forest); color: var(--tammy-paper); }
 .tools-shell .segmented-control[data-block="true"] { flex-wrap: wrap; }
 @media (max-width: 640px) {
   .tools-shell .segmented-control[data-block="true"] {

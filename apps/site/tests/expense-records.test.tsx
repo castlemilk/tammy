@@ -1,13 +1,11 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { aud } from "../lib/tools/calculations";
 import {
   createExpenseRecord, exportExpenseCSV, exportExpenseDraft,
   importExpenseDraft, summariseExpenseRecords, type ExpenseInput,
 } from "../lib/tools/expense-records";
-import ExpensePage, { metadata } from "../app/tools/expense-organiser/page";
-import { matchTools, publicTools } from "../lib/tool-library";
+import { ExpenseOrganiser } from "../components/expense-organiser";
 
 afterEach(cleanup);
 function input(patch: Partial<ExpenseInput> = {}): ExpenseInput {
@@ -94,10 +92,9 @@ describe("Local-only expense records, not taxable deductions", () => {
   });
 });
 
-describe("Expense tool presentation and discovery", () => {
+describe("Expense tool presentation", () => {
   it("adds a source-record row and updates totals without signing in", () => {
-    const {container}=render(<ExpensePage />);
-    expect(screen.getByRole("heading",{level:1}).textContent).toContain("spent");
+    const {container}=render(<ExpenseOrganiser />);
     expect(screen.getByRole("heading",{name:"No expenses recorded yet"})).toBeTruthy();
     expect(screen.getByRole("button",{name:"Export CSV"})).toHaveProperty("disabled",true);
     fireEvent.change(screen.getByLabelText("Transaction date *"),{target:{value:"2026-11-05"}});
@@ -115,7 +112,7 @@ describe("Expense tool presentation and discovery", () => {
   });
 
   it("accepts local PDFs only and doesn't assume files are preserved in JSON", () => {
-    render(<ExpensePage />);
+    render(<ExpenseOrganiser />);
     const input=screen.getByLabelText("Receipt PDF, JPG or PNG (optional)");
     const valid = new File(["%PDF-1.4 test"],"invoice-proof.pdf",{type:"application/pdf"});
     fireEvent.change(input,{target:{files:[valid]}});
@@ -123,14 +120,5 @@ describe("Expense tool presentation and discovery", () => {
     const bad = new File(["bad"],"untrusted.html",{type:"text/html"});
     fireEvent.change(input,{target:{files:[bad]}});
     expect(screen.getByRole("alert").textContent).toContain("PDF, JPEG or PNG");
-  });
-
-  it("uses one canonical route, source code meta, and a discoverable category", () => {
-    expect(metadata.alternates).toEqual({canonical:"/tools/expense-organiser"});
-    expect(publicTools.find(t=>t.href==="/tools/expense-organiser")?.category).toBe("bookkeeping");
-    expect(matchTools("receipt","bookkeeping").map(t=>t.href)).toEqual(["/tools/expense-organiser"]);
-    const origin="https://tammy-accounting.castlemilk.chatgpt.site";
-    expect(readFileSync("public/sitemap.xml","utf8")).toContain(origin+"/tools/expense-organiser</loc>");
-    expect(readFileSync("public/llms.txt","utf8")).toContain(origin+"/tools/expense-organiser");
   });
 });

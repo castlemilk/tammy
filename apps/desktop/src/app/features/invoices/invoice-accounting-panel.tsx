@@ -479,7 +479,7 @@ function Metric({
   return (
     <div
       data-testid={testId}
-      className={`min-w-0 rounded-xl border border-border px-4 py-3 ${highlight ? "bg-warning-soft" : "bg-surface"}`}
+      className={`min-w-0 rounded-xl border border-border px-4 py-3 ${highlight ? "bg-muted" : "bg-surface"}`}
     >
       <dt className="text-[12px] text-muted-foreground">{label}</dt>
       <dd className="mt-1 break-words text-[20px] font-semibold tabular-nums">{money(minor)}</dd>

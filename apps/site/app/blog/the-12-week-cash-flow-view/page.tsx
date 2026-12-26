@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "A practical 12-week cash-flow forecast for small business",
-  description: "Build a rolling 12-week cash-flow view with opening balance, expected receipts, payments and closing balances. Includes an Australian small-business example.",
+export const metadata: Metadata = pageMetadata({
+  title: "How to Build a 12-Week Cash Flow Forecast",
+  description:
+    "Build a 12-week cash flow view from dated receipts and payments. Use an Australian small business example to spot a shortfall before it arrives.",
   alternates: { canonical: "/blog/the-12-week-cash-flow-view" },
-  keywords: ["12 week cash flow forecast", "small business cash flow Australia", "weekly cash flow forecast template", "cash runway vs cash flow"],
-  openGraph: { type: "article", title: "See the next twelve weeks | Tammy Journal", url: "/blog/the-12-week-cash-flow-view" },
-};
+  type: "article",
+});
 
 export default function CashFlowArticlePage() {
   return <BlogArticle post={findBlogPost("the-12-week-cash-flow-view")}>
@@ -32,7 +33,8 @@ export default function CashFlowArticlePage() {
     <section id="a-simple-weekly-table">
       <h2>A simple weekly worksheet</h2>
       <p>Here is a four-week extract from a fictional twelve-week forecast. It starts with $10,000 and records expected inflows and outflows by week. The closing balance becomes the following week’s opening balance.</p>
-      <section className="blog-table-scroll" aria-label="Illustrative weekly cash-flow worksheet">
+      {/* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */}
+      <section className="blog-table-scroll" aria-label="Illustrative weekly cash-flow worksheet" tabIndex={0}>
         <table className="blog-data-table">
           <caption>Worked example, AUD. Not real customer data.</caption>
           <thead><tr><th scope="col">Week</th><th scope="col">Opening</th><th scope="col">Receipts</th><th scope="col">Payments</th><th scope="col">Closing</th></tr></thead>

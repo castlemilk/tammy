@@ -1,22 +1,22 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
-import { ToolsShell } from "../../../components/tools-shell";
+import { pageMetadata } from "../../../lib/site-metadata";
+import { SiteBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 import { GuideStructuredData } from "../../../components/guide-structured-data";
 
-export const metadata: Metadata = {
-  title: "GST inclusive vs exclusive: how to calculate 10% GST",
+export const metadata: Metadata = pageMetadata({
+  title: "GST Inclusive vs Exclusive: How It Works",
   description: "Learn how to add GST to an Australian price, extract GST from an inclusive total using 1/11, handle rounding and understand which sales are not taxable.",
   alternates: { canonical: "/guides/gst-inclusive-vs-exclusive" },
-  keywords: ["GST inclusive vs exclusive", "GST inclusive formula Australia", "GST exclusive formula", "remove GST from price", "1/11 GST"],
-  openGraph: { type: "article", title: "GST inclusive vs exclusive | Tammy", url: "/guides/gst-inclusive-vs-exclusive" },
-};
+  type: "article",
+});
 
 export default function GstGuidePage() {
-  return <ToolsShell section="guides">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><a href="/guides">Guides</a><span aria-hidden="true">/</span><span aria-current="page">GST inclusive vs exclusive</span></nav>
+  return <ToolsShell section="guides" path="/guides/gst-inclusive-vs-exclusive">
+    <SiteBreadcrumb trail={[{ href: "/guides", label: "Guides" }]} current="GST inclusive vs exclusive" />
     <article className="tools-editorial">
       <header className="tools-editorial-heading">
-        <p className="tools-overline">Australian GST explained</p>
         <h1>Inclusive, exclusive. One clear difference.</h1>
         <p className="tools-editorial-lede">A price that includes GST is not the same as one before GST. This is how the numbers work for an ordinary fully taxable sale in Australia.</p>
         <div className="tools-editorial-meta"><span>Standard GST: 10%</span><span>Cent rounding examples</span></div>
@@ -66,8 +66,8 @@ export default function GstGuidePage() {
       </div>
     </article>
     <section className="tools-article-action">
-      <div><p className="tools-overline">Calculate with real numbers</p><h2>See the GST breakdown.</h2><p>Enter an inclusive or exclusive AUD price and get the GST component immediately.</p></div>
-      <a className="tools-primary-link" href="/tools/gst-calculator">Open GST calculator <span aria-hidden="true">↗</span></a>
+      <div><h2>See the GST breakdown.</h2><p>Enter an inclusive or exclusive AUD price and get the GST component immediately.</p></div>
+      <a className="tools-primary-link" href="/tools/gst-calculator">Open GST calculator <LinkArrow /></a>
     </section>
     <GuideStructuredData name="GST inclusive vs exclusive: how to calculate Australian GST" description="Learn the Australian standard 10% GST add/extract formulas, one-eleventh calculation, rounding and GST treatment boundaries." path="/guides/gst-inclusive-vs-exclusive" />
   </ToolsShell>;

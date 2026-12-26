@@ -1,5 +1,5 @@
-/* Tammy Journal | Existing Soft Precision visual system.
- * Review: preserve ink/ivory/sage, avoid ornamental cards and fabricated proof.
+/* Tammy Journal on Instrument: graphite plates, chrome grounds, no ornamental cards
+ * and no fabricated proof.
  */
 .blog-index-intro {
   display: grid;
@@ -25,7 +25,7 @@
   grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr);
   min-height: 445px;
   background: var(--t-sage);
-  border-radius: 15px;
+  border-radius: var(--tammy-radius-surface);
   overflow: hidden;
 }
 .blog-feature-copy {
@@ -78,7 +78,7 @@
   padding: 40px 0 75px;
   border-top: 1px solid var(--t-line);
 }
-.blog-index-footer h2, .blog-end-note h2 { font-size: clamp(38px, 4vw, 55px); margin: 0 0 14px; }
+.blog-index-footer h2, .blog-end-note h2 { font-size: clamp(28px, 3vw, 38px); margin: 0 0 12px; }
 .blog-index-footer p, .blog-end-note p { max-width: 520px; color: var(--t-muted); margin: 0; line-height: 1.65; }
 .blog-index-footer > div:last-child, .blog-end-note nav { display: flex; flex-direction: column; align-items: flex-start; gap: 17px; }
 .blog-index-footer a, .blog-end-note a { font-weight: 700; border-bottom: 1px solid var(--t-forest); padding-bottom: 3px; }
@@ -87,10 +87,10 @@
   grid-template-columns: minmax(0, 1.32fr) minmax(0, .68fr);
   gap: clamp(32px, 5vw, 85px);
   align-items: end;
-  padding: clamp(45px, 7vw, 90px) 0 clamp(55px, 6vw, 88px);
+  padding: clamp(28px, 4vw, 52px) 0 clamp(36px, 4vw, 56px);
   border-bottom: 1px solid var(--t-line);
 }
-.blog-story-heading h1 { font-size: clamp(59px, 8vw, 105px); line-height: .99; letter-spacing: -.035em; margin: 0 0 27px; text-wrap: balance; }
+.blog-story-heading h1 { font-size: clamp(42px, 5.4vw, 74px); line-height: 1; letter-spacing: -.035em; margin: 0 0 27px; text-wrap: balance; }
 .blog-story-description { max-width: 650px; font-size: clamp(18px, 2vw, 23px); color: var(--t-muted); line-height: 1.6; margin: 0; }
 .blog-story-figure {
   padding: clamp(24px, 3.4vw, 44px);
@@ -108,7 +108,12 @@
 .blog-story-toc a:hover { color: var(--t-forest); text-decoration: underline; text-underline-offset: 4px; }
 .blog-story-copy { max-width: 780px; min-width: 0; }
 .blog-story-copy section { scroll-margin-top: 35px; margin: 0 0 64px; }
-.blog-story-copy h2 { font-size: clamp(35px, 4vw, 50px); margin: 0 0 20px; line-height: 1.1; }
+.tools-shell .blog-story-copy h2 { font-size: clamp(28px, 3vw, 38px); margin: 64px 0 16px; line-height: 1.12; }
+.tools-shell .blog-story-copy :is(h2:first-child, section > h2:first-child) { margin-top: 0; }
+.blog-story-copy ul { list-style: disc; }
+.blog-story-copy ol { list-style: decimal; padding-left: 24px; }
+.blog-story-copy section.tammy-mdx-table-scroll { margin: 0; }
+.blog-story-copy section.blog-table-scroll { margin: 24px 0; }
 .blog-story-copy h3 { font-size: 24px; margin: 30px 0 16px; }
 .blog-story-copy p, .blog-story-copy li { font-size: 17px; line-height: 1.82; color: var(--t-ink); }
 .blog-story-copy p { margin-bottom: 19px; }
@@ -124,7 +129,7 @@
 .blog-story-copy .blog-example {
   padding: clamp(22px, 4vw, 36px); margin: 30px 0;
   background: var(--t-sage);
-  border-radius: 12px;
+  border-radius: var(--tammy-radius-surface);
 }
 .blog-example > strong { font-family: var(--t-display); font-size: 27px; font-weight: 500; }
 .blog-example p { font-size: 15px; margin: 12px 0 0; }
@@ -135,9 +140,9 @@
   .blog-feature { grid-template-columns: 1fr; }
   .blog-feature-figure { padding: 34px; }
   .blog-feature-ledger { transform: none; }
-  .blog-story-heading { grid-template-columns: 1fr; }
+  .blog-story-heading { grid-template-columns: minmax(0, 1fr); }
   .blog-story-figure { max-width: 570px; }
-  .blog-story-body { grid-template-columns: 1fr; gap: 27px; padding: 50px 0 30px; }
+  .blog-story-body { grid-template-columns: minmax(0, 1fr); gap: 27px; padding: 50px 0 30px; }
   .blog-story-toc { position: static; max-width: none; flex-direction: row; flex-wrap: wrap; border-bottom: 1px solid var(--t-line); padding-bottom: 25px; }
   .blog-story-toc strong { width: 100%; }
 }
@@ -152,8 +157,8 @@
   .blog-archive-symbol { grid-row: 2; grid-column: 2; }
   .blog-index-footer, .blog-end-note { grid-template-columns: 1fr; padding-bottom: 60px; }
   .blog-story-heading { padding: 40px 0; }
-  .blog-story-heading h1 { font-size: clamp(48px, 12vw, 68px); }
-  .blog-story-copy h2 { font-size: 35px; }
+  .blog-story-heading h1 { font-size: clamp(38px, 10.5vw, 56px); }
+  .tools-shell .blog-story-copy h2 { font-size: 28px; margin-top: 48px; }
   .blog-story-copy p, .blog-story-copy li { font-size: 16px; }
   .blog-story-copy blockquote { padding-left: 15px; }
   .blog-data-table th, .blog-data-table td { padding: 11px 6px; font-size: 12px; }
@@ -213,9 +218,7 @@
 }
 .blog-feature-key-figure {
   display: grid;
-  grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.25fr);
-  gap: 4px 22px;
-  align-items: baseline;
+  gap: 6px;
   background: var(--t-forest);
   color: var(--t-paper);
   padding: 24px clamp(23px, 3vw, 41px) 27px;
@@ -223,8 +226,9 @@
 .blog-feature-key-figure > span { font-size: 12px; color: var(--t-sage); grid-column: 1 / -1; }
 .blog-feature-key-figure > strong {
   font-family: var(--t-display);
-  font-size: clamp(37px, 4vw, 56px);
-  font-weight: 500;
+  font-size: clamp(34px, 3.6vw, 50px);
+  font-weight: 600;
+  letter-spacing: -.035em;
   font-variant-numeric: tabular-nums;
   line-height: 1.05;
 }
@@ -243,7 +247,7 @@
   aspect-ratio: 5 / 3.5;
   height: auto;
   object-fit: cover;
-  border-radius: 7px;
+  border-radius: var(--tammy-radius-control);
   background: var(--t-sage);
 }
 .blog-archive-story > div { min-width: 0; }
@@ -271,8 +275,10 @@
 .blog-story-figure-illustrated .blog-story-figure-content > span,
 .blog-story-figure-illustrated .blog-story-figure-content > small { color: var(--t-sage); }
 .blog-story-figure-illustrated .blog-story-figure-content > strong {
-  font-size: clamp(35px, 5vw, 62px);
-  padding: 16px 0 14px;
+  display: block;
+  font-size: clamp(32px, 3.2vw, 44px);
+  line-height: 1.1;
+  padding: 12px 0;
   overflow-wrap: anywhere;
 }
 .blog-story-figure-illustrated .blog-story-figure-content > p { color: var(--t-paper); }
@@ -282,8 +288,6 @@
   .blog-archive-story:has(.blog-archive-art) { grid-template-columns: minmax(100px, 145px) minmax(0, 1fr); }
 }
 @media (max-width: 660px) {
-  .blog-feature-key-figure { grid-template-columns: 1fr; }
-  .blog-feature-key-figure > strong { font-size: 49px; }
   .blog-feature-key-figure > span, .blog-feature-key-figure > small { grid-column: auto; }
   .blog-archive-story:has(.blog-archive-art) { grid-template-columns: 1fr; gap: 15px; }
   .blog-archive-art { width: 112px; max-height: 80px; aspect-ratio: 5 / 3; }
@@ -291,6 +295,6 @@
 }
 
 .blog-story-toc a { display: inline-flex; align-items: center; min-height: 44px; }
-.blog-story-toc { gap: 4px; }
+.blog-story-toc { gap: 4px 24px; }
 .blog-story-toc > strong { margin-bottom: 8px; }
 .blog-story-toc a:focus-visible { outline: 2px solid var(--t-forest); outline-offset: 3px; }

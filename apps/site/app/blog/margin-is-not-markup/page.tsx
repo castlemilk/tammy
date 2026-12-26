@@ -1,15 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "Margin vs markup: the pricing difference that matters",
+export const metadata: Metadata = pageMetadata({
+  title: "Margin vs Markup: What’s the Difference?",
   description: "A worked Australian small-business example showing why 50% markup is only 33.33% margin, and how contribution affects the break-even point.",
   alternates: { canonical: "/blog/margin-is-not-markup" },
-  keywords: ["margin vs markup", "margin markup difference", "pricing calculation Australia", "gross profit margin"],
-  openGraph: { type: "article", title: "Margin is not markup | Tammy Journal", url: "/blog/margin-is-not-markup" },
-};
+  type: "article",
+});
 
 export default function MarginArticlePage() {
   return <BlogArticle post={findBlogPost("margin-is-not-markup")}>

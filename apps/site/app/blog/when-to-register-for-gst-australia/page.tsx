@@ -1,15 +1,16 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { BlogArticle } from "../../../components/blog-article";
 import { findBlogPost } from "../../../lib/blog/posts";
 
-export const metadata: Metadata = {
-  title: "When to register for GST in Australia | $75,000 threshold",
-  description: "Understand the $75,000 GST registration threshold for Australian businesses, current and projected 12-month turnover, the 21-day registration rule and exceptions.",
+export const metadata: Metadata = pageMetadata({
+  title: "When to Register for GST in Australia",
+  description:
+    "Check the Australian GST registration threshold, how current and projected turnover are calculated, and what to review as your business grows.",
   alternates: { canonical: "/blog/when-to-register-for-gst-australia" },
-  keywords: ["when to register for GST Australia", "GST threshold 75000", "GST registration sole trader", "projected GST turnover", "21 days GST registration"],
-  openGraph: { type: "article", title: "When GST registration becomes necessary | Tammy Journal", url: "/blog/when-to-register-for-gst-australia" },
-};
+  type: "article",
+});
 
 export default function GstRegistrationArticlePage() {
   return <BlogArticle post={findBlogPost("when-to-register-for-gst-australia")}>

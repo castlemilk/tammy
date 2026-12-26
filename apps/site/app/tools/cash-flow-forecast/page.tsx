@@ -1,23 +1,23 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { CashFlowForecast } from "../../../components/cash-flow-forecast";
 import { ToolStructuredData, ToolsBreadcrumb, ToolsShell } from "../../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Free 12-week cash flow forecast and CSV export Australia",
-  description: "Build a dated 12-week Australian business cash forecast from opening cash and expected payments. Explore shortfalls and download the weekly CSV in your browser.",
+export const metadata: Metadata = pageMetadata({
+  title: "Free 12-Week Cash Flow Forecast",
+  description:
+    "Build a 12-week cash flow forecast from expected receipts and payments, spot weeks with a cash shortfall, and export a CSV from your browser.",
   alternates: { canonical: "/tools/cash-flow-forecast" },
-  keywords: ["12 week cash flow forecast", "free cash flow forecast Australia", "weekly business cash flow", "cash forecast CSV"],
-  openGraph: { type:"website",title:"12-week cash flow forecast | Tammy",url:"/tools/cash-flow-forecast" },
-};
+});
 
 export default function CashFlowForecastPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Cash flow forecast" />
+  return <ToolsShell path="/tools/cash-flow-forecast">
+    <ToolsBreadcrumb current="Cash flow forecast" path="/tools/cash-flow-forecast" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Free Australian business planning</p>
-      <h1>Put expected cash on the calendar.</h1>
-      <p>Build a dated twelve-week forecast from an opening balance, incoming receipts and outgoing payments. See the lowest projected balance and export your own CSV without signing in.</p>
+      <h1>12-week cash flow forecast</h1>
+      <p>Start from an opening balance, add dated receipts and payments, and see the lowest week. Export a CSV without signing in.</p>
     </header>
     <CashFlowForecast />
     <section className="tools-explain" aria-labelledby="forecast-explain">
@@ -27,8 +27,8 @@ export default function CashFlowForecastPage() {
       <p>See <a href="https://business.gov.au/finance/cash-flow/set-up-a-cash-flow-statement" rel="noopener noreferrer" target="_blank">business.gov.au guidance on cash flow statements</a> and the <a href="/blog/the-12-week-cash-flow-view">Tammy twelve-week cash flow guide</a>.</p>
     </section>
     <aside className="tools-related" aria-label="Related resources">
-      <a href="/tools/cash-runway-calculator">Estimate monthly cash runway <span aria-hidden="true">↗</span></a>
-      <a href="/blog/when-profit-and-cash-part-ways">Understand profit versus cash <span aria-hidden="true">↗</span></a>
+      <a href="/tools/cash-runway-calculator">Estimate monthly cash runway <LinkArrow /></a>
+      <a href="/blog/when-profit-and-cash-part-ways">Understand profit versus cash <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Twelve-week cash flow forecast" description="Prepare a dated twelve-week cash scenario with weekly cash balance, expected receipts and payments, and downloadable CSV." path="/tools/cash-flow-forecast" />
   </ToolsShell>;

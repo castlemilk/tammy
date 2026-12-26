@@ -278,7 +278,8 @@ it("closes import by keyboard with retained rows while explicit cancel clears th
   const testFixture = fixture();
   const user = userEvent.setup();
   render(<BankingScreen api={testFixture.conveyor.banking} workspace={workspace} />);
-  const open = await screen.findByRole("button", { name: "Import statement" });
+  const open = await screen.findByRole<HTMLButtonElement>("button", { name: "Import statement" });
+  await waitFor(() => expect(open.disabled).toBe(false));
   await user.click(open);
   await user.type(screen.getByLabelText("Opening balance · AUD"), "1000.00");
   await user.type(
@@ -332,7 +333,7 @@ it("keeps a confirmed import separate from refresh failure and blocks another wr
   });
   const user = userEvent.setup();
   render(<BankingScreen api={testFixture.conveyor.banking} workspace={workspace} />);
-  await screen.findByText("A calm start to reconciliation");
+  await screen.findByText("No statement lines yet");
   await user.click(screen.getByRole("button", { name: "Import statement" }));
   const form = screen.getByRole("form", { name: "Statement import" });
   expect((screen.getByLabelText("Opening balance · AUD") as HTMLInputElement).value).toBe("");

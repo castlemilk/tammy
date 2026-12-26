@@ -34,6 +34,11 @@ export function formatAmount(value: MinorUnits | null | undefined): string {
   return `${amount < 0n ? "-" : ""}$${dollars}.${cents}`;
 }
 
+/** A ledger column leaves the side with nothing on it blank, the way a printed one does. */
+export function ledgerAmount(value: MinorUnits | null | undefined): string {
+  return integerAmount(value) === 0n ? "" : formatAmount(value);
+}
+
 export function amountInput(value: MinorUnits | null | undefined): string {
   const amount = integerAmount(value);
   if (amount === undefined) return "";

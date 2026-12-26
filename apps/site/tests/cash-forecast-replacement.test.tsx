@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { CashFlowForecast } from "../components/cash-flow-forecast";
 
 afterEach(cleanup);
@@ -12,9 +12,22 @@ function enterMovement() {
   fireEvent.change(screen.getByLabelText("Amount (AUD)"), { target: { value: "250.19" } });
 }
 
+describe("Movement fields on a narrow screen", () => {
+  it("stacks them below 640px so the whole date and direction fit, then pairs them", () => {
+    render(<CashFlowForecast />);
+    enterMovement();
+    const field = (name: string) => screen.getByLabelText(name).closest("label");
+    expect(field("Direction")?.parentElement?.className).toMatch(/(^| )grid-cols-1 .*sm:grid-cols-2( |$)/);
+    for (const name of ["Description", "Amount (AUD)"]) expect(field(name)?.className).toMatch(/(^| )sm:col-span-2( |$)/);
+    for (const name of ["Description", "Expected date", "Direction", "Amount (AUD)"])
+      expect(field(name)?.className).not.toMatch(/(^| )col-span-2( |$)/);
+  });
+});
+
 describe("Keeping a forecast when exploring sample figures", () => {
   it("protects an edited opening balance even with no movements and lets Escape keep it", () => {
     render(<CashFlowForecast />);
+    expect(screen.getByText(/No receipts or payments yet/i)).toBeTruthy();
     fireEvent.change(opening(), { target: { value: "9750.37" } });
     fireEvent.click(sample());
     expect(confirmation()).toBeTruthy();
@@ -77,5 +90,34 @@ describe("Keeping a forecast when exploring sample figures", () => {
     fireEvent.change(screen.getByLabelText("First week begins"), { target: { value: "" } });
     expect((sample() as HTMLButtonElement).disabled).toBe(true);
     expect(confirmation()).toBeNull();
+  });
+});
+
+describe("Reading large forecast amounts", () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it("keeps the whole amount and only offers a line break after a comma", () => {
+    render(<CashFlowForecast />);
+    enterMovement();
+    fireEvent.change(screen.getByLabelText("Amount (AUD)"), { target: { value: "9999999.99" } });
+    const amount = screen.getByText("Week 12 cash").nextElementSibling;
+    expect(amount?.textContent).toBe("$10,011,999.99");
+    expect(amount?.innerHTML).toBe("$10,<wbr>011,<wbr>999.99");
+  });
+
+  it("says the weekly table scrolls only when columns are out of view", () => {
+    const width = vi.spyOn(Element.prototype, "scrollWidth", "get").mockReturnValue(640);
+    vi.spyOn(Element.prototype, "clientWidth", "get").mockReturnValue(300);
+    render(<CashFlowForecast />);
+    enterMovement();
+    const region = screen.getByRole("region", { name: "Weekly forecast" });
+    const cue = screen.getByText("Scroll sideways to see every cash column.");
+    expect(region.getAttribute("aria-describedby")).toBe(cue.id);
+    expect(cue.hidden).toBe(false);
+    expect(region.tabIndex).toBe(0);
+    width.mockReturnValue(300);
+    fireEvent(window, new Event("resize"));
+    expect(cue.hidden).toBe(true);
+    expect(region.hasAttribute("aria-describedby")).toBe(false);
   });
 });

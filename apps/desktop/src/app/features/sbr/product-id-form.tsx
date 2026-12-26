@@ -6,11 +6,11 @@ import {
   RemoveSbrProductIdRequestSchema,
   RemoveSbrProductIdResponseSchema,
 } from "@tammy/connect-client/tammy/v1/sbr_pb.js";
-import { LoaderCircle } from "lucide-react";
 import { type FormEvent, useEffect, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { LoaderCircle } from "../../components/icons";
 import { Button } from "../../components/ui/button";
 import type { AuthenticatedWorkspace } from "../setup/setup-screen";
 import {

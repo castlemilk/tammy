@@ -15,8 +15,8 @@ export function InvoiceDueDateCalculator() {
       <p className="tools-help">The count begins the day after the invoice date. Calendar days include weekends and public holidays.</p>
     </div>
     <div className="tools-calculator-result" aria-live="polite">
-      <p className="tools-overline">Calculated payment date</p>
-      {due ? <><p className="tools-date-result">{australianDate(due)}</p><p className="tools-date-iso">{due}</p><p className="tools-help">Based on {terms} calendar days after the issue date.</p></> : <p className="tools-date-placeholder">Choose a valid invoice date to calculate when payment is due.</p>}
+      <p className="tools-overline">Payment due</p>
+      {due ? <><p className="tools-date-result"><time dateTime={due}>{australianDate(due)}</time></p><p className="tools-help">{terms} calendar days after {australianDate(issue)}.</p></> : <p className="tools-date-placeholder">Choose an invoice date to see when payment is due.</p>}
     </div>
   </div>;
 }

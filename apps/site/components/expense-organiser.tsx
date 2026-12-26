@@ -1,14 +1,14 @@
 "use client";
 
 import { useRef, useState, type ChangeEvent, type SyntheticEvent } from "react";
-import { aud } from "../lib/tools/calculations";
+import { aud, australianShortDate } from "../lib/tools/calculations";
 import {
   EXPENSE_CATEGORIES, GST_EVIDENCE, createExpenseRecord, exportExpenseCSV,
   exportExpenseDraft, importExpenseDraft, summariseExpenseRecords,
   type ExpenseCategory, type ExpenseRecord, type GstEvidence,
 } from "../lib/tools/expense-records";
 import { Button } from "./ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "./ui/card";
+import { Card, CardContent, CardHeader, CardDescription } from "./ui/card";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select } from "./ui/select";
@@ -152,12 +152,11 @@ export function ExpenseOrganiser() {
     window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
-  return <div className="mt-10 grid gap-7 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+  return <div className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
     <Card className="self-start gap-5 rounded-xl border-border bg-card py-7">
       <CardHeader className="px-6 pt-0">
-        <p className="tools-overline">Manual expense capture</p>
-        <CardTitle className="text-3xl font-medium tracking-tight">Add an expense</CardTitle>
-        <CardDescription>Enter what the receipt actually shows. Categories and GST treatment are provisional until reviewed.</CardDescription>
+        <h2 className="tools-panel-title">Add an expense</h2>
+        <CardDescription>Enter what the receipt shows. Categories and GST stay provisional until you review them.</CardDescription>
       </CardHeader>
       <CardContent className="px-6">
         <form onSubmit={addRecord} className="grid gap-5">
@@ -203,27 +202,23 @@ export function ExpenseOrganiser() {
             <Input id="expense-receipt" type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" onChange={pickReceipt} className="cursor-pointer"/>
             <p className="text-xs text-muted-foreground">{receipt ? "Attached for this session: " + receipt.name : "Max 5 MB. Files stay in browser memory; exports do not include them."}</p>
           </div>
-          <Button type="submit" disabled={records.length >= 100}>Add to worksheet</Button>
+          <Button type="submit" className="tools-download" disabled={records.length >= 100}>Add to worksheet</Button>
         </form>
       </CardContent>
     </Card>
     <div className="min-w-0 space-y-5">
-      <Card className="gap-3 rounded-xl border-border bg-secondary py-6">
-        <CardHeader className="px-6 pt-0">
-          <p className="tools-overline">Working summary</p>
-          <CardTitle className="text-3xl font-medium tracking-tight">{aud(summary.grossCents)}</CardTitle>
-          <CardDescription>Gross payments across {summary.count} manually entered expense {summary.count === 1 ? "row" : "rows"}.</CardDescription>
-        </CardHeader>
-        <CardContent className="grid gap-3 px-6 sm:grid-cols-2">
-          <div><p className="text-xs text-muted-foreground">Allocated business-use portion</p><strong className="text-xl tabular-nums">{aud(summary.businessPortionCents)}</strong></div>
-          <div><p className="text-xs text-muted-foreground">Standard GST component indicated</p><strong className="text-xl tabular-nums">{aud(summary.standardGstIndicationCents)}</strong></div>
-          <p className="col-span-full text-xs leading-relaxed text-muted-foreground">These are user-classified estimates, not deductible amounts or eligible GST credits. Expenses may require special treatment, apportionment or source checks.</p>
-        </CardContent>
-      </Card>
+      <section aria-label="Working summary" className="grid gap-3">
+        <dl className="tools-display">
+          <div data-key-figure><dt>Paid across {summary.count} {summary.count === 1 ? "expense" : "expenses"}</dt><dd>{aud(summary.grossCents)}</dd></div>
+          <div><dt>Business-use portion</dt><dd>{aud(summary.businessPortionCents)}</dd></div>
+          <div><dt>GST shown on documents</dt><dd>{aud(summary.standardGstIndicationCents)}</dd></div>
+        </dl>
+        <p className="tools-help">These are user-classified estimates, not deductible amounts or eligible GST credits. Expenses may require special treatment, apportionment or source checks.</p>
+      </section>
 
       <Card className="gap-4 rounded-xl border-border bg-card py-6">
         <CardHeader className="px-6 pt-0">
-          <CardTitle className="text-2xl font-medium tracking-tight">Working register</CardTitle>
+          <h2 className="tools-panel-title">Working register</h2>
           <CardDescription>Review entries, export, or reopen a previously saved worksheet. Nothing is stored automatically.</CardDescription>
         </CardHeader>
         <CardContent className="px-6">
@@ -231,7 +226,8 @@ export function ExpenseOrganiser() {
             ? <GammaEmptyState title="No expenses recorded yet" description="Add a receipt row to create a private working register.">
                 <span className="text-xs text-muted-foreground">No account, sync or automatic expense posting.</span>
               </GammaEmptyState>
-            : <div className="max-w-full overflow-x-auto">
+            : /* oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- The named overflow region needs focus for keyboard scrolling. */
+              <section className="max-w-full overflow-x-auto" aria-label="Working register entries" tabIndex={0}>
                 <table className="w-full min-w-[490px] border-collapse text-sm">
                   <caption className="pb-3 text-left text-xs text-muted-foreground">Working expenses, AUD gross. All categories and tax labels require review.</caption>
                   <thead><tr className="border-b border-border text-left text-xs text-muted-foreground">
@@ -242,7 +238,7 @@ export function ExpenseOrganiser() {
                   </tr></thead>
                   <tbody>{records.map((row) => <tr key={row.id} className="border-b border-border align-top">
                     <th scope="row" className="py-4 pr-3 text-left font-medium">
-                      <span className="block tabular-nums text-muted-foreground">{row.date}</span>
+                      <time dateTime={row.date} className="block text-muted-foreground">{australianShortDate(row.date)}</time>
                       <span className="block">{row.supplier}</span>
                     </th>
                     <td className="py-4 pr-3">
@@ -258,16 +254,16 @@ export function ExpenseOrganiser() {
                     <td className="py-3 text-right"><Button variant="ghost" size="sm" aria-label={"Remove expense from " + row.supplier} onClick={() => removeRecord(row.id)}>Remove</Button></td>
                   </tr>)}</tbody>
                 </table>
-              </div>}
+              </section>}
           <div className="mt-6 flex flex-wrap gap-3">
-            <Button onClick={exportCsv} disabled={!records.length}>Export CSV</Button>
+            <Button variant="outline" onClick={exportCsv} disabled={!records.length}>Export CSV</Button>
             <Button onClick={exportJson} variant="outline" disabled={!records.length}>Save worksheet JSON</Button>
           </div>
           <div className="mt-6 grid gap-2">
             <Label htmlFor="expense-import">Reopen saved worksheet JSON</Label>
             <Input id="expense-import" type="file" accept=".json,application/json" onChange={(event) => void openJson(event)} className="cursor-pointer"/>
           </div>
-          {error && <p role="alert" className="mt-4 text-sm font-semibold text-red-800">{error}</p>}
+          {error && <p role="alert" className="mt-4 text-sm font-semibold text-destructive">{error}</p>}
           {notice && <output className="mt-4 block text-sm text-primary">{notice}</output>}
           <p className="mt-4 text-xs leading-relaxed text-muted-foreground">Exports include supplier details and are not encrypted. Keep them private. Receipt files are not bundled with CSV or JSON exports; retain original files separately. Reloading the page clears this worksheet.</p>
         </CardContent>
