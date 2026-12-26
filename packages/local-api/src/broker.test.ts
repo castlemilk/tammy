@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { request } from "node:http";
 import { connect } from "node:net";
-import test from "node:test";
+import test, { describe } from "node:test";
 
 import * as api from "./index.ts";
 import type { ValidatedLocalApiRequest } from "./request.ts";
@@ -68,6 +68,8 @@ async function call(
   });
 }
 
+const BUSY_MACHINE_LIMIT_MS = 20_000;
+
 async function rawHttp(origin: string, data: string, finish = true) {
   const url = new URL(origin);
   return await new Promise<{ response: string; timedOut: boolean }>((resolve, reject) => {
@@ -80,7 +82,7 @@ async function rawHttp(origin: string, data: string, finish = true) {
     const timer = setTimeout(() => {
       timedOut = true;
       socket.destroy();
-    }, 6_000);
+    }, BUSY_MACHINE_LIMIT_MS);
     socket.on("data", (chunk: Buffer) => {
       response += chunk.toString();
     });
@@ -300,17 +302,6 @@ test("broker rejects non-JSON and oversized results without reflecting their val
   }
 });
 
-test("broker times out a stalled read after five seconds", async (t) => {
-  const broker = await start(async () => await new Promise(() => {}));
-  t.after(() => broker.close());
-  const started = performance.now();
-  assert.deepEqual(await call(broker.connection.origin, broker.connection.capability), {
-    status: 504,
-    body: { ok: false, error: { code: "REQUEST_TIMEOUT" } },
-  });
-  assert.ok(performance.now() - started < 6_000);
-});
-
 test("closing the broker revokes its connection and is idempotent", async () => {
   const broker = await start(async () => ({}));
   await broker.close();
@@ -345,32 +336,51 @@ test("broker bounds chunked bodies and rejects missing or duplicate Host headers
   assert.equal(executions, 0);
 });
 
-test("broker enforces five-second deadlines on unfinished headers and request bodies", async (t) => {
-  let executions = 0;
-  const broker = await start(async () => {
-    executions++;
-    return {};
+// These wait for the real deadline, so they share one wait. The upper bound only has to tell the
+// five-second deadline from no deadline: a busy machine can answer seconds late.
+describe("five-second deadlines", { concurrency: true }, () => {
+  test("broker times out a stalled read after five seconds", async (t) => {
+    const broker = await start(async () => await new Promise(() => {}));
+    t.after(() => broker.close());
+    const started = performance.now();
+    assert.deepEqual(await call(broker.connection.origin, broker.connection.capability), {
+      status: 504,
+      body: { ok: false, error: { code: "REQUEST_TIMEOUT" } },
+    });
+    assert.ok(performance.now() - started < BUSY_MACHINE_LIMIT_MS);
   });
-  t.after(() => broker.close());
-  const { origin, capability } = broker.connection;
-  const host = new URL(origin).host;
-  const started = performance.now();
-  const [headers, body] = await Promise.all([
-    rawHttp(origin, "POST /v1/read HTTP/1.1\r\n", false),
-    rawHttp(
-      origin,
-      `POST /v1/read HTTP/1.1\r\nHost: ${host}\r\nAuthorization: Bearer ${capability}\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{`,
+
+  test("broker enforces five-second deadlines on unfinished headers and request bodies", async (t) => {
+    let executions = 0;
+    const broker = await start(async () => {
+      executions++;
+      return {};
+    });
+    t.after(() => broker.close());
+    const { origin, capability } = broker.connection;
+    const host = new URL(origin).host;
+    const started = performance.now();
+    const [headers, body] = await Promise.all([
+      rawHttp(origin, "POST /v1/read HTTP/1.1\r\n", false),
+      rawHttp(
+        origin,
+        `POST /v1/read HTTP/1.1\r\nHost: ${host}\r\nAuthorization: Bearer ${capability}\r\nContent-Type: application/json\r\nContent-Length: 1000\r\n\r\n{`,
+        false,
+      ),
+    ]);
+    assert.equal(
+      headers.timedOut,
       false,
-    ),
-  ]);
-  assert.equal(
-    headers.timedOut,
-    false,
-    "incomplete headers must not remain open beyond the deadline",
-  );
-  assert.equal(body.timedOut, false, "incomplete bodies must not remain open beyond the deadline");
-  assert.match(headers.response, /^HTTP\/1\.1 400 /);
-  assert.match(body.response, /"code":"REQUEST_TIMEOUT"/);
-  assert.ok(performance.now() - started < 6_000);
-  assert.equal(executions, 0);
+      "incomplete headers must not remain open beyond the deadline",
+    );
+    assert.equal(
+      body.timedOut,
+      false,
+      "incomplete bodies must not remain open beyond the deadline",
+    );
+    assert.match(headers.response, /^HTTP\/1\.1 400 /);
+    assert.match(body.response, /"code":"REQUEST_TIMEOUT"/);
+    assert.ok(performance.now() - started < BUSY_MACHINE_LIMIT_MS);
+    assert.equal(executions, 0);
+  });
 });

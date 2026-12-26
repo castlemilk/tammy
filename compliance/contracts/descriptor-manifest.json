@@ -4,5 +4,5 @@
   "sha256": "ee6f472b6d047fc4e2f997f9c04421c29d7b06565c04c879b456ab7e983a1a66",
   "bufVersion": "1.72.0",
   "module": "buf.build/tammyapp/tammy",
-  "gitRevision": "6705bead099b6a5358943e1a15fbab0b18c6662f"
+  "gitRevision": "72167d928e5a23c0ccc8324d3656f710e521067b"
 }

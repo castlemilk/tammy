@@ -1,7 +1,9 @@
 name: Offline desktop foundation
 
 on:
+  # A branch push is validated by its pull request run; only master runs on push.
   push:
+    branches: [master]
   pull_request:
   workflow_dispatch:
 
@@ -57,16 +59,19 @@ jobs:
       - name: Set up pinned Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: 24.18.0
+          node-version-file: .node-version
           package-manager-cache: false
 
       - name: Set up pinned Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
 
       - name: Activate pinned pnpm
         run: |
+          npm install --global corepack@0.36.0
           corepack enable pnpm
           corepack prepare pnpm@11.15.0 --activate
 
@@ -113,16 +118,19 @@ jobs:
       - name: Set up pinned Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: 24.18.0
+          node-version-file: .node-version
           package-manager-cache: false
 
       - name: Set up pinned Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
 
       - name: Activate pinned pnpm
         run: |
+          npm install --global corepack@0.36.0
           corepack enable pnpm
           corepack prepare pnpm@11.15.0 --activate
 
@@ -222,16 +230,19 @@ jobs:
       - name: Set up pinned Node.js
         uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444
         with:
-          node-version: 24.18.0
+          node-version-file: .node-version
           package-manager-cache: false
 
       - name: Set up pinned Go
         uses: actions/setup-go@924ae3a1cded613372ab5595356fb5720e22ba16
         with:
           go-version: 1.26.4
+          # The Go modules live under services/; without this the cache never restores.
+          cache-dependency-path: services/*/go.sum
 
       - name: Activate pinned pnpm
         run: |
+          npm install --global corepack@0.36.0
           corepack enable pnpm
           corepack prepare pnpm@11.15.0 --activate
 

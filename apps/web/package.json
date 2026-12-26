@@ -9,6 +9,7 @@
     "typecheck": "tsc --noEmit && pnpm server:typecheck",
     "test": "vitest run",
     "e2e": "playwright test",
+    "site:narrow": "pnpm --dir ../site build && playwright test --config playwright.site.config.ts",
     "server:dev": "tsx server/main.ts",
     "server:typecheck": "tsc -p server/tsconfig.json",
     "server:test": "node --import tsx --test server/*.test.mjs server/*.test.ts",

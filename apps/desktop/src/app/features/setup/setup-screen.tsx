@@ -29,7 +29,6 @@ import {
   CreateWorkspaceResponseSchema,
   RecoveryGroupConfirmationSchema,
 } from "@tammy/connect-client/tammy/v1/workspace_pb.js";
-import { CheckCircle2, LoaderCircle } from "lucide-react";
 import { type FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
@@ -40,6 +39,7 @@ import {
   newCredentialValuesMatch,
 } from "../../../shared/new-credential-policy";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import { CheckCircle2, LoaderCircle } from "../../components/icons";
 import { NewCredentialField } from "../../components/new-credential-field";
 import { Button } from "../../components/ui/button";
 import { WorkspaceEntryLayout } from "../../components/workspace-entry-layout";
@@ -132,7 +132,7 @@ function uuidV7(): string {
 }
 
 function fieldClassName(): string {
-  return "focus-ring h-11 min-w-0 w-full rounded-xl border border-border bg-surface px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
+  return "focus-ring h-11 min-w-0 w-full rounded-[4px] border border-[var(--border-control)] bg-surface px-3 text-[14px] text-foreground outline-none placeholder:text-muted-foreground";
 }
 
 function isWhitespaceOnly(value: string): boolean {

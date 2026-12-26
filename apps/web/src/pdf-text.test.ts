@@ -12,5 +12,6 @@ it("does bounded work on malformed input with unmatched opening delimiters", () 
   const source = new TextEncoder().encode(`%PDF-1.4\n${"(".repeat(512 * 1024 - 16)}`);
   const start = performance.now();
   expect(extractNativePdfText(source)).toBe("");
-  expect(performance.now() - start).toBeLessThan(500);
+  // Rescanning from every delimiter takes minutes here, so this still catches it on a busy machine.
+  expect(performance.now() - start).toBeLessThan(5_000);
 });

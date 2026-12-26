@@ -352,7 +352,9 @@ test("SBR readiness uses local RAM credential and deterministic simulator only",
   const secret = await page.getByTestId("totp-provisioning-material").textContent();
   expect(secret).toMatch(/^[A-Z2-7]{32}$/);
   if (!secret) throw new Error("TOTP_PROVISIONING_MATERIAL_MISSING");
-  const confirmationTime = Date.now() - 30_000;
+  // Use this step's code, not the last one. The core also accepts one step back, so a tick between
+  // here and its check still passes; a code already a step old would then be refused.
+  const confirmationTime = Date.now();
   const confirmCounter = Math.floor(confirmationTime / 30_000);
   await page.getByLabel("Six-digit code").fill(generateTotp(secret, confirmationTime));
   await page.getByRole("button", { name: "Confirm security code" }).click();

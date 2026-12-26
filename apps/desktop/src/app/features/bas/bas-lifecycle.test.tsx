@@ -824,7 +824,7 @@ it("saves explicit registration dates and evidence-backed decided obligations", 
   expect(submitted?.otherObligations?.luxuryCarTax?.applicability).toBe(BasApplicability.UNKNOWN);
   expect(submitted?.otherObligations?.luxuryCarTax?.reason).toBe("");
   expect(submitted?.otherObligations?.luxuryCarTax?.evidence).toHaveLength(0);
-}, 15_000);
+});
 
 it("reuses the exact calculation profile income-year confirmation while retaining current notice evidence", async () => {
   const { fixture, user, incomeYearPin } = await mountPaygInputsEditor();
@@ -868,7 +868,7 @@ it("reuses the exact calculation profile income-year confirmation while retainin
   expect(request.paygw?.payrollStatementEvidence[0]?.id).toBe(
     "018f0000-0000-7000-8000-000000000212",
   );
-}, 15_000);
+});
 
 it("uses PAYGW category and prefill from the retained calculation profile when another profile is selected", async () => {
   const { fixture, user, incomeYearPin } = await mountPaygInputsEditor(true, {
@@ -903,7 +903,7 @@ it("uses PAYGW category and prefill from the retained calculation profile when a
   const request = codecs.savePayg.decodeRequest(frame);
   expect(request.paygw?.category).toBe(BasPaygwCategory.SMALL);
   expect(request.paygw?.prefillReview).toBe(BasPrefillRequirement.NOT_REQUIRED);
-}, 15_000);
+});
 
 it("keeps regeneration disabled until the saved PAYG preparation refresh is installed", async () => {
   const {
@@ -1020,7 +1020,7 @@ it("keeps regeneration disabled until the saved PAYG preparation refresh is inst
   }
   expect(regenerated?.familyExpectation?.expectedState.case).toBe("retained");
   expect(regenerated?.familyExpectation?.expectedVersion).toBe(familyRef.revision);
-}, 15_000);
+});
 
 it.each([
   { label: "later nanoseconds", firstNanos: 100, laterNanos: 200 },
@@ -1202,7 +1202,7 @@ it("fails closed when the retained calculation profile reference does not match 
     ),
   ).toBeTruthy();
   expect(fixture.procedures.basPreparation.saveBasPaygInputs).not.toHaveBeenCalled();
-}, 15_000);
+});
 
 it("fails closed when the calculation profile has no confirmed PAYGI income year", async () => {
   const { fixture, user } = await mountPaygInputsEditor(false);
@@ -1220,7 +1220,7 @@ it("fails closed when the calculation profile has no confirmed PAYGI income year
     ),
   ).toBeTruthy();
   expect(fixture.procedures.basPreparation.saveBasPaygInputs).not.toHaveBeenCalled();
-}, 15_000);
+});
 
 it("exports the selected frozen handoff by its exact immutable identity", async () => {
   const fixture = createConveyorFixture();

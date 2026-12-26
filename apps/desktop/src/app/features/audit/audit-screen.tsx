@@ -21,11 +21,18 @@ import {
   GetCurrentBasDraftRequestSchema,
   GetCurrentBasDraftResponseSchema,
 } from "@tammy/connect-client/tammy/v1/tax_pb.js";
-import { BookOpenCheck, Calculator, ChevronRight, FileText, Info, Landmark } from "lucide-react";
-import { useId, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 import type { TammyConveyorModule } from "../../../conveyor/client";
 import { createProtoMethodCodec } from "../../../shared/proto-ipc";
+import {
+  BookOpen,
+  Calculator,
+  ChevronRight,
+  FileText,
+  Info,
+  Landmark,
+} from "../../components/icons";
 import { WorkNotice, WorkSearch, WorkState } from "../../components/review-workspace";
 import { ScreenHeading } from "../../components/workspace-primitives";
 import { aud } from "../documents/purchase-command-state";
@@ -264,13 +271,13 @@ export function AuditScreen({
       <ScreenHeading
         area="Business records · Local activity"
         title="Audit trail"
-        description="A clear view of your retained business records."
+        description="The records tammy keeps for this business, newest first."
       />
       <aside
         aria-label="About this activity view"
-        className="flex items-start gap-3 rounded-xl border border-warning-border bg-warning-soft px-4 py-3 text-[13px] leading-5"
+        className="flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-[13px] leading-5"
       >
-        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-warning" />
+        <Info aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <div className="min-w-0">
           <p>
             <strong>Activity view.</strong> A summary of loaded records, not a full history of
@@ -383,10 +390,9 @@ export function AuditScreen({
 }
 
 function ActivityRecord({ activity }: { readonly activity: Activity }) {
-  const id = useId();
   const Icon =
     activity.kind === "Journal"
-      ? BookOpenCheck
+      ? BookOpen
       : activity.kind === "Banking"
         ? Landmark
         : activity.kind === "Document"
@@ -399,14 +405,10 @@ function ActivityRecord({ activity }: { readonly activity: Activity }) {
     <li className="audit-record">
       <details className="group">
         <summary
-          aria-label={`Record details: ${activity.kind} — ${activity.label}`}
-          aria-describedby={`${id}-date ${id}-detail ${id}-status`}
+          data-record-kind={activity.kind}
           className="audit-summary focus-ring grid min-h-[76px] cursor-pointer list-none grid-cols-[92px_32px_minmax(0,1fr)_auto_16px] items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden max-[700px]:grid-cols-[28px_minmax(0,1fr)_16px] max-[700px]:gap-y-1.5"
         >
-          <span
-            className="text-[12px] tabular-nums text-muted-foreground max-[700px]:col-start-2 max-[700px]:row-start-2"
-            id={`${id}-date`}
-          >
+          <span className="text-[12px] tabular-nums text-muted-foreground max-[700px]:col-start-2 max-[700px]:row-start-2">
             {activity.at > 0 ? (
               <time dateTime={new Date(activity.at).toISOString()}>{date}</time>
             ) : (
@@ -421,16 +423,12 @@ function ActivityRecord({ activity }: { readonly activity: Activity }) {
               {activity.kind === "Banking" ? "Bank statement line" : activity.kind}
             </span>
             <span className="block text-[14px] font-semibold leading-5">{activity.label}</span>
-            <span
-              className="mt-0.5 block text-[13px] tabular-nums leading-5 text-muted-foreground"
-              id={`${id}-detail`}
-            >
+            <span className="mt-0.5 block text-[13px] tabular-nums leading-5 text-muted-foreground">
               {activity.detail}
             </span>
           </span>
           <span
             className={`text-[12px] font-medium max-[700px]:col-start-2 max-[700px]:row-start-3 ${quiet ? "text-forest" : "text-muted-foreground"}`}
-            id={`${id}-status`}
           >
             {activity.status}
           </span>

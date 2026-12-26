@@ -1,8 +1,7 @@
-import { vi } from "vitest";
-import { afterEach, describe, expect, it } from "vitest";
-import { render as renderReact, screen as screenReact, fireEvent as fireReact, cleanup as cleanupReact } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { compileQuote, type QuoteInput } from "../lib/tools/quote";
-import QuotePage, { metadata } from "../app/tools/quote-generator/page";
+import { QuoteGenerator } from "../components/quote-generator";
 
 const fixture: QuoteInput = {
   sellerName: "Sample Business", sellerAbn: "51 824 753 556",
@@ -15,7 +14,7 @@ const fixture: QuoteInput = {
     { description: "GST-free item", quantity: "1", unitPrice: "50.00", treatment: "gst-free" },
   ],
 };
-afterEach(() => cleanupReact());
+afterEach(cleanup);
 
 describe("Tammy anonymous quote generator", () => {
   it("reuses validated exact-cent invoice totals without issuing", () => {
@@ -41,32 +40,25 @@ describe("Tammy anonymous quote generator", () => {
   });
 
   it("shows quote identity and works with browser print only after input validation", () => {
-    const prior = window.print;
-    const spy = vi.fn();
-    window.print = spy;
-    try {
-      renderReact(<QuotePage />);
-      expect(screenReact.getByRole("heading", { level: 1 }).textContent).toContain("quote");
-      const btn = screenReact.getByRole("button", { name: "Print or save quote as PDF" });
-      fireReact.click(btn);
-      expect(spy).not.toHaveBeenCalled();
-      expect(screenReact.getByRole("alert").textContent).toContain("Business name");
-      expect(screenReact.getAllByText(/Business name/).length).toBeGreaterThan(0);
+    const spy = vi.spyOn(window, "print").mockImplementation(() => {});
+    render(<QuoteGenerator />);
+    const btn = screen.getByRole("button", { name: "Print or save quote as PDF" });
+    fireEvent.click(btn);
+    expect(spy).not.toHaveBeenCalled();
+    expect(screen.getByRole("alert").textContent).toBe("Add your business name, the customer name, the quote date, the valid-until date and a description of the work.");
+    expect(screen.getAllByText(/Business name/).length).toBeGreaterThan(0);
 
-      fireReact.change(screenReact.getByLabelText("Business name *"), { target: { value: "Sample Business" } });
-      fireReact.change(screenReact.getByLabelText("Customer name *"), { target: { value: "Example Customer" } });
-      fireReact.change(screenReact.getByLabelText("Quote date *"), { target: { value: "2026-11-05" } });
-      fireReact.change(screenReact.getByLabelText("Valid until *"), { target: { value: "2026-12-05" } });
-      fireReact.change(screenReact.getByLabelText("Line 1 description *"), { target: { value: "Service" } });
-      fireReact.change(screenReact.getByLabelText("Unit price (ex GST, AUD)"), { target: { value: "100.00" } });
-      fireReact.click(btn);
-      expect(spy).toHaveBeenCalledOnce();
-      expect(screenReact.queryByRole("alert")).toBeNull();
-      expect(screenReact.getByRole("region", { name: "Quote line items" }).tabIndex).toBe(0);
-      expect(screenReact.getByText(/Not a tax invoice or payment request/)).toBeTruthy();
-      expect(metadata.alternates).toEqual({ canonical: "/tools/quote-generator" });
-    } finally {
-      window.print = prior;
-    }
+    fireEvent.change(screen.getByLabelText("Business name *"), { target: { value: "Sample Business" } });
+    fireEvent.change(screen.getByLabelText("Customer name *"), { target: { value: "Example Customer" } });
+    fireEvent.change(screen.getByLabelText("Quote date *"), { target: { value: "2026-11-05" } });
+    fireEvent.change(screen.getByLabelText("Valid until *"), { target: { value: "2026-12-05" } });
+    fireEvent.change(screen.getByLabelText("Description *"), { target: { value: "Service" } });
+    fireEvent.change(screen.getByLabelText("Unit price (ex GST, AUD)"), { target: { value: "100.00" } });
+    fireEvent.click(btn);
+    expect(spy).toHaveBeenCalledOnce();
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(screen.getByRole("region", { name: "Quote line items" }).tabIndex).toBe(0);
+    expect(screen.getByText(/Not a tax invoice or payment request/)).toBeTruthy();
+    spy.mockRestore();
   });
 });

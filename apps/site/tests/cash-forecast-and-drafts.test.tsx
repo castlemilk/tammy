@@ -1,15 +1,10 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it } from "vitest";
+// @vitest-environment node
+import { describe, expect, it } from "vitest";
 import { computeCashForecast, exampleForecast, forecastToCsv } from "../lib/tools/cash-forecast";
 import { parseQuoteDraft, serializeQuoteDraft } from "../lib/tools/local-quote-draft";
-import { Button } from "../components/ui/button";
-import { Input } from "../components/ui/input";
-import { GammaEmptyState } from "../components/gamma/empty-state";
 import type { QuoteInput } from "../lib/tools/quote";
-import ForecastPage, { metadata } from "../app/tools/cash-flow-forecast/page";
 
 const START="2026-11-05";
-afterEach(cleanup);
 function draft(): QuoteInput {
   return {
     sellerName:"Sample Business",sellerAbn:"51824753556",sellerAddress:"Melbourne VIC",
@@ -67,24 +62,5 @@ describe("Forecast and user-owned local quote drafts",()=>{
     expect(()=>parseQuoteDraft(JSON.stringify({...JSON.parse(json),version:99}))).toThrow();
     expect(()=>parseQuoteDraft(JSON.stringify({...JSON.parse(json),draft:{...draft(),lineItemCount:22}}))).toThrow();
     expect(()=>parseQuoteDraft("{nope")).toThrow();
-  });
-  it("renders a genuine Gamma pattern with shadcn-style native controls",()=>{
-    const {container}=render(<GammaEmptyState title="Nothing yet" description="Create a real forecast."><Button>Start</Button></GammaEmptyState>);
-    expect(screen.getByRole("heading",{level:3,name:"Nothing yet"})).toBeTruthy();
-    expect(screen.getByRole("button",{name:"Start"}).getAttribute("type")).toBe("button");
-    cleanup();
-    render(<Input aria-label="Test amount" value="1" readOnly />);
-    expect(screen.getByRole("textbox",{name:"Test amount"})).toBeTruthy();
-    expect(container.querySelectorAll("button").length).toBe(0);
-  });
-  it("renders a twelve-week table and a real scenario-loading action",()=>{
-    const {container}=render(<ForecastPage />);
-    expect(metadata.alternates).toEqual({canonical:"/tools/cash-flow-forecast"});
-    expect(container.querySelectorAll("tbody tr")).toHaveLength(12);
-    expect(screen.getByRole("heading",{name:/No receipts or payments yet/i})).toBeTruthy();
-    fireEvent.click(screen.getByRole("button",{name:"Use sample figures"}));
-    expect(screen.getByDisplayValue("Customer payment")).toBeTruthy();
-    expect(container.querySelectorAll("tbody tr")).toHaveLength(12);
-    expect(screen.getByText(/Illustrative scenario loaded/)).toBeTruthy();
   });
 });

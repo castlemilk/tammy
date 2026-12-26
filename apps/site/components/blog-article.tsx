@@ -1,7 +1,7 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 /* oxlint-disable next/no-img-element -- Original local editorial vector illustrations. */
 import type { ReactNode } from "react";
-import { ToolsShell, origin } from "./tools-shell";
+import { SiteBreadcrumb, ToolsShell, origin } from "./tools-shell";
 import type { BlogPost } from "../lib/blog/posts";
 import { blogPath } from "../lib/blog/posts";
 
@@ -23,12 +23,8 @@ export function BlogArticle({ post, children }: {
     publisher: { "@type": "Organization", name: "Gamma Systems Pty Ltd" },
   };
 
-  return <ToolsShell section="journal">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb">
-      <a href="/">Home</a><span aria-hidden="true">/</span>
-      <a href="/blog">Journal</a><span aria-hidden="true">/</span>
-      <span aria-current="page">{post.category}</span>
-    </nav>
+  return <ToolsShell section="journal" path={blogPath(post)}>
+    <SiteBreadcrumb trail={[{ href: "/blog", label: "Journal" }]} current={post.category} />
     <article className="blog-story-article">
       <header className="blog-story-heading">
         <div className="blog-story-headline">

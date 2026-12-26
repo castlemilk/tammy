@@ -1,23 +1,22 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
+import { LinkArrow } from "../../../components/link-arrow";
 import type { Metadata } from "next";
+import { pageMetadata } from "../../../lib/site-metadata";
 import { ToolsShell, ToolsBreadcrumb, ToolStructuredData } from "../../../components/tools-shell";
 import { ProfitMarginCalculator } from "../../../components/profit-margin-calculator";
 
-export const metadata: Metadata = {
-  title: "Profit margin and markup calculator Australia",
+export const metadata: Metadata = pageMetadata({
+  title: "Profit Margin and Markup Calculator",
   description: "Calculate gross profit, margin percentage and markup percentage from cost and selling price in AUD. Free online calculator with clear GST-exclusive inputs.",
   alternates: { canonical: "/tools/profit-margin-calculator" },
-  keywords: ["profit margin calculator", "markup calculator", "gross profit calculator Australia", "margin versus markup"],
-  openGraph: { type: "website", title: "Profit margin calculator | Tammy", description: "See gross profit, margin and markup from cost and selling price.", url: "/tools/profit-margin-calculator" },
-};
+});
 
 export default function ProfitMarginCalculatorPage() {
-  return <ToolsShell>
-    <ToolsBreadcrumb current="Profit margin calculator" />
+  return <ToolsShell path="/tools/profit-margin-calculator">
+    <ToolsBreadcrumb current="Profit margin calculator" path="/tools/profit-margin-calculator" />
     <header className="tools-page-heading">
-      <p className="tools-overline">Pricing and profitability</p>
-      <h1>A better sense of the margin.</h1>
-      <p>Enter a product or service cost and its selling price. See the gross profit, gross margin and markup side by side.</p>
+      <h1>Profit margin calculator</h1>
+      <p>Gross profit, margin and markup side by side from a cost and a selling price.</p>
     </header>
     <ProfitMarginCalculator />
     <section className="tools-explain" aria-labelledby="margin-explain">
@@ -32,8 +31,8 @@ export default function ProfitMarginCalculatorPage() {
       <p>Use ex-GST amounts for both inputs when comparing prices for a GST-registered business. The calculator uses per-unit direct costs and does not estimate overhead, shipping, merchant fees or tax unless you include them in the cost.</p>
     </section>
     <aside className="tools-related" aria-label="Related calculators">
-      <a href="/tools/gst-calculator">Calculate GST first <span aria-hidden="true">↗</span></a>
-      <a href="/tools/invoice-generator">Create an invoice <span aria-hidden="true">↗</span></a>
+      <a href="/tools/gst-calculator">Calculate GST first <LinkArrow /></a>
+      <a href="/tools/invoice-generator">Create an invoice <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Profit margin and markup calculator" description="Calculate margin, markup and gross profit from AUD selling and cost prices." path="/tools/profit-margin-calculator" />
   </ToolsShell>;

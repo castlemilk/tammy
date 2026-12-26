@@ -147,9 +147,7 @@ export function PrivacyStatement({ onPrivacy }: { readonly onPrivacy?: () => voi
             Privacy at a glance
           </h2>
         </div>
-        <span className="rounded-full border border-border px-2.5 py-1 text-[12px] font-medium text-muted-foreground">
-          Effective {policy.effectiveDate}
-        </span>
+        <span className="tm-chip tm-chip-plain">Effective {policy.effectiveDate}</span>
       </div>
       <div className="mt-4 grid gap-3 text-[14px] leading-6 text-muted-foreground">
         <p>

@@ -1,5 +1,5 @@
-import { ArrowRight } from "lucide-react";
 import { api } from "./api";
+import { ArrowRight } from "./icons";
 import { AppLink } from "./shell";
 import { useRemote } from "./use-remote";
 

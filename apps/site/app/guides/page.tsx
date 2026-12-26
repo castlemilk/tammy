@@ -1,13 +1,15 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext handles these static routes. */
+import { LinkArrow } from "../../components/link-arrow";
 import type { Metadata } from "next";
-import { ToolsShell, origin } from "../../components/tools-shell";
+import { pageMetadata } from "../../lib/site-metadata";
+import { SiteBreadcrumb, ToolsShell, origin } from "../../components/tools-shell";
 
-export const metadata: Metadata = {
-  title: "Australian invoicing and GST guides",
-  description: "Plain-language Australian small business guides: tax invoice requirements, GST inclusive and exclusive calculations, with practical examples and free tools.",
+export const metadata: Metadata = pageMetadata({
+  title: "Australian Invoicing and GST Guides",
+  description:
+    "Read Australian guides to tax invoices and GST calculations, with worked examples, official references and links to free browser tools.",
   alternates: { canonical: "/guides" },
-  openGraph: { type: "website", title: "Australian accounting guides | Tammy", url: origin + "/guides", description: "Useful GST and invoicing explainers with examples and references." },
-};
+});
 
 const guides = [
   { href: "/guides/australian-tax-invoice-checklist", type: "Invoicing", title: "Australian tax invoice checklist", description: "What a tax invoice needs to contain, when to show GST and how the $1,000 recipient threshold works." },
@@ -15,23 +17,23 @@ const guides = [
 ] as const;
 
 export default function GuidesIndexPage() {
-  return <ToolsShell section="guides">
-    <nav className="tools-breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Guides</span></nav>
-    <header className="tools-page-heading tools-guides-intro"><p className="tools-overline">A clearer way through the details</p><h1>Useful notes for the books.</h1><p>Practical Australian business explanations with worked examples, links to primary sources and free tools you can use directly.</p></header>
+  return <ToolsShell section="guides" path="/guides">
+    <SiteBreadcrumb current="Guides" />
+    <header className="tools-page-heading tools-guides-intro"><h1>Useful notes for the books.</h1><p>Practical Australian business explanations with worked examples, links to primary sources and free tools you can use directly.</p></header>
     <section className="tools-guide-index" aria-label="Available guides">
       {guides.map((guide, index) => <a href={guide.href} className="tools-guide-card" key={guide.href}>
         <span className="tools-guide-card-number">{String(index + 1).padStart(2, "0")}</span>
         <div><p className="tools-overline">{guide.type}</p><h2>{guide.title}</h2><p>{guide.description}</p></div>
-        <span aria-hidden="true" className="tools-guide-card-arrow">↗</span>
+        <span className="tools-guide-card-arrow"><LinkArrow /></span>
       </a>)}
     </section>
     <section className="tools-guide-cta">
-      <div><p className="tools-overline">Prefer to work with the numbers?</p><h2>Try the calculators.</h2><p>Invoice, GST, ABN and profitability tools are available without signing up.</p></div>
-      <a href="/tools" className="tools-primary-link">Browse free tools <span aria-hidden="true">↗</span></a>
+      <div><h2>Try the calculators.</h2><p>Invoice, GST, ABN and profitability tools are available without signing up.</p></div>
+      <a href="/tools" className="tools-primary-link">Browse free tools <LinkArrow /></a>
     </section>
     <aside className="tools-related" aria-label="More reading">
-      <a href="/blog">Read the Tammy Journal <span aria-hidden="true">↗</span></a>
-      <a href="/blog/the-12-week-cash-flow-view">See a rolling cash-flow example <span aria-hidden="true">↗</span></a>
+      <a href="/blog">Read the Tammy Journal <LinkArrow /></a>
+      <a href="/blog/the-12-week-cash-flow-view">See a rolling cash-flow example <LinkArrow /></a>
     </aside>
     <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
       "@context": "https://schema.org", "@type": "CollectionPage",

@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import { LinkArrow } from "./link-arrow";
 import { Card } from "./ui/card";
 import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select } from "./ui/select";
 import { SegmentedControl } from "./gamma/segmented-control";
-import { aud, parseAudCents } from "../lib/tools/calculations";
+import { aud, australianShortDate, parseAudCents } from "../lib/tools/calculations";
 import { prepareSimpleBas, quarterlyBasReference, type BasQuarter } from "../lib/tools/simpler-bas";
 
 const audWhole = (amount: number) =>
@@ -48,7 +49,6 @@ export function BasWorkpaper() {
   const reference = quarterlyBasReference(Number(year), quarter);
   return <section className="tools-calculator" aria-label="Simpler BAS GST preparation workpaper">
     <Card className="tools-calculator-input rounded-none border-0 shadow-none">
-      <p className="tools-overline">Illustrative GST-only workpaper</p>
       <div className="flex flex-col gap-2">
         <Label htmlFor="bas-taxable-sales">Taxable sales, including 10% GST (AUD)</Label>
         <Input id="bas-taxable-sales" inputMode="decimal" value={sales}
@@ -64,7 +64,7 @@ export function BasWorkpaper() {
         <Input id="bas-creditable-purchases" inputMode="decimal" value={purchases}
           aria-invalid={values[2] === null} onChange={(event) => setPurchases(event.target.value)} />
       </div>
-      <div className="grid items-end gap-5 sm:grid-cols-2">
+      <div className="grid items-start gap-5 sm:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-2">
           <Label htmlFor="bas-year">Financial year beginning</Label>
           <Select id="bas-year" value={year} onChange={(event) => setYear(event.target.value)}>
@@ -87,20 +87,19 @@ export function BasWorkpaper() {
       <p className="tools-help">Enter only figures already classified for this reporting period and your GST accounting basis. This model assumes ordinary fully taxable sales and fully creditable purchases with no adjustments or special transactions.</p>
     </Card>
     <Card className="tools-calculator-result rounded-none border-0 shadow-none" aria-live="polite">
-      <p className="tools-overline">Simpler BAS reference figures</p>
-      <p className="tools-help">{reference.financialYear}, Q{quarter} ({reference.period})</p>
+      <p className="tools-overline">{reference.financialYear}, Q{quarter} · {reference.period}</p>
       {result && <dl className="tools-result-list">
-        <div><dt>G1 · Total sales, whole dollars</dt><dd>{audWhole(result.entryG1Whole)}</dd></div>
-        <div><dt>1A · GST on sales, whole dollars</dt><dd>{audWhole(result.entry1AWhole)}</dd></div>
-        <div><dt>1B · Eligible GST on purchases, whole dollars</dt><dd>{audWhole(result.entry1BWhole)}</dd></div>
+        <div><dt><strong>G1</strong> Total sales</dt><dd>{audWhole(result.entryG1Whole)}</dd></div>
+        <div><dt><strong>1A</strong> GST on sales</dt><dd>{audWhole(result.entry1AWhole)}</dd></div>
+        <div><dt><strong>1B</strong> Eligible GST on purchases</dt><dd>{audWhole(result.entry1BWhole)}</dd></div>
         <div className="tools-result-total"><dt>Difference, 1A less 1B</dt><dd>{audWhole(result.entryNetWhole)}</dd></div>
       </dl>}
-      <p className="tools-help">Before dropping cents for the illustrated BAS labels: {result
+      <p className="tools-help">Whole dollars, cents dropped. Before that: {result
         ? "G1 " + aud(result.totalSalesCents) + " · 1A " + aud(result.gstOnSalesCents) + " · 1B " + aud(result.eligibleGstCreditsCents)
         : "Complete the inputs."}</p>
-      <p className="tools-help"><strong>Standard reference due date:</strong> {reference.standardDueDate}. {reference.note}</p>
+      <p className="tools-help"><strong>Standard due date:</strong> <time dateTime={reference.standardDueDate}>{australianShortDate(reference.standardDueDate)}</time>. {reference.note}</p>
       <p className="tools-help">These are NOT ready-to-lodge figures. Credit eligibility, cash/non-cash attribution, tax adjustments, PAYG and other BAS labels have not been verified. Review each amount against your own ATO statement.</p>
-      <a href="https://www.ato.gov.au/" rel="noopener noreferrer" target="_blank" className="tools-external-link">Continue to the ATO website <span aria-hidden="true">↗</span></a>
+      <a href="https://www.ato.gov.au/" rel="noopener noreferrer" target="_blank" className="tools-external-link">Continue to the ATO website <LinkArrow /></a>
     </Card>
   </section>;
 }
