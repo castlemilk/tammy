@@ -1,12 +1,13 @@
 "use client";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { bracketTax, calculatePay, type PayCycle, type PayResult } from "../lib/tools/pay/calculate";
+import { useMemo, useState, type ReactNode } from "react";
+import { calculatePay, type PayCycle, type PayResult } from "../lib/tools/pay/calculate";
 import {
   DEFAULT_FORM, eachDollar, formFromLink, formToLink, keptFromNextThousand, MAX_OVERTIME, money, NEW_OVERTIME, payName, paysSoFar,
   payslipRows, payToCsv, raiseForm, readForm, taxTimeRows,
-  type ChoiceKey, type FormErrors, type OvertimeRow, type PayForm, type Per, type SwitchKey, type TextKey,
+  type ChoiceKey, type OvertimeRow, type PayForm, type Per, type TextKey,
 } from "../lib/tools/pay/form";
 import { PAY_YEARS, RATES } from "../lib/tools/pay/rates";
+import { AnswerDock, Choice, DollarBar, Group, KeepACopy, listed, Switch, TaxLadder, TextField, useFiguresInLink, type FormTools } from "./calculator-parts";
 import { SegmentedControl } from "./gamma/segmented-control";
 import { Button } from "./ui/button";
 import { Checkbox } from "./ui/checkbox";
@@ -14,6 +15,7 @@ import { Input } from "./ui/input";
 import { Label } from "./ui/label";
 import { Select } from "./ui/select";
 
+type PayTools = FormTools<PayForm>;
 const yearLabel = (year: string) => year.replace("-", "–");
 const CYCLE_OPTIONS = [{ value: "week", label: "Weekly" }, { value: "fortnight", label: "Fortnightly" }, { value: "month", label: "Monthly" }];
 const CYCLE_NAMES: Record<PayCycle, string> = { week: "week", fortnight: "fortnight", month: "month" };
@@ -21,43 +23,9 @@ const PER_OPTIONS: readonly (readonly [string, string])[] = [["year", "a year"],
 const REGULAR = PER_OPTIONS.slice(0, 4);
 const WITH_PERCENT = [...REGULAR, ["percent", "% of base pay"]] as const;
 
-/** Everything a field needs from the form, so each one stays a single line where it's used. */
-interface FormTools {
-  readonly form: PayForm;
-  readonly errors: FormErrors;
-  readonly set: (patch: Partial<PayForm>) => void;
-}
-
-function TextField({ tools, name, label, help, unit }: { readonly tools: FormTools; readonly name: TextKey; readonly label: string; readonly help?: ReactNode; readonly unit?: "$" | "%" }) {
-  const error = tools.errors[name];
-  const described = [help ? `pay-${name}-help` : "", error ? `pay-${name}-error` : ""].filter(Boolean).join(" ");
-  return <div className="tools-field pay-field">
-    <Label htmlFor={`pay-${name}`}>{label}</Label>
-    <span className="pay-affix" data-unit={unit}>
-      {unit && <span aria-hidden="true">{unit}</span>}
-      <Input id={`pay-${name}`} inputMode="decimal" autoComplete="off" value={tools.form[name]}
-        aria-invalid={error ? true : undefined} aria-describedby={described || undefined}
-        onChange={(event) => tools.set({ [name]: event.target.value })} />
-    </span>
-    {error && <p className="tools-error" id={`pay-${name}-error`}>{error}</p>}
-    {help && <p className="tools-help" id={`pay-${name}-help`}>{help}</p>}
-  </div>;
-}
-
-function Choice({ tools, name, label, options, hideLabel = false }: {
-  readonly tools: FormTools; readonly name: ChoiceKey; readonly label: string; readonly options: readonly (readonly [string, string])[]; readonly hideLabel?: boolean;
-}) {
-  return <div className="tools-field pay-field">
-    <Label htmlFor={`pay-${name}`} className={hideLabel ? "sr-only" : undefined}>{label}</Label>
-    <Select id={`pay-${name}`} value={tools.form[name]} onChange={(event) => tools.set({ [name]: event.target.value })}>
-      {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
-    </Select>
-  </div>;
-}
-
 /** An amount beside how often it's paid. */
 function Regular({ tools, name, per, label, percent = false, help }: {
-  readonly tools: FormTools; readonly name: TextKey; readonly per: ChoiceKey; readonly label: string; readonly percent?: boolean; readonly help?: ReactNode;
+  readonly tools: PayTools; readonly name: TextKey; readonly per: ChoiceKey; readonly label: string; readonly percent?: boolean; readonly help?: ReactNode;
 }) {
   return <div className="pay-pair">
     <TextField tools={tools} name={name} label={label} unit={tools.form[per] === "percent" ? undefined : "$"} help={help} />
@@ -65,26 +33,7 @@ function Regular({ tools, name, per, label, percent = false, help }: {
   </div>;
 }
 
-function Switch({ tools, name, label, help }: { readonly tools: FormTools; readonly name: SwitchKey; readonly label: string; readonly help?: ReactNode }) {
-  return <div className="pay-switch">
-    <Label htmlFor={`pay-${name}`}>
-      <Checkbox id={`pay-${name}`} checked={tools.form[name]} aria-describedby={help ? `pay-${name}-help` : undefined}
-        onChange={(event) => tools.set({ [name]: event.target.checked })} />
-      {label}
-    </Label>
-    {help && <p className="tools-help" id={`pay-${name}-help`}>{help}</p>}
-  </div>;
-}
-
-/** A closed group says what's in it, so nothing added is ever hidden. */
-function Group({ title, state, children }: { readonly title: string; readonly state: string; readonly children: ReactNode }) {
-  return <details className="pay-group">
-    <summary><span>{title}</span><span className="pay-group-state" data-used={state ? "" : undefined}>{state || "None"}</span></summary>
-    <div className="pay-group-body">{children}</div>
-  </details>;
-}
-
-function OvertimeLines({ tools }: { readonly tools: FormTools }) {
+function OvertimeLines({ tools }: { readonly tools: PayTools }) {
   const { form, set, errors } = tools;
   const update = (at: number, patch: Partial<OvertimeRow>) => set({ overtime: form.overtime.map((row, index) => (index === at ? { ...row, ...patch } : row)) });
   return <>
@@ -122,10 +71,9 @@ function OvertimeLines({ tools }: { readonly tools: FormTools }) {
   </>;
 }
 
-const list = (...parts: (string | false)[]) => parts.filter(Boolean).join(", ");
 const children = (count: number) => (count === 1 ? "1 child" : `${count} children`);
 
-function Extras({ tools, result }: { readonly tools: FormTools; readonly result: PayResult }) {
+function Extras({ tools, result }: { readonly tools: PayTools; readonly result: PayResult }) {
   const { form, set } = tools;
   const { input } = result;
   const family = input.under5 + input.from5 + input.from13;
@@ -133,7 +81,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
   return <section className="pay-extras" aria-labelledby="pay-extras-heading">
     <h2 className="tools-panel-title" id="pay-extras-heading">More about your pay</h2>
     <p className="tools-help">Open only what applies. The answer changes as you type.</p>
-    <Group title="Hours and leave" state={list(form.partTime && !hourly && `${input.hoursPerWeek} of ${input.fullTimeHours} hours`, input.unpaidWeeks > 0 && hourly && `${input.unpaidWeeks} weeks unpaid`, input.purchasedLeaveWeeks > 0 && `${input.purchasedLeaveWeeks} weeks bought`)}>
+    <Group title="Hours and leave" state={listed(form.partTime && !hourly && `${input.hoursPerWeek} of ${input.fullTimeHours} hours`, input.unpaidWeeks > 0 && hourly && `${input.unpaidWeeks} weeks unpaid`, input.purchasedLeaveWeeks > 0 && `${input.purchasedLeaveWeeks} weeks bought`)}>
       {form.per === "year" && <>
         <Switch tools={tools} name="partTime" label="I’m paid part of a full-time salary" />
         {form.partTime && <div className="pay-pair pay-pair-even">
@@ -145,7 +93,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
       <TextField tools={tools} name="leaveWeeks" label="Extra leave you buy (weeks a year)" help="Spread over the year, the way a 48/52 arrangement works." />
       <Switch tools={tools} name="longYear" label="Divide the year into 52.18 weeks" help="Some payrolls use the calendar’s exact length instead of 52 weeks." />
     </Group>
-    <Group title="Overtime, bonus and allowances" state={list(result.overtimePay > 0 && `${money(result.overtimePay)} overtime`, result.bonusPay > 0 && `${money(result.bonusPay)} bonus`, input.allowanceTaxableCents + input.allowanceTaxFreeCents > 0 && `${money(input.allowanceTaxableCents + input.allowanceTaxFreeCents)} allowances`)}>
+    <Group title="Overtime, bonus and allowances" state={listed(result.overtimePay > 0 && `${money(result.overtimePay)} overtime`, result.bonusPay > 0 && `${money(result.bonusPay)} bonus`, input.allowanceTaxableCents + input.allowanceTaxFreeCents > 0 && `${money(input.allowanceTaxableCents + input.allowanceTaxFreeCents)} allowances`)}>
       <OvertimeLines tools={tools} />
       <Regular tools={tools} name="bonus" per="bonusPer" label="Bonus or commission" percent />
       {input.bonusCents > 0 && <>
@@ -156,7 +104,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
       {input.allowanceTaxableCents + input.allowanceTaxFreeCents > 0 && <Switch tools={tools} name="allowanceSuper" label="Employer pays super on allowances" />}
       <Regular tools={tools} name="taxFree" per="taxFreePer" label="Tax-free allowances or refunds" />
     </Group>
-    <Group title="Super" state={list(result.super.sacrificed > 0 && `${money(result.super.sacrificed)} before tax`, input.superAfterTaxCents > 0 && `${money(input.superAfterTaxCents)} after tax`, input.superRate !== null && `${Math.round(result.super.rate * 1000) / 10}% employer`)}>
+    <Group title="Super" state={listed(result.super.sacrificed > 0 && `${money(result.super.sacrificed)} before tax`, input.superAfterTaxCents > 0 && `${money(input.superAfterTaxCents)} after tax`, input.superRate !== null && `${Math.round(result.super.rate * 1000) / 10}% employer`)}>
       <Regular tools={tools} name="sacrifice" per="sacrificePer" label="Salary sacrifice into super" percent
         help={result.super.overCap > 0 ? `This goes ${money(result.super.overCap)} over your ${money(result.super.cap)} cap. The extra is taxed as pay, with 15% credited.` : `${money(result.super.capLeft)} of your ${money(result.super.cap)} before-tax cap is left this year.`} />
       {result.super.capLeft > 0 && <Button variant="outline" className="pay-add" onClick={() => set({ sacrificePer: "year", sacrifice: money(input.superSacrificeCents + Math.round((result.basePay * input.superSacrificePercent) / 100) + result.super.capLeft).replace("$", "") })}>Use the rest of the cap</Button>}
@@ -166,7 +114,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
       <TextField tools={tools} name="unusedCap" label="Unused cap from earlier years" unit="$" help="Up to five years’ worth, if your super was under $500,000 last 30 June. It’s in myGov." />
       {form.partner && <TextField tools={tools} name="spouseSuper" label="Paid into your partner’s super (a year)" unit="$" />}
     </Group>
-    <Group title="Car and salary packaging" state={list(input.carCostCents > 0 && "Car lease", result.packaging.reportable > 0 && `${money(result.packaging.reportable)} reportable`, input.otherSacrificeCents > 0 && `${money(input.otherSacrificeCents)} other`)}>
+    <Group title="Car and salary packaging" state={listed(input.carCostCents > 0 && "Car lease", result.packaging.reportable > 0 && `${money(result.packaging.reportable)} reportable`, input.otherSacrificeCents > 0 && `${money(input.otherSacrificeCents)} other`)}>
       <div className="pay-pair pay-pair-even">
         <TextField tools={tools} name="carCost" label="Novated lease cost (a year)" unit="$" />
         <TextField tools={tools} name="carValue" label="Car price, with GST" unit="$" />
@@ -181,7 +129,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
       <Regular tools={tools} name="other" per="otherPer" label="Other pay you give up before tax" />
       <TextField tools={tools} name="reportable" label="Other reportable fringe benefits" unit="$" help="The amount on your income statement. It isn’t taxed, but it counts for study loans, the surcharge and family payments." />
     </Group>
-    <Group title="Deductions and other income" state={list(input.workExpensesCents + input.otherDeductionsCents > 0 && `${money(input.workExpensesCents + input.otherDeductionsCents)} deductions`, result.taxTime.otherIncome !== 0 && `${money(result.taxTime.otherIncome)} income`)}>
+    <Group title="Deductions and other income" state={listed(input.workExpensesCents + input.otherDeductionsCents > 0 && `${money(input.workExpensesCents + input.otherDeductionsCents)} deductions`, result.taxTime.otherIncome !== 0 && `${money(result.taxTime.otherIncome)} income`)}>
       <TextField tools={tools} name="work" label="Work expenses" unit="$" help={RATES[input.year].standardDeduction > 0 ? "From 2026–27 residents get $1,000 without receipts. Enter yours only if they come to more." : undefined} />
       <TextField tools={tools} name="deductions" label="Other deductions" unit="$" help="Donations, union fees, your tax agent, income protection." />
       <div className="pay-pair pay-pair-even">
@@ -204,7 +152,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
         <TextField tools={tools} name="offsets" label="Other tax offsets" unit="$" />
       </div>
     </Group>
-    <Group title="Medicare, partner and children" state={list(!form.cover && "No hospital cover", form.medicare !== "none" && "Medicare exemption", form.senior && "Seniors offset", form.partner && "Partner", family > 0 && children(family))}>
+    <Group title="Medicare, partner and children" state={listed(!form.cover && "No hospital cover", form.medicare !== "none" && "Medicare exemption", form.senior && "Seniors offset", form.partner && "Partner", family > 0 && children(family))}>
       <Switch tools={tools} name="cover" label="I have private hospital cover all year"
         help={result.taxTime.surchargeWithoutCover > 0 ? `${form.cover ? "Without it you’d pay" : "Without it you pay"} a ${money(result.taxTime.surchargeWithoutCover)} Medicare levy surcharge.` : undefined} />
       <Choice tools={tools} name="medicare" label="Medicare levy exemption" options={[["none", "No exemption"], ["half", "Half"], ["full", "Full"]]} />
@@ -229,24 +177,12 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
   </section>;
 }
 
-function DollarBar({ result }: { readonly result: PayResult }) {
-  const parts = eachDollar(result);
-  if (parts.length === 0) return null;
-  return <div className="pay-dollar">
-    <h3>Where each dollar goes</h3>
-    <div className="pay-dollar-bar" aria-hidden="true">{parts.map((part) => <span key={part.id} data-part={part.id} style={{ flexGrow: part.cents }} />)}</div>
-    <ul>{parts.map((part) => <li key={part.id} data-part={part.id}>
-      <span className="pay-dollar-key" aria-hidden="true" /><span>{part.label}</span><strong>{part.share}c</strong>
-    </li>)}</ul>
-  </div>;
-}
-
 const wholeDollars = (cents: number) => money(Math.round(cents / 100) * 100).replace("-", "−");
 /** A difference in words, so a sign is never the only clue. */
 const changeFromKept = (cents: number) =>
   (cents === 0 ? "The same as the pay you kept" : `${money(Math.abs(cents))} ${cents > 0 ? "more" : "less"} than the pay you kept`);
 
-function Display({ tools, result, kept, keep, rise }: { readonly tools: FormTools; readonly result: PayResult; readonly kept: PayResult | null; readonly keep: () => void; readonly rise: (percent: number) => void }) {
+function Display({ tools, result, kept, keep, rise }: { readonly tools: PayTools; readonly result: PayResult; readonly kept: PayResult | null; readonly keep: () => void; readonly rise: (percent: number) => void }) {
   const { set } = tools;
   const cycle = result.input.cycle;
   const slip = result.payslips[cycle];
@@ -269,7 +205,7 @@ function Display({ tools, result, kept, keep, rise }: { readonly tools: FormTool
       <div className="pay-lines-year"><dt>{taxTime.refund >= 0 ? "Likely refund at tax time" : "Likely bill at tax time"}</dt><dd>{money(Math.abs(taxTime.refund))}</dd></div>
     </dl>
     {slip.bonus && <p className="tools-help">Your one-off bonus of {money(slip.bonus.gross)} pays {money(slip.bonus.net)} after {money(slip.bonus.tax + slip.bonus.loan)} is withheld.</p>}
-    <DollarBar result={result} />
+    <DollarBar title="Where each dollar goes" parts={eachDollar(result)} />
     <p className="pay-next">Of your next $1,000 a year, you keep <strong>{money(Math.max(0, next))}</strong>.</p>
     <div className="pay-keys">
       <Button className="tools-download" onClick={keep}>{kept ? "Keep this one instead" : "Compare with another pay"}</Button>
@@ -327,29 +263,6 @@ function EveryPay({ result }: { readonly result: PayResult }) {
   </section>;
 }
 
-function Ladder({ result }: { readonly result: PayResult }) {
-  const { input, taxTime } = result;
-  const year = RATES[input.year];
-  const brackets = input.status === "foreign" ? year.foreign : input.status === "working-holiday" ? year.workingHoliday : year.resident;
-  const steps = brackets[0]![0] > 0 ? [[0, 0] as const, ...brackets] : brackets;
-  const taxable = taxTime.taxable / 100;
-  const inside = steps.map(([over], index) => Math.max(0, Math.min(taxable, steps[index + 1]?.[0] ?? Number.POSITIVE_INFINITY) - over));
-  const widest = Math.max(1, ...inside);
-  return <div className="pay-ladder">
-    <h3 className="tools-panel-subtitle">Each slice is taxed at its own rate</h3>
-    <ul>{steps.map(([over, rate], index) => {
-      const top = steps[index + 1]?.[0];
-      const amount = inside[index]!;
-      return <li key={over} data-empty={amount === 0 ? "" : undefined}>
-        <span>{rate === 0 ? "No tax" : `${Math.round(rate * 1000) / 10}%`}</span>
-        <span>{top ? `${over === 0 ? "Up" : `$${over.toLocaleString("en-AU")}`} to $${top.toLocaleString("en-AU")}` : `Over $${over.toLocaleString("en-AU")}`}</span>
-        <span>{amount === 0 ? "None" : money(bracketTax(over + amount, brackets) - bracketTax(over, brackets))}</span>
-        <i aria-hidden="true"><b style={{ transform: `scaleX(${amount / widest})` }} /></i>
-      </li>;
-    })}</ul>
-  </div>;
-}
-
 function TaxTime({ result }: { readonly result: PayResult }) {
   const { taxTime, input } = result;
   const year = RATES[input.year];
@@ -361,7 +274,7 @@ function TaxTime({ result }: { readonly result: PayResult }) {
         {taxTimeRows(result).map((row) => <div key={row.id} data-kind={row.kind}><dt>{row.label}</dt><dd>{money(row.cents).replace("-", "−")}</dd></div>)}
         <div data-kind="answer"><dt>{taxTime.refund >= 0 ? "Likely refund" : "Likely bill"}</dt><dd>{money(Math.abs(taxTime.refund))}</dd></div>
       </dl>
-      <Ladder result={result} />
+      <TaxLadder brackets={input.status === "foreign" ? year.foreign : input.status === "working-holiday" ? year.workingHoliday : year.resident} taxable={taxTime.taxable / 100} />
     </div>
     {input.status === "second-job" && input.mainJobCents === 0 && <p className="tools-notice" data-tone="warning">Add your main job’s pay above. Without it, this treats your second job as your only income.</p>}
     {year.heldOver && year.withholding !== null && <p className="tools-help">{year.heldOver}</p>}
@@ -417,73 +330,18 @@ function SoFar({ result }: { readonly result: PayResult }) {
   </section>;
 }
 
-function KeepACopy({ form, result }: { readonly form: PayForm; readonly result: PayResult }) {
-  const [notice, setNotice] = useState("");
-  async function copyLink() {
-    const link = `${window.location.origin}${window.location.pathname}#${formToLink(form)}`;
-    try {
-      await navigator.clipboard.writeText(link);
-      setNotice("Link copied. Anyone you give it to can see these figures.");
-    } catch {
-      window.history.replaceState(null, "", link);
-      setNotice("The address bar now holds these figures. Copy it from there.");
-    }
-  }
-  function download() {
-    const url = URL.createObjectURL(new Blob([payToCsv(form, result)], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `tammy-pay-${form.year}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setNotice("Spreadsheet saved to your downloads.");
-  }
-  return <section className="pay-copy" aria-labelledby="pay-copy-heading">
-    <h2 className="tools-panel-title" id="pay-copy-heading">Keep a copy</h2>
-    <div className="pay-actions">
-      <Button variant="outline" onClick={() => void copyLink()}>Copy a link</Button>
-      <Button variant="outline" onClick={download}>Download a spreadsheet</Button>
-      <Button variant="outline" onClick={() => window.print()}>Print</Button>
-    </div>
-    <output className="tools-help">{notice || "Figures travel in the link itself, after the #, so they never reach our server."}</output>
-  </section>;
-}
-
-/** The answer at the bottom edge whenever the display itself is out of view. */
-function Dock({ cycle, net }: { readonly cycle: PayCycle; readonly net: number }) {
-  const [away, setAway] = useState(true);
-  useEffect(() => {
-    const display = document.getElementById("pay-result-heading");
-    if (!display || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setAway(!entry?.isIntersecting), { rootMargin: "-100px 0px -72px 0px" });
-    observer.observe(display.parentElement ?? display);
-    return () => observer.disconnect();
-  }, []);
-  return <a className="pay-dock" href="#pay-result" data-away={away ? "" : undefined}><span>Each {CYCLE_NAMES[cycle]}</span><strong>{money(net)}</strong></a>;
-}
-
 export function PayCalculator() {
   const [form, setForm] = useState<PayForm>(DEFAULT_FORM);
   const [keptForm, setKeptForm] = useState<PayForm | null>(null);
   /** The pay on show came from a pay rise key, so the next key starts from the kept pay again. */
   const [risen, setRisen] = useState(false);
-  useEffect(() => {
-    // A copied link carries its figures after the #. Section links use one too, so look for a pair.
-    function openLink() {
-      if (window.location.hash.includes("=")) setForm(formFromLink(window.location.hash));
-    }
-    const frame = window.requestAnimationFrame(openLink);
-    window.addEventListener("hashchange", openLink);
-    return () => { window.cancelAnimationFrame(frame); window.removeEventListener("hashchange", openLink); };
-  }, []);
+  useFiguresInLink(formFromLink, setForm);
 
   const { input, errors } = useMemo(() => readForm(form), [form]);
   const result = useMemo(() => calculatePay(input), [input]);
   const kept = useMemo(() => (keptForm ? { form: keptForm, result: calculatePay(readForm({ ...keptForm, cycle: form.cycle }).input) } : null), [keptForm, form.cycle]);
   const set = (patch: Partial<PayForm>) => { setForm((current) => ({ ...current, ...patch })); if (!("cycle" in patch)) setRisen(false); };
-  const tools: FormTools = { form, errors, set };
+  const tools: PayTools = { prefix: "pay", form, errors, set };
   function keep() {
     setKeptForm(form);
     setRisen(false);
@@ -527,7 +385,7 @@ export function PayCalculator() {
         <Extras tools={tools} result={result} />
         <div className="pay-actions"><Button variant="ghost" onClick={() => { setForm(DEFAULT_FORM); setKeptForm(null); }}>Start again</Button></div>
       </div>
-      <Dock cycle={input.cycle} net={slip.net} />
+      <AnswerDock id="pay-result" label={`Each ${CYCLE_NAMES[input.cycle]}`} value={money(slip.net)} />
     </div>
 
     {mistakes > 0 && <p className="tools-notice" data-tone="danger" role="alert">{mistakes === 1 ? "One entry needs fixing, and counts" : `${mistakes} entries need fixing, and count`} as nothing until then.</p>}
@@ -537,7 +395,7 @@ export function PayCalculator() {
     <EveryPay result={result} />
     <TaxTime result={result} />
     <div className="pay-two"><SuperAndFamily result={result} /><SoFar result={result} /></div>
-    <KeepACopy form={form} result={result} />
+    <KeepACopy id="pay" link={() => formToLink(form)} csv={() => payToCsv(form, result)} filename={`tammy-pay-${form.year}.csv`} />
   </div>;
 }
 
