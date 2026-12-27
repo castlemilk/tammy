@@ -66,7 +66,7 @@ describe("tools directory", () => {
 
   it("filters by task and search, and clearing the search keeps the task and returns focus", () => {
     render(<ToolLibrary />);
-    expect(count()).toContain("12 tools");
+    expect(count()).toContain("13 tools");
     press(/GST & BAS/);
     expect(count()).toContain("3 tools");
     expect(results()).toEqual(matchTools("", "gst").map((tool) => tool.href));

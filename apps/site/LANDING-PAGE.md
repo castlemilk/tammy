@@ -161,7 +161,7 @@ The landing page is built from one component per band in `components/landing/`. 
 | 5 | GST workpaper: prepared is not lodged | `bas.tsx` | `bas` | draft | mac |
 | 6 | Privacy: encrypted on disk | `privacy.tsx` | `privacy-first` | deep | mac |
 | 7 | Local API and MCP | `integrations.tsx` | `integrations` | ink | mac |
-| 8 | Free tools: bench of three sums and tray of twelve | `tools.tsx` + `bench.tsx` | `free-tools` | canvas | browser |
+| 8 | Free tools: bench of three sums and tray of thirteen | `tools.tsx` + `bench.tsx` | `free-tools` | canvas | browser |
 | 9 | The Journal and guides | `journal.tsx` | `journal` | sage | reading |
 | 10 | Plain answers: T-account of limits and FAQ | `answers.tsx` | `questions` | oat | mac |
 | 11 | Availability and enquiry | `closing.tsx` | `availability` | forest | mac |
@@ -204,7 +204,7 @@ The test suite renders the whole page in jsdom, with no CSS, and everything rend
 | Heading `From source records to a balanced ledger.` | workflow |
 | Heading `Customer invoicing` in an `<article>` that also holds the link `Browser invoice generator` to `/tools/invoice-generator`, the text `Creates a PDF independently of your Mac workspace.` as the direct text of one visible element (not inside a closed `<details>`), and the text `Issue to the local ledger; export a customer PDF` as the direct text of one element | invoicing |
 | Heading `Prepared is not lodged.` and the text `BAS drafts, not lodgement` as the direct text of one element | bas |
-| Region `Free business tools` with exactly twelve links to `/tools/` routes, each once; the bench has no `/tools/` links | tools |
+| Region `Free business tools` with exactly thirteen links to `/tools/` routes, each once; the bench has no `/tools/` links | tools |
 | Region `The Tammy Journal` with links to `/blog/which-quarter-gets-the-gst`, `/blog/not-every-bank-deposit-is-sales`, `/blog/the-month-end-review-that-found-220` and `/blog/the-price-rise-that-didnt-fix-margin`, each once | journal |
 | Text `Can Tammy lodge my BAS with the ATO?` as the direct text of one element | answers |
 | One element each whose direct text contains `Automatic bank feeds and bank-account syncing are not part`, `explicit issue action posts receivables, income and GST`, `does not email the invoice or collect payment` and `There is no Tammy cloud workspace` (the FAQ answers, kept word for word) | answers |
