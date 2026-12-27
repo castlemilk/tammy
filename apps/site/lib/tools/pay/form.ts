@@ -120,8 +120,9 @@ export function readForm(form: PayForm): { input: PayInput; errors: FormErrors }
 /** A link holds only what differs from the starting form. */
 export function formToLink(form: PayForm): string {
   const params = formParams(form, DEFAULT_FORM);
-  if (form.overtime.length > 0)
-    params.set("overtime", form.overtime.map((row) => [row.hours, row.per, row.kind, row.rate, row.weeks, row.paysSuper ? "1" : "0"].join("~")).join("!"));
+  const overtime = form.overtime.filter((row) => row.hours.trim() !== "");
+  if (overtime.length > 0)
+    params.set("overtime", overtime.map((row) => [row.hours, row.per, row.kind, row.rate, row.weeks, row.paysSuper ? "1" : "0"].join("~")).join("!"));
   return params.toString();
 }
 /** Read a link back, ignoring anything it doesn't recognise. */
@@ -136,6 +137,39 @@ export function formFromLink(fragment: string): PayForm {
     };
   });
   return { ...formFromParams(params, DEFAULT_FORM, CHOICES), overtime };
+}
+
+/** The four ways a pay is set up. Each one asks only for what it needs. */
+export type PayKind = "salary" | "part" | "hour" | "day";
+export const payKind = (form: PayForm): PayKind =>
+  (form.per === "hour" || form.per === "day" ? form.per : form.partTime && form.per === "year" ? "part" : "salary");
+
+/** How many times a year each period is paid, for the hours and days in the form. */
+const timesAYear = (form: PayForm, per: PayForm["per"]) =>
+  ({ year: 1, month: 12, fortnight: 26, week: 52, day: 52 * (readNumber(form.days, 7) || 5), hour: 52 * (readNumber(form.hours, 168) || 38) })[per];
+/** Outside these, in dollars, a figure was plainly typed for some other period. */
+const LIKELY: Record<PayForm["per"], readonly [number, number]> =
+  { year: [1_000, Infinity], month: [100, Infinity], fortnight: [50, Infinity], week: [25, Infinity], day: [0, 5_000], hour: [0, 500] };
+const exampleIn = (form: PayForm, per: PayForm["per"]) => money(Math.round(readMoney(DEFAULT_FORM.amount)! / timesAYear(form, per))).replace("$", "");
+
+/**
+ * Change how often a pay is counted. The example, or a figure that can't be right for the new period
+ * ($90,000 an hour), turns into the same pay in that period. Anything else stays as it was typed.
+ */
+export function changePer(form: PayForm, per: PayForm["per"]): Partial<PayForm> {
+  const cents = readMoney(form.amount);
+  if (!cents || per === form.per) return { per };
+  if (form.amount === exampleIn(form, form.per)) return { per, amount: exampleIn(form, per) };
+  const [least, most] = LIKELY[per];
+  if (cents >= least * 100 && cents <= most * 100) return { per };
+  const same = (cents * timesAYear(form, form.per)) / timesAYear(form, per);
+  return { per, amount: money(per === "year" ? Math.round(same / 100) * 100 : Math.round(same)).replace("$", "") };
+}
+export function changeKind(form: PayForm, kind: PayKind): Partial<PayForm> {
+  if (kind === "hour" || kind === "day") return changePer(form, kind);
+  const hours = kind === "part" && form.hours === form.fullTimeHours ? { hours: "30" } : {};
+  const stays = kind === "salary" && form.per !== "hour" && form.per !== "day";
+  return { ...(stays ? {} : changePer(form, "year")), partTime: kind === "part", ...hours };
 }
 
 const PER_WORDS = { year: "a year", month: "a month", fortnight: "a fortnight", week: "a week", day: "a day", hour: "an hour" } as const;

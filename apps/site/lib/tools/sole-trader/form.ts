@@ -69,6 +69,14 @@ export function readSoleTraderForm(form: SoleTraderForm): ReadForm {
   };
 }
 
+/** The example amounts follow the period they're shown in. Anything typed stays as it is. */
+export function changePeriod(form: SoleTraderForm, name: "sales" | "costs", per: SalesPer): Partial<SoleTraderForm> {
+  const example = (period: SalesPer) =>
+    money(Math.round(readMoney(DEFAULT_SOLE_TRADER_FORM[name])! / { year: 1, quarter: 4, month: 12, week: readNumber(form.weeks, 52) || 48 }[period])).replace("$", "");
+  const now = `${name}Per` as const;
+  return { [now]: per, ...(form[name] === example(form[now]) ? { [name]: example(per) } : {}) };
+}
+
 export const soleTraderLink = (form: SoleTraderForm): string => formParams(form, DEFAULT_SOLE_TRADER_FORM).toString();
 export const soleTraderFromLink = (fragment: string): SoleTraderForm =>
   formFromParams(new URLSearchParams(fragment.replace(/^#/, "")), DEFAULT_SOLE_TRADER_FORM, CHOICES);

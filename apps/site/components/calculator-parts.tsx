@@ -1,7 +1,8 @@
 "use client";
 /** Parts the form-based tax calculators share. Styles live with the pay calculator, in app/tools/pay-calculator/pay.css. */
-import { useEffect, useState, type ReactNode } from "react";
-import { money, type DollarShare } from "../lib/tools/calculator-form";
+import { useEffect, useId, useState, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { money, readMoney, type DollarShare } from "../lib/tools/calculator-form";
 import { bracketTax } from "../lib/tools/pay/calculate";
 import type { Bracket } from "../lib/tools/pay/rates";
 import { Button } from "./ui/button";
@@ -25,32 +26,46 @@ export interface FormTools<Form> {
 }
 export type Options = readonly (readonly [string, string])[];
 
+/** Tapping a field picks up the whole figure, so the next one typed replaces it. */
+const pickUp = (event: FocusEvent<HTMLInputElement>) => event.currentTarget.select();
+/** Enter is done with the field, and puts a phone's keyboard away. */
+const putDown = (event: KeyboardEvent<HTMLInputElement>) => { if (event.key === "Enter") event.currentTarget.blur(); };
+
 export function TextField<Form>({ tools, name, label, help, unit }: {
   readonly tools: FormTools<Form>; readonly name: TextKeyOf<Form>; readonly label: string; readonly help?: ReactNode; readonly unit?: "$" | "%";
 }) {
   const id = `${tools.prefix}-${name}`;
   const error = tools.errors[name];
   const described = [help ? `${id}-help` : "", error ? `${id}-error` : ""].filter(Boolean).join(" ");
+  const put = (value: string) => tools.set({ [name]: value } as unknown as Partial<Form>);
+  /** "90k" and "90000" both settle as "90,000" once you leave the field. */
+  function settle(typed: string) {
+    const cents = unit === "$" && typed.trim() !== "" ? readMoney(typed) : null;
+    const tidy = cents === null ? typed : money(cents).replace("$", "");
+    if (tidy !== typed) put(tidy);
+  }
   return <div className="tools-field pay-field">
     <Label htmlFor={id}>{label}</Label>
     <span className="pay-affix" data-unit={unit}>
       {unit && <span aria-hidden="true">{unit}</span>}
       <Input id={id} inputMode="decimal" autoComplete="off" value={tools.form[name] as string}
-        aria-invalid={error ? true : undefined} aria-describedby={described || undefined}
-        onChange={(event) => tools.set({ [name]: event.target.value } as unknown as Partial<Form>)} />
+        aria-invalid={error ? true : undefined} aria-describedby={described || undefined} enterKeyHint="done"
+        onFocus={pickUp} onKeyDown={putDown} onBlur={(event) => settle(event.target.value)} onChange={(event) => put(event.target.value)} />
     </span>
     {error && <p className="tools-error" id={`${id}-error`}>{error}</p>}
     {help && <p className="tools-help" id={`${id}-help`}>{help}</p>}
   </div>;
 }
 
-export function Choice<Form>({ tools, name, label, options, hideLabel = false }: {
+export function Choice<Form>({ tools, name, label, options, hideLabel = false, choose }: {
   readonly tools: FormTools<Form>; readonly name: ChoiceKeyOf<Form>; readonly label: string; readonly options: Options; readonly hideLabel?: boolean;
+  /** What else changes with this choice. Without it, only the choice does. */
+  readonly choose?: (value: string) => Partial<Form>;
 }) {
   const id = `${tools.prefix}-${name}`;
   return <div className="tools-field pay-field">
     <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>{label}</Label>
-    <Select id={id} value={tools.form[name] as string} onChange={(event) => tools.set({ [name]: event.target.value } as unknown as Partial<Form>)}>
+    <Select id={id} value={tools.form[name] as string} onChange={(event) => tools.set(choose ? choose(event.target.value) : { [name]: event.target.value } as unknown as Partial<Form>)}>
       {options.map(([value, text]) => <option key={value} value={value}>{text}</option>)}
     </Select>
   </div>;
@@ -70,14 +85,68 @@ export function Switch<Form>({ tools, name, label, help }: {
   </div>;
 }
 
-/** A closed group says what's in it, so nothing added is ever hidden. */
-export function Group({ title, state, children }: { readonly title: string; readonly state: string; readonly children: ReactNode }) {
-  return <details className="pay-group">
-    <summary><span>{title}</span><span className="pay-group-state" data-used={state ? "" : undefined}>{state || "None"}</span></summary>
-    <div className="pay-group-body">{children}</div>
-  </details>;
+/** One key on the pad: a part of the form most people don't need, and what it holds right now. */
+export interface PadKey {
+  readonly id: string; readonly title: string;
+  /** What's been added, in a few words. Empty when nothing has. */
+  readonly state: string;
+  readonly body: ReactNode;
+  readonly clear: () => void;
+  /** Runs as the key is pressed open, for a part that needs a first row. */
+  readonly open?: () => void;
 }
-/** What a closed group holds, as a short list. */
+/**
+ * Every option as a key, so they can all be seen at once. A lit key is in the answer and says what it holds;
+ * pressing one opens its fields right under its row, with the first field ready to type in.
+ */
+export function KeyPad({ title, keys, startAgain }: { readonly title: string; readonly keys: readonly PadKey[]; readonly startAgain: () => void }) {
+  const pad = useId();
+  const [open, setOpen] = useState<readonly string[]>([]);
+  function press(key: PadKey) {
+    const opening = !open.includes(key.id);
+    // The panel has to be on the page before its field can take the keyboard.
+    flushSync(() => {
+      if (opening) key.open?.();
+      setOpen(opening ? [...open, key.id] : open.filter((id) => id !== key.id));
+    });
+    const first = opening ? document.getElementById(`${pad}-${key.id}`)?.querySelector("input, select, button") : null;
+    if (first instanceof HTMLInputElement && first.type === "text") first.focus();
+  }
+  function done(key: PadKey) {
+    setOpen(open.filter((id) => id !== key.id));
+    document.getElementById(`${pad}-${key.id}-key`)?.focus();
+  }
+  return <section className="pay-pad" aria-labelledby={`${pad}-heading`}>
+    <header>
+      <h2 className="tools-panel-title" id={`${pad}-heading`}>{title}</h2>
+      <Button variant="ghost" size="sm" onClick={() => { setOpen([]); startAgain(); }}>Start again</Button>
+      <p className="tools-help">Press a key to add it. Lit keys are in the answer.</p>
+    </header>
+    <div className="pay-pad-keys">{keys.map((key) => {
+      const id = `${pad}-${key.id}`;
+      const isOpen = open.includes(key.id);
+      return [
+        <button key={key.id} type="button" className="pay-key" id={`${id}-key`} aria-expanded={isOpen} aria-controls={id} data-lit={key.state ? "" : undefined} onClick={() => press(key)}>
+          <span>{key.title}</span>{key.state && <span className="pay-group-state">{key.state}</span>}<i aria-hidden="true" />
+        </button>,
+        <fieldset key={`${key.id}-panel`} className="pay-panel" id={id} aria-labelledby={`${id}-title`} data-open={isOpen ? "" : undefined}>
+          <h3 className="tools-panel-subtitle" id={`${id}-title`}>{key.title}</h3>
+          {key.body}
+          <div className="pay-panel-foot">
+            <Button variant="outline" size="sm" onClick={() => done(key)}>Done<span className="sr-only"> with {key.title}</span></Button>
+            {key.state && <Button variant="ghost" size="sm" onClick={key.clear}>Clear<span className="sr-only"> {key.title}</span></Button>}
+          </div>
+        </fieldset>,
+      ];
+    })}</div>
+  </section>;
+}
+/** Lit along the top of the display, like a calculator's own indicators: what this answer counts. */
+export function Signs({ always, keys }: { readonly always: readonly (string | false)[]; readonly keys: readonly PadKey[] }) {
+  const lit = [...always.filter((word) => word !== false), ...keys.filter((key) => key.state).map((key) => key.title)];
+  return <ul className="pay-signs" aria-label="What this answer counts">{lit.map((word) => <li key={word}>{word}</li>)}</ul>;
+}
+/** What a key holds, as a short list. */
 export const listed = (...parts: (string | false)[]) => parts.filter(Boolean).join(", ");
 
 export function DollarBar({ title, parts }: { readonly title: string; readonly parts: readonly (DollarShare & { readonly share: number })[] }) {
@@ -146,14 +215,20 @@ export function KeepACopy({ id, link, csv, filename }: { readonly id: string; re
   </section>;
 }
 
-/** The answer at the bottom edge whenever the display itself is out of view. */
+/** The answer waits at the bottom edge while you set things up and the display itself is out of view. */
 export function AnswerDock({ id, label, value }: { /** The display's id; its heading is this plus "-heading". */ readonly id: string; readonly label: string; readonly value: string }) {
   const [away, setAway] = useState(true);
   useEffect(() => {
-    const display = document.getElementById(`${id}-heading`);
-    if (!display || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(([entry]) => setAway(!entry?.isIntersecting), { rootMargin: "-100px 0px -72px 0px" });
-    observer.observe(display.parentElement ?? display);
+    const answer = document.getElementById(`${id}-heading`)?.parentElement;
+    const bench = answer?.closest(".pay-bench");
+    if (!answer || !bench || typeof IntersectionObserver === "undefined") return;
+    const seen = new Map<Element, boolean>();
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) seen.set(entry.target, entry.isIntersecting);
+      setAway(!seen.get(answer) && seen.get(bench) === true);
+    }, { rootMargin: "-100px 0px -72px 0px" });
+    observer.observe(answer);
+    observer.observe(bench);
     return () => observer.disconnect();
   }, [id]);
   return <a className="pay-dock" href={`#${id}`} data-away={away ? "" : undefined}><span>{label}</span><strong>{value}</strong></a>;

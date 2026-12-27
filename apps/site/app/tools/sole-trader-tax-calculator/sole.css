@@ -1,9 +1,8 @@
 /* Sole trader tax calculator: only what it adds to the pay calculator's sheet (../pay-calculator/pay.css). */
 .sole .sole-costs :is(input, select) { min-height: 48px; }
 .sole .sole-costs label { font-size: 14px; }
-.sole .sole-costs input { font-size: 18px; }
+.sole .sole-costs .pay-affix > input { font-size: 18px; }
 .sole .sole-costs .pay-affix > span { font-size: 16px; }
-.sole .sole-costs select { font-size: 14px; }
 .sole .sole-under { margin-top: -10px; }
 
 /* Two more parts of the dollar, told apart by pattern as well as by name. */
