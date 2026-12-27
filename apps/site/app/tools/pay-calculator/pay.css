@@ -40,6 +40,7 @@
 .pay-pair > .pay-field > .tools-help { grid-row: 4; margin-top: 6px; }
 .pay-pair-even { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
 .pay-pair-status { grid-template-columns: minmax(120px, .7fr) minmax(0, 1.3fr); }
+.pay-pair-rate { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
 .pay-amount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(128px, .5fr); gap: 10px; align-items: start; }
 .pay-amount > .pay-field:nth-child(2) { padding-top: 27px; }
 .pay-amount :is(input, select) { min-height: 60px; }
@@ -215,9 +216,10 @@
   .pay-actions > button { flex: 1 1 auto; }
 }
 @media (max-width: 359px) {
-  .pay-children, .pay-pair-status, .pay-amount { grid-template-columns: minmax(0, 1fr); }
+  .pay-children, .pay-pair-status, .pay-pair-rate, .pay-amount { grid-template-columns: minmax(0, 1fr); }
   .pay-amount > .pay-field:nth-child(2) { padding-top: 0; }
-  .pay-pair-status > .pay-field + .pay-field { margin-top: 18px; }
+  :is(.pay-pair-status, .pay-pair-rate) > .pay-field + .pay-field { margin-top: 18px; }
+  .pay-main .segmented-control-face { padding: 0; font-size: 12px; }
 }
 @media (min-width: 1000px) {
   .pay-bench { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-rows: auto 1fr; gap: 24px 28px; align-items: start; }

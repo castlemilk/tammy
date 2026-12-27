@@ -52,7 +52,7 @@ function OvertimeLines({ tools }: { readonly tools: PayTools }) {
             <Select id={`${id}-per`} value={row.per} onChange={(event) => update(index, { per: event.target.value as Per })}>
               {REGULAR.map(([value, text]) => <option key={value} value={value}>{text}</option>)}</Select></div>
         </div>
-        <div className="pay-pair">
+        <div className="pay-pair pay-pair-rate">
           <div className="tools-field pay-field"><Label htmlFor={`${id}-kind`}>Paid at</Label>
             <Select id={`${id}-kind`} value={row.kind} onChange={(event) => update(index, { kind: event.target.value as OvertimeRow["kind"] })}>
               <option value="1">Ordinary rate</option><option value="1.5">Time and a half</option><option value="2">Double time</option>
@@ -87,7 +87,7 @@ function payKeys(tools: PayTools, result: PayResult): readonly PadKey[] {
   const clear = (...names: readonly (keyof PayForm)[]) => () => set(Object.fromEntries(names.map((name) => [name, DEFAULT_FORM[name]])));
   return [
     {
-      id: "overtime", title: "Overtime", state: result.overtimePay > 0 ? `${money(result.overtimePay)} a year` : "",
+      id: "overtime", title: "Overtime", state: result.overtimePay > 0 ? money(result.overtimePay) : "",
       open: () => { if (form.overtime.length === 0) set({ overtime: [NEW_OVERTIME] }); }, clear: clear("overtime"),
       body: <OvertimeLines tools={tools} />,
     },
@@ -133,7 +133,7 @@ function payKeys(tools: PayTools, result: PayResult): readonly PadKey[] {
       </>,
     },
     {
-      id: "car", title: "Novated car lease", state: input.carCostCents > 0 ? `${money(input.carCostCents)} a year` : "", clear: clear("carCost", "carValue", "electric"),
+      id: "car", title: "Novated car lease", state: input.carCostCents > 0 ? money(input.carCostCents) : "", clear: clear("carCost", "carValue", "electric"),
       body: <>
         <div className="pay-pair pay-pair-even">
           <TextField tools={tools} name="carCost" label="Lease cost (a year)" unit="$" />

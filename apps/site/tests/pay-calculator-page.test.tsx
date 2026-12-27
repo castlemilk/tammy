@@ -188,7 +188,7 @@ describe("the page", () => {
     render(<PayCalculator />);
     press("Add overtime");
     type("Hours", "5");
-    expect(screen.getByText(/^\$[\d,.]+ a year$/, { selector: ".pay-group-state" })).toBeTruthy();
+    expect(screen.getByText(/^\$[\d,.]+$/, { selector: ".pay-group-state" })).toBeTruthy();
     press("Remove overtime 1");
     expect(screen.queryByLabelText("Hours")).toBeNull();
   });
