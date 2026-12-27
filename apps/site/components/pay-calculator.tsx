@@ -342,7 +342,7 @@ function Ladder({ result }: { readonly result: PayResult }) {
       return <li key={over} data-empty={amount === 0 ? "" : undefined}>
         <span>{rate === 0 ? "No tax" : `${Math.round(rate * 1000) / 10}%`}</span>
         <span>{top ? `${over === 0 ? "Up" : `$${over.toLocaleString("en-AU")}`} to $${top.toLocaleString("en-AU")}` : `Over $${over.toLocaleString("en-AU")}`}</span>
-        <span>{amount === 0 ? "None of yours" : money(bracketTax(over + amount, brackets) - bracketTax(over, brackets))}</span>
+        <span>{amount === 0 ? "None" : money(bracketTax(over + amount, brackets) - bracketTax(over, brackets))}</span>
         <i aria-hidden="true"><b style={{ transform: `scaleX(${amount / widest})` }} /></i>
       </li>;
     })}</ul>
@@ -351,6 +351,7 @@ function Ladder({ result }: { readonly result: PayResult }) {
 
 function TaxTime({ result }: { readonly result: PayResult }) {
   const { taxTime, input } = result;
+  const year = RATES[input.year];
   return <section className="pay-sheet" aria-labelledby="pay-tax-heading">
     <header className="pay-sheet-head"><h2 className="tools-panel-title" id="pay-tax-heading">At tax time</h2>
       <p>The whole {yearLabel(input.year)} year, once offsets and deductions count.</p></header>
@@ -362,6 +363,7 @@ function TaxTime({ result }: { readonly result: PayResult }) {
       <Ladder result={result} />
     </div>
     {input.status === "second-job" && input.mainJobCents === 0 && <p className="tools-notice" data-tone="warning">Add your main job’s pay above. Without it, this treats your second job as your only income.</p>}
+    {year.heldOver && year.withholding !== null && <p className="tools-help">{year.heldOver}</p>}
     {result.super.division293 > 0 && <p className="tools-help">You’d also get a separate Division 293 bill of {money(result.super.division293)} for tax on super. You can pay it from your super.</p>}
   </section>;
 }
@@ -448,6 +450,19 @@ function KeepACopy({ form, result }: { readonly form: PayForm; readonly result: 
   </section>;
 }
 
+/** The answer at the bottom edge whenever the display itself is out of view. */
+function Dock({ cycle, net }: { readonly cycle: PayCycle; readonly net: number }) {
+  const [away, setAway] = useState(true);
+  useEffect(() => {
+    const display = document.getElementById("pay-result-heading");
+    if (!display || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(([entry]) => setAway(!entry?.isIntersecting), { rootMargin: "-100px 0px -72px 0px" });
+    observer.observe(display.parentElement ?? display);
+    return () => observer.disconnect();
+  }, []);
+  return <a className="pay-dock" href="#pay-result" data-away={away ? "" : undefined}><span>Each {CYCLE_NAMES[cycle]}</span><strong>{money(net)}</strong></a>;
+}
+
 export function PayCalculator() {
   const [form, setForm] = useState<PayForm>(DEFAULT_FORM);
   const [keptForm, setKeptForm] = useState<PayForm | null>(null);
@@ -493,16 +508,16 @@ export function PayCalculator() {
         {form.per === "hour" && <TextField tools={tools} name="hours" label="Hours a week" />}
         {form.per === "day" && <TextField tools={tools} name="days" label="Days a week" />}
         <div className="pay-switches">
-          <Switch tools={tools} name="includesSuper" label="This includes super" />
-          <Switch tools={tools} name="loan" label="I have a study loan" />
+          <Switch tools={tools} name="includesSuper" label="Includes super" />
+          <Switch tools={tools} name="loan" label="Study loan" />
         </div>
-        <div className="pay-pair pay-pair-even">
+        <div className="pay-pair pay-pair-status">
           <Choice tools={tools} name="year" label="Income year" options={PAY_YEARS.toReversed().map((year) => [year, yearLabel(year)])} />
-          <Choice tools={tools} name="status" label="Tax situation" options={[["resident", "Resident, main job"], ["second-job", "Resident, second job"], ["foreign", "Foreign resident"], ["working-holiday", "Working holiday visa"], ["no-tfn", "No tax file number given"]]} />
+          <Choice tools={tools} name="status" label="Tax situation" options={[["resident", "Resident, main job"], ["second-job", "Resident, second job"], ["foreign", "Foreign resident"], ["working-holiday", "Working holiday visa"], ["no-tfn", "No tax file number"]]} />
         </div>
         {form.status === "second-job" && <TextField tools={tools} name="mainJob" label="Pay from your main job (a year, before tax)" unit="$" />}
         {form.status === "working-holiday" && <p className="tools-help">Your employer takes 15% until you’ve earned $45,000, then more. This shows the average over the year.</p>}
-        {RATES[input.year].heldOver && <p className="tools-help">{RATES[input.year].heldOver}</p>}
+        {RATES[input.year].withholding === null && <p className="tools-help">{RATES[input.year].heldOver}</p>}
         {hourly && <p className="tools-help">That’s about {money(result.basePay)} a year.</p>}
       </section>
 
@@ -510,8 +525,8 @@ export function PayCalculator() {
       <div className="pay-more">
         <Extras tools={tools} result={result} />
         <div className="pay-actions"><Button variant="ghost" onClick={() => { setForm(DEFAULT_FORM); setKeptForm(null); }}>Start again</Button></div>
-        <a className="pay-dock" href="#pay-result"><span>Each {CYCLE_NAMES[input.cycle]}</span><strong>{money(slip.net)}</strong></a>
       </div>
+      <Dock cycle={input.cycle} net={slip.net} />
     </div>
 
     {mistakes > 0 && <p className="tools-notice" data-tone="danger" role="alert">{mistakes === 1 ? "One entry needs fixing, and counts" : `${mistakes} entries need fixing, and count`} as nothing until then.</p>}

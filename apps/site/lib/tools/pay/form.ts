@@ -231,9 +231,17 @@ export function payslipRows(result: PayResult): readonly PayRow[] {
     row("loan", "Study loan", (slip) => -slip.loan, -(own.bonus?.loan ?? 0)),
     row("after", "Taken after tax", (slip) => -slip.afterTax, 0),
     row("net", "In your account", (slip) => slip.net, own.bonus?.net ?? 0, "total"),
-    { ...row("super", "Employer super, on top", (slip) => slip.super, 0, "aside") },
-  ].map((item) => item.id === "super" ? { ...item, values: { ...item.values, year: result.super.employer } } : item);
-  return rows.filter((item) => ["gross", "tax", "net", "super"].includes(item.id) || Object.values(item.values).some((value) => value !== 0));
+    row("super", "Employer super, on top", (slip) => slip.super, 0, "aside"),
+  ];
+  // Pays are rounded to the cent, so take the year's fixed lines from the source and let the total add up to them.
+  const yearly: Record<string, number> = { gross: result.grossPay, super: result.super.employer };
+  let sum = 0;
+  const exact = rows.map((item) => {
+    const year = item.id === "net" ? sum : yearly[item.id] ?? item.values.year;
+    if (item.id !== "net") sum += year;
+    return { ...item, values: { ...item.values, year } };
+  });
+  return exact.filter((item) => ["gross", "tax", "net", "super"].includes(item.id) || Object.values(item.values).some((value) => value !== 0));
 }
 
 /** The year's tax, one step at a time. Costs are negative, so the column adds up as it reads. */

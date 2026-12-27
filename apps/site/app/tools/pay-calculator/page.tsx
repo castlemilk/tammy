@@ -27,7 +27,7 @@ export default function PayCalculatorPage() {
       <h2 id="pay-explanation">Why are there two tax figures?</h2>
       <p><strong>Tax withheld</strong> is what your employer takes from each pay. They follow the ATO’s pay tables, which look at one pay at a time and round to the dollar.</p>
       <p><strong>Tax for the year</strong> is what you owe once your deductions, offsets and other income are counted. The gap between the two is your refund or your bill. From 2026–27 a $1,000 standard deduction for work expenses is part of that gap for most employees.</p>
-      <h2 id="pay-rates">Resident tax rates for 2026–27</h2>
+      <h2 id="pay-rates">Resident tax rates for <span className="whitespace-nowrap">2026–27</span></h2>
       <table className="pay-table pay-rates">
         <thead><tr><th scope="col">Taxable income</th><th scope="col">Rate on that part</th></tr></thead>
         <tbody>
