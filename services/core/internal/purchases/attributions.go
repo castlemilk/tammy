@@ -461,7 +461,7 @@ func (r *Repository) loadAttributions(ctx context.Context, p *tammyv1.PurchasePo
 	sqlText := `SELECT operation_key,attribution_proto,source_hash FROM purchase_gst_attributions_v1 WHERE posting_id=? AND organisation_id=? ORDER BY accounting_version,rowid`
 	args := []any{p.Id, p.OrganisationId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingAttributionReplayQuery(p.OrganisationId, p.Id))
+		sqlText, args = r.replaySQL(purchaseReportingAttributionReplayQuery(p.OrganisationId, p.Id))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {

@@ -221,27 +221,47 @@ func (r *Repository) retainEvidence(ctx context.Context, postingID string, e *ta
 	return nil
 }
 
+// duplicateMatchLimit is the most matching postings one review can cover.
+const duplicateMatchLimit = 50
+
+// duplicateMatchQuery finds the postings that share a document, its original
+// content or its supplier and invoice identity. Each arm is an index lookup, so
+// the work follows the number of matches and not the size of the books. The
+// identity columns are the immutable keys that posting retained, and loadPosting
+// checks them against the retained facts for every match. A document's hash is
+// unique within its organisation, which makes documents the content index.
+const duplicateMatchQuery = `SELECT id,document_id FROM purchase_postings_v1 WHERE organisation_id=? AND document_id=?
+UNION SELECT p.id,p.document_id FROM documents d CROSS JOIN purchase_postings_v1 p ON p.document_id=d.id AND p.organisation_id=d.organisation_id WHERE d.organisation_id=? AND d.sha256=?
+UNION SELECT id,document_id FROM purchase_postings_v1 WHERE organisation_id=? AND normalized_supplier=? AND normalized_invoice=?
+ORDER BY 1 LIMIT ?`
+
 func (r *Repository) duplicateCandidates(ctx context.Context, doc *tammyv1.Document) ([]*tammyv1.PurchasePosting, error) {
+	// An unreviewed document can have no usable identity. Its keys are then
+	// empty, which no retained posting has.
 	supplier, invoice, _ := NormalizeDuplicateIdentity(doc.Candidate.SupplierName, doc.Candidate.InvoiceNumber)
-	rows, err := r.executor.QueryContext(ctx, `SELECT document_id FROM purchase_postings_v1 WHERE organisation_id=? ORDER BY id`, doc.OrganisationId)
+	org := doc.OrganisationId
+	rows, err := r.executor.QueryContext(ctx, duplicateMatchQuery, org, doc.Id, org, doc.Sha256, org, supplier, invoice, duplicateMatchLimit+1)
 	if err != nil {
 		return nil, ErrRepository
 	}
 	var documentIDs []string
 	for rows.Next() {
-		var id string
-		if rows.Scan(&id) != nil {
+		var postingID, documentID string
+		if rows.Scan(&postingID, &documentID) != nil {
 			_ = rows.Close()
 			return nil, ErrRepository
 		}
-		documentIDs = append(documentIDs, id)
+		documentIDs = append(documentIDs, documentID)
 	}
 	if err := errors.Join(rows.Err(), rows.Close()); err != nil {
 		return nil, ErrRepository
 	}
+	if len(documentIDs) > duplicateMatchLimit {
+		return nil, ErrSourceBound
+	}
 	result := make([]*tammyv1.PurchasePosting, 0, len(documentIDs))
 	for _, id := range documentIDs {
-		state, err := r.Get(ctx, doc.OrganisationId, id)
+		state, err := r.Get(ctx, org, id)
 		if err != nil {
 			return nil, err
 		}
@@ -253,12 +273,11 @@ func (r *Repository) duplicateCandidates(ctx context.Context, doc *tammyv1.Docum
 		if err != nil {
 			return nil, ErrRepository
 		}
-		if p.DocumentId == doc.Id || bytes.Equal(p.OriginalContentHash, doc.Sha256) || (supplier != "" && invoice != "" && candidateSupplier == supplier && candidateInvoice == invoice) {
-			result = append(result, p)
-			if len(result) > 50 {
-				return nil, ErrSourceBound
-			}
+		// The verified facts must agree that this is a match.
+		if p.DocumentId != doc.Id && !bytes.Equal(p.OriginalContentHash, doc.Sha256) && (candidateSupplier != supplier || candidateInvoice != invoice) {
+			return nil, ErrRepository
 		}
+		result = append(result, p)
 	}
 	return result, nil
 }

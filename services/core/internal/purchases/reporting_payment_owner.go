@@ -23,7 +23,7 @@ func purchaseReportingPaymentReplayQuery(organisationID, postingID string) posti
 		columns: strings.Fields("id accounting_version payment_date amount_minor currency_code bank_account_id journal_id reference payment_proto source_hash actor_user_id created_at"),
 		from:    "purchase_payments_v1 AS p", where: "p.posting_id=? AND p.organisation_id=?",
 		args: []any{postingID, organisationID}, orderBy: "p.accounting_version,p.id",
-		ownerGuard: purchaseReportingPaymentOwnerGuard(organisationID),
+		ownerGuard: purchaseReportingPaymentOwnerGuard(organisationID), owners: purchaseOwnerPayment,
 	}
 }
 

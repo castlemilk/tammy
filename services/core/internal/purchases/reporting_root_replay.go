@@ -12,13 +12,13 @@ import (
 	tammyv1 "github.com/tammyapp/tammy/services/core/internal/gen/tammy/v1"
 )
 
-func purchaseReportingReplayOwnerGuard(organisationID, documentID string) *postingReportingOwnerGuard {
-	guard := purchaseReportingRootOwnerGuard(organisationID, false)
-	guard.invalid += ` OR NOT EXISTS(SELECT 1 FROM documents AS owned_document
+func purchaseReportingOwnedDocumentGuard(organisationID, documentID string) *postingReportingOwnerGuard {
+	return &postingReportingOwnerGuard{
+		invalid: `NOT EXISTS(SELECT 1 FROM documents AS owned_document
 		WHERE owned_document.id=? AND typeof(owned_document.organisation_id)='text'
-		AND owned_document.organisation_id=?)`
-	guard.args = append(guard.args, documentID, organisationID)
-	return guard
+		AND owned_document.organisation_id=?)`,
+		args: []any{documentID, organisationID},
+	}
 }
 
 // Reporting replays the mature document decoder without first calling the
@@ -29,9 +29,10 @@ func (r *Repository) reportingDocument(ctx context.Context, organisationID, docu
 		columns: strings.Fields("id organisation_id version status source_display_name mime_type byte_length sha256 extracted_text supplier_name invoice_number document_date subtotal_minor gst_minor total_minor created_at reviewed_at original_bytes"),
 		from:    "documents AS d", where: "d.id=? AND d.organisation_id=?",
 		args: []any{documentID, organisationID}, orderBy: "d.id",
-		ownerGuard: purchaseReportingReplayOwnerGuard(organisationID, documentID),
+		ownerGuard: purchaseReportingRootOwnerGuard(organisationID, false), owners: purchaseOwnerPosting,
+		rowGuard: purchaseReportingOwnedDocumentGuard(organisationID, documentID),
 	}
-	sqlText, args := postingReportingReadSQL(query)
+	sqlText, args := r.replaySQL(query)
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
 		return nil, errors.Join(ErrRepository, ctx.Err())
@@ -71,6 +72,7 @@ func purchaseReportingPostingReplayQuery(organisationID, documentID string) post
 		columns: []string{"posting_proto", "source_hash", "reviewed_source_proto", "reviewed_snapshot_hash"},
 		from:    "purchase_postings_v1 AS p", where: "p.organisation_id=? AND p.document_id=?",
 		args: []any{organisationID, documentID}, orderBy: "p.id",
-		ownerGuard: purchaseReportingReplayOwnerGuard(organisationID, documentID),
+		ownerGuard: purchaseReportingRootOwnerGuard(organisationID, false), owners: purchaseOwnerPosting,
+		rowGuard: purchaseReportingOwnedDocumentGuard(organisationID, documentID),
 	}
 }
