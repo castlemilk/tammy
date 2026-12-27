@@ -105,7 +105,7 @@ export function ToolLibrary() {
       {results.map((tool) => <ToolCard key={tool.href} tool={tool} headingLevel="h3" />)}
     </div>}
     {results.length === 0 && <GammaEmptyState className="tools-library-empty" title="No matching tools."
-      description="Try a different search, or reset the filters to see all thirteen tools.">
+      description="Try a different search, or reset the filters to see all fourteen tools.">
       <Button type="button" onClick={reset}>Show all tools</Button>
     </GammaEmptyState>}
   </>;

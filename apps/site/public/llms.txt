@@ -48,6 +48,7 @@ The guides cite ATO/ABR primary sources. Neither the calculator nor the guide ce
 ## Pay and tax
 
 - [Pay calculator](https://tammy.tax/tools/pay-calculator) - estimate Australian take-home pay, PAYG withholding, Medicare levy, study loan repayments, super and a likely refund for 2021–22 to 2027–28 from published ATO rates. An estimate, not tax advice or a lodgement.
+- [Sole trader tax calculator](https://tammy.tax/tools/sole-trader-tax-calculator) - estimate the share of every payment an Australian sole trader should set aside for income tax, Medicare levy, study loan and GST, with activity statement and tax bill due dates, for 2024–25 to 2027–28. An estimate, not tax advice or a lodgement.
 
 ## Break-even and cash flow
 
