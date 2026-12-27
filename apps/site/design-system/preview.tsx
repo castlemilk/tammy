@@ -97,7 +97,7 @@ function DesignPreview() {
           <h2>Empty results</h2>
           <GammaEmptyState
             title="No matching tools."
-            description="Try a different search, or reset the filters to see all twelve tools."
+            description="Try a different search, or reset the filters to see all thirteen tools."
           >
             <Button variant="outline">Show all tools</Button>
           </GammaEmptyState>

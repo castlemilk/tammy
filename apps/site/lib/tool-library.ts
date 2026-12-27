@@ -1,5 +1,5 @@
 /** Public, browser-only Tammy utilities. Curated rather than scraped SEO inventory. */
-export type ToolCategory = "invoicing" | "gst" | "tax" | "bookkeeping" | "pricing" | "cashflow";
+export type ToolCategory = "invoicing" | "gst" | "pay" | "tax" | "bookkeeping" | "pricing" | "cashflow";
 
 export interface PublicTool {
   readonly href: string;
@@ -17,6 +17,7 @@ export const toolCategories: ReadonlyArray<{ id: ToolCategory | "all"; label: st
   { id: "all", label: "All tools", description: "Every free tool, grouped by business task." },
   { id: "invoicing", label: "Invoicing", description: "Invoices, quotes and payment terms." },
   { id: "gst", label: "GST & BAS", description: "GST amounts, ABNs and a BAS workpaper." },
+  { id: "pay", label: "Pay", description: "Take-home pay, tax and super on a wage or salary." },
   { id: "tax", label: "Tax returns", description: "Records to gather before an individual return." },
   { id: "bookkeeping", label: "Bookkeeping", description: "Receipts and expenses, kept in your browser." },
   { id: "pricing", label: "Pricing", description: "Margin, markup and break-even." },
@@ -59,6 +60,13 @@ export const publicTools: readonly PublicTool[] = [
     summary: "Review a narrow G1, 1A and 1B GST example before using your official ATO statement.",
     category: "gst", categoryLabel: "GST & BAS", icon: "gst-bas",
     note: "Preparation only", keywords: "BAS self lodge activity statement worksheet 1A 1B G1",
+  },
+  {
+    href: "/tools/pay-calculator",
+    name: "Pay calculator",
+    summary: "See take-home pay, tax, super and your likely refund, and compare two pays.",
+    category: "pay", categoryLabel: "Pay", icon: "pay-slip",
+    note: "2021–22 to 2027–28", keywords: "income tax salary wage take home net gross PAYG withholding HECS HELP super Medicare refund hourly payslip novated lease",
   },
   {
     href: "/tools/sole-trader-tax-checklist",

@@ -1,6 +1,6 @@
 /* Tammy landing: tools. Section styles, imported by app/page.tsx.
  *
- * The band shell (head, bench slot, closing links) and the tray of twelve: a
+ * The band shell (head, bench slot, closing links) and the tray of thirteen: a
  * type-case drawer of unequal compartments, each holding one tool's name and
  * a worked answer. The tray is static; only hover and focus change it.
  */
@@ -15,7 +15,7 @@
 }
 
 /* One of the few honest numbers on the page, set as type. */
-.lp-tools-twelve {
+.lp-tools-count {
   justify-self: start;
   /* Tabular figures carry side bearings; pull the 1 back to the frame edge. */
   margin-left: -0.07em;
@@ -39,15 +39,15 @@
   .lp-tools-head {
     grid-template-columns: auto minmax(0, 1fr);
     grid-template-areas:
-      "twelve title"
-      "twelve deck"
+      "count title"
+      "count deck"
       ".      note";
     column-gap: clamp(18px, 2.4vw, 36px);
     row-gap: 12px;
   }
 
-  .lp-tools-twelve {
-    grid-area: twelve;
+  .lp-tools-count {
+    grid-area: count;
     align-self: end;
     margin-bottom: 0.02em;
   }
@@ -72,8 +72,8 @@
   .lp-tools-head {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, 31ch);
     grid-template-areas:
-      "twelve title note"
-      "twelve deck  note";
+      "count title note"
+      "count deck  note";
   }
 
   .lp-tools-boundary {

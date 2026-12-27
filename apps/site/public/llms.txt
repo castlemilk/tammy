@@ -45,6 +45,10 @@ These public tools do not upload customer records or modify local Tammy desktop 
 
 The guides cite ATO/ABR primary sources. Neither the calculator nor the guide certifies a supplier, tax registration or a lodged BAS.
 
+## Pay and tax
+
+- [Pay calculator](https://tammy.tax/tools/pay-calculator) - estimate Australian take-home pay, PAYG withholding, Medicare levy, study loan repayments, super and a likely refund for 2021–22 to 2027–28 from published ATO rates. An estimate, not tax advice or a lodgement.
+
 ## Break-even and cash flow
 
 - [Break-even calculator](https://tammy.tax/tools/break-even-calculator) - calculate units and revenue needed to cover fixed costs under a single-product model.
