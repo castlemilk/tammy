@@ -56,12 +56,13 @@ func postingReportingReadSQL(query postingReportingQuery) (string, []any) {
 		return "SELECT " + strings.Join(columns, ",") + " FROM " + query.from + " WHERE " + query.where +
 			" ORDER BY " + query.orderBy + query.limit, query.args
 	}
+	guard := purchaseReportingCombineOwnerGuards(query.ownerGuard, query.rowGuard)
 	projection := make([]string, len(query.columns))
 	for index, column := range query.columns {
 		columns[index] += " AS " + column
 		projection[index] = "CASE WHEN owner_guard.invalid_owner=0 THEN owner_rows." + column + " END AS " + column
 	}
-	sqlText := query.ownerGuard.cte() + `, purchase_owner_rows AS (
+	sqlText := guard.cte() + `, purchase_owner_rows AS (
 		SELECT row_number() OVER (ORDER BY ` + query.orderBy + `) AS owner_ordinal,` + strings.Join(columns, ",") +
 		` FROM ` + query.from + ` WHERE (` + query.where + `)
 		AND (SELECT invalid_owner FROM purchase_owner_guard)=0 ORDER BY ` + query.orderBy + query.limit + `)
@@ -69,7 +70,7 @@ func postingReportingReadSQL(query postingReportingQuery) (string, []any) {
 		SELECT owner_guard.invalid_owner,` + strings.Join(projection, ",") + `
 		FROM purchase_owner_guard AS owner_guard LEFT JOIN purchase_owner_rows AS owner_rows ON owner_guard.invalid_owner=0
 		WHERE owner_guard.invalid_owner!=0 OR owner_rows.owner_ordinal IS NOT NULL ORDER BY owner_rows.owner_ordinal`
-	return sqlText, append(append([]any(nil), query.ownerGuard.args...), query.args...)
+	return sqlText, append(append([]any(nil), guard.args...), query.args...)
 }
 
 func purchaseReportingOwnerCount(ctx context.Context, executor interface {

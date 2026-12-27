@@ -101,6 +101,10 @@ type postingReportingQuery struct {
 	orderBy    string
 	limit      string
 	ownerGuard *postingReportingOwnerGuard
+	// owners names the families ownerGuard covers when it is exactly their
+	// whole-organisation guard; rowGuard adds a rejection for the selected row.
+	owners   purchaseReportingOwnerSet
+	rowGuard *postingReportingOwnerGuard
 }
 
 type postingReportingRowsResult struct {
@@ -361,6 +365,7 @@ func (r *Repository) CapturePostingsForReportingWithPayloadBudget(
 	}
 	reader.now = func() time.Time { return readAsOf }
 	reader.reportingRootOwners = true
+	reader.reportingOwnerProof = reader.proveReportingOwners(ctx, organisationID)
 	postings := make([]PostingReportingRecord, 0, int(rootCount))
 	for _, documentID := range postingReportingRootDocumentIDs(retainedRows) {
 		if err := ctx.Err(); err != nil {
@@ -381,6 +386,7 @@ func (r *Repository) CapturePostingsForReportingWithPayloadBudget(
 		if err != nil || len(evidences) == 0 {
 			return nil, postingReportingReadError(ctx, errors.Join(ErrRepository, err))
 		}
+		reader.reportingVerified = state
 		claims, err := reader.VerifiedClaims(ctx, organisationID, documentID)
 		if err != nil {
 			return nil, postingReportingReadError(ctx, err)

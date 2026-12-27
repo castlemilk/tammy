@@ -128,7 +128,7 @@ func (r *Repository) loadDeferrals(ctx context.Context, p *tammyv1.PurchasePosti
 	sqlText := `SELECT deferral_proto,source_hash FROM purchase_gst_deferrals_v1 WHERE posting_id=? AND organisation_id=? ORDER BY accounting_version,rowid`
 	args := []any{p.Id, p.OrganisationId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingDeferralReplayQuery(p.OrganisationId, p.Id))
+		sqlText, args = r.replaySQL(purchaseReportingDeferralReplayQuery(p.OrganisationId, p.Id))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
@@ -175,7 +175,7 @@ func (r *Repository) verifyDeferralPortions(ctx context.Context, d *tammyv1.Purc
 	sqlText := `SELECT sequence,deferred_gst_minor FROM purchase_gst_deferral_portions_v1 WHERE deferral_id=? AND posting_id=? AND organisation_id=? ORDER BY sequence`
 	args := []any{d.Id, d.PostingId, d.OrganisationId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingDeferralPortionReplayQuery(d.OrganisationId, d.PostingId, d.Id))
+		sqlText, args = r.replaySQL(purchaseReportingDeferralPortionReplayQuery(d.OrganisationId, d.PostingId, d.Id))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {

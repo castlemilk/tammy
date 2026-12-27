@@ -18,6 +18,6 @@ func purchaseReportingPostingAllocationReplayQuery(organisationID, postingID str
 		columns: strings.Fields("sequence account_id account_version gross_minor supplier_gst_minor eligible_gst_minor use_kind bas_classification cash_flow_classification noncreditable_reason allocation_proto"),
 		from:    "purchase_posting_allocations_v1 AS a", where: "a.posting_id=? AND a.organisation_id=?",
 		args: []any{postingID, organisationID}, orderBy: "a.sequence",
-		ownerGuard: purchaseReportingPostingAllocationOwnerGuard(organisationID),
+		ownerGuard: purchaseReportingPostingAllocationOwnerGuard(organisationID), owners: purchaseOwnerPostingAllocation,
 	}
 }

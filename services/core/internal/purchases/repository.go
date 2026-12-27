@@ -33,6 +33,10 @@ type Repository struct {
 	now                 func() time.Time
 	newID               func() (string, error)
 	reportingRootOwners bool
+	reportingOwnerProof *purchaseReportingOwnerProof
+	// reportingVerified is the posting a read-only capture has just verified in
+	// full, so reading its claims next does not verify the same rows again.
+	reportingVerified *tammyv1.PurchaseAccounting
 }
 
 func NewRepository(executor app.CommandSQLExecutor, now func() time.Time, newID func() (string, error)) (*Repository, error) {
@@ -76,6 +80,9 @@ func (r *Repository) document(ctx context.Context, org, id string) (*tammyv1.Doc
 }
 
 func (r *Repository) Get(ctx context.Context, org, id string) (*tammyv1.PurchaseAccounting, error) {
+	if r != nil && r.reportingVerified != nil && r.reportingVerified.OrganisationId == org && r.reportingVerified.DocumentId == id {
+		return proto.Clone(r.reportingVerified).(*tammyv1.PurchaseAccounting), nil
+	}
 	return r.get(ctx, org, id, false)
 }
 func (r *Repository) get(ctx context.Context, org, id string, pendingInitialEvent bool) (*tammyv1.PurchaseAccounting, error) {
@@ -292,7 +299,7 @@ func (r *Repository) loadPosting(ctx context.Context, org, docID string) (*tammy
 	sqlText := `SELECT posting_proto,source_hash,reviewed_source_proto,reviewed_snapshot_hash FROM purchase_postings_v1 WHERE organisation_id=? AND document_id=?`
 	args := []any{org, docID}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingPostingReplayQuery(org, docID))
+		sqlText, args = r.replaySQL(purchaseReportingPostingReplayQuery(org, docID))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
@@ -358,7 +365,7 @@ func (r *Repository) verifyAllocations(ctx context.Context, p *tammyv1.PurchaseP
 	sqlText := `SELECT sequence,account_id,account_version,gross_minor,supplier_gst_minor,eligible_gst_minor,use_kind,bas_classification,cash_flow_classification,noncreditable_reason,allocation_proto FROM purchase_posting_allocations_v1 WHERE posting_id=? AND organisation_id=? ORDER BY sequence`
 	args := []any{p.Id, p.OrganisationId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingPostingAllocationReplayQuery(p.OrganisationId, p.Id))
+		sqlText, args = r.replaySQL(purchaseReportingPostingAllocationReplayQuery(p.OrganisationId, p.Id))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
@@ -407,7 +414,7 @@ func (r *Repository) retainedEvidenceHistory(ctx context.Context, p *tammyv1.Pur
 	sqlText := `SELECT id,accounting_version,classification,source_document_id,source_version,source_hash,held_date,registration_review_confirmed,business_use_review_confirmed,evidence_review_confirmed,reason,evidence_proto,record_hash,actor_user_id,created_at FROM purchase_tax_evidence_v1 WHERE organisation_id=? AND posting_id=? AND document_id=? ORDER BY accounting_version,id`
 	args := []any{p.OrganisationId, p.Id, p.DocumentId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingEvidenceReplayQuery(p.OrganisationId, p.Id, p.DocumentId))
+		sqlText, args = r.replaySQL(purchaseReportingEvidenceReplayQuery(p.OrganisationId, p.Id, p.DocumentId))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
@@ -467,7 +474,7 @@ func (r *Repository) verifyEvents(ctx context.Context, p *tammyv1.PurchasePostin
 	sqlText := `SELECT operation_key,posting_id,document_id,opening_payable_id,accounting_version,command_type,financial_revision,ledger_revision,tax_source_revision,settlement_revision,result_proto,result_sha256,journal_id,created_at FROM purchase_accounting_events_v1 WHERE organisation_id=? AND scope_kind='POSTING' AND scope_id=? AND accounting_version=1`
 	args := []any{p.OrganisationId, p.Id}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingEventReplayQuery(p.OrganisationId, p.Id, true))
+		sqlText, args = r.replaySQL(purchaseReportingEventReplayQuery(p.OrganisationId, p.Id, true))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {

@@ -645,6 +645,7 @@ func (r *Repository) CaptureCoverageForBASWithPayloadBudget(
 	}
 	reader.now = func() time.Time { return readAsOf }
 	reader.reportingRootOwners = true
+	reader.reportingOwnerProof = reader.proveReportingOwners(ctx, organisationID)
 	postings := make([]PostingReportingRecord, 0, int(modernPostingCount))
 	for _, documentID := range postingReportingRootDocumentIDs(baseRows) {
 		if err := ctx.Err(); err != nil {
@@ -665,6 +666,7 @@ func (r *Repository) CaptureCoverageForBASWithPayloadBudget(
 		if err != nil || len(evidences) == 0 {
 			return nil, purchaseReportingReadError(ctx, errors.Join(ErrRepository, err))
 		}
+		reader.reportingVerified = state
 		claims, err := reader.VerifiedClaims(ctx, organisationID, documentID)
 		if err != nil {
 			return nil, purchaseReportingReadError(ctx, err)
