@@ -24,9 +24,14 @@
 .pay-affix[data-unit="$"] input { padding-left: 28px; }
 .pay-affix[data-unit="%"] input { padding-right: 32px; }
 
-.pay-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, .6fr); gap: 10px; align-items: start; }
-.pay-pair > .pay-field:nth-child(2):has(> .sr-only) { padding-top: 25px; }
-.pay-pair-even { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+/* Paired fields share their rows (label, control, error, help), so a label that wraps never pushes its field out of line. */
+.pay-pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(132px, .6fr); column-gap: 10px; align-items: start; }
+.pay-pair > .pay-field { grid-row: span 4; display: grid; grid-template-rows: subgrid; row-gap: 0; }
+.pay-pair > .pay-field > label { align-self: end; }
+.pay-pair > .pay-field > :is(.pay-affix, input, select) { grid-row: 2; margin-top: 6px; }
+.pay-pair > .pay-field > .tools-error { grid-row: 3; margin-top: 6px; }
+.pay-pair > .pay-field > .tools-help { grid-row: 4; margin-top: 6px; }
+.pay-pair-even { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 12px; }
 .pay-pair-status { grid-template-columns: minmax(120px, .7fr) minmax(0, 1.3fr); }
 .pay-amount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(128px, .5fr); gap: 10px; align-items: start; }
 .pay-amount > .pay-field:nth-child(2) { padding-top: 27px; }
