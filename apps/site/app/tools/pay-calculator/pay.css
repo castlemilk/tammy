@@ -27,8 +27,8 @@
 .pay-pair > .pay-field:nth-child(2):has(> .sr-only) { padding-top: 24px; }
 .pay-pair-even { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .pay-pair-status { grid-template-columns: minmax(104px, .7fr) minmax(0, 1.3fr); }
-.pay-amount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(128px, .5fr); gap: 10px; align-items: start; }
-.pay-amount > .pay-field:nth-child(2) { padding-top: 26px; }
+.pay-amount { display: grid; grid-template-columns: minmax(0, 1fr) minmax(128px, .5fr); gap: 10px; }
+.pay-amount { align-items: end; }
 .pay-amount :is(input, select) { min-height: 60px; }
 .pay-amount label { font-size: 15px; }
 .pay-amount input { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
