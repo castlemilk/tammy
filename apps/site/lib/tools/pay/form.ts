@@ -1,8 +1,9 @@
 /** What the visitor types, turned into sums and back into a link. Nothing here leaves the browser. */
-import { aud } from "../calculations";
+import { formFromParams, formParams, money, MONEY_ERROR, plainAmount, readMoney, readNumber, shareDollar, toCsv } from "../calculator-form";
 import { calculatePay, perYear, type EmployerType, type Overtime, type PayCycle, type PayInput, type PayResult, type Payslip } from "./calculate";
 import { DEFAULT_PAY_YEAR, PAY_YEARS, type PayYear } from "./rates";
 
+export { money, readMoney } from "../calculator-form";
 export type Per = "year" | "month" | "fortnight" | "week";
 export interface OvertimeRow {
   readonly hours: string; readonly per: Per;
@@ -53,25 +54,7 @@ export const DEFAULT_FORM: PayForm = {
 export const MAX_OVERTIME = 6;
 export const NEW_OVERTIME: OvertimeRow = { hours: "", per: "week", kind: "1.5", rate: "", weeks: "", paysSuper: false };
 
-/** "$90,000", "90k" and "90 000.50" are all fine. Empty is nothing; anything else is a mistake. */
-export function readMoney(text: string): number | null {
-  const cleaned = text.trim().replace(/[$,\s]/g, "").toLowerCase();
-  if (cleaned === "") return 0;
-  const match = /^(\d{1,8}(?:\.\d{1,2})?|\.\d{1,2})(k?)$/.exec(cleaned);
-  if (!match) return null;
-  const cents = Math.round(Number(match[1]) * (match[2] ? 100_000 : 100));
-  return cents <= 1_000_000_000 ? cents : null;
-}
-function readNumber(text: string, most: number, whole = false): number | null {
-  const cleaned = text.trim().replace(/%$/, "").trim();
-  if (cleaned === "") return 0;
-  if (!(whole ? /^\d{1,3}$/ : /^\d{1,4}(?:\.\d{1,3})?$/).test(cleaned)) return null;
-  const value = Number(cleaned);
-  return value <= most ? value : null;
-}
-
 export type FormErrors = Partial<Record<TextKey | `overtime-${number}`, string>>;
-const MONEY_ERROR = "Use dollars and cents, like 1,250.00.";
 
 export function readForm(form: PayForm): { input: PayInput; errors: FormErrors } {
   const errors: FormErrors = {};
@@ -136,27 +119,16 @@ export function readForm(form: PayForm): { input: PayInput; errors: FormErrors }
 
 /** A link holds only what differs from the starting form. */
 export function formToLink(form: PayForm): string {
-  const params = new URLSearchParams();
-  for (const key of Object.keys(DEFAULT_FORM) as (keyof PayForm)[]) {
-    if (key === "overtime" || form[key] === DEFAULT_FORM[key]) continue;
-    const value = form[key];
-    params.set(key, typeof value === "boolean" ? (value ? "1" : "0") : String(value));
-  }
-  if (form.overtime.length > 0)
-    params.set("overtime", form.overtime.map((row) => [row.hours, row.per, row.kind, row.rate, row.weeks, row.paysSuper ? "1" : "0"].join("~")).join("!"));
+  const params = formParams(form, DEFAULT_FORM);
+  const overtime = form.overtime.filter((row) => row.hours.trim() !== "");
+  if (overtime.length > 0)
+    params.set("overtime", overtime.map((row) => [row.hours, row.per, row.kind, row.rate, row.weeks, row.paysSuper ? "1" : "0"].join("~")).join("!"));
   return params.toString();
 }
 /** Read a link back, ignoring anything it doesn't recognise. */
 export function formFromLink(fragment: string): PayForm {
   const params = new URLSearchParams(fragment.replace(/^#/, ""));
-  const form: Record<string, unknown> = { ...DEFAULT_FORM };
-  for (const [key, value] of params) {
-    if (Object.hasOwn(CHOICES, key)) {
-      if ((CHOICES[key as ChoiceKey] as readonly string[]).includes(value)) form[key] = value;
-    } else if (Object.hasOwn(SWITCHES, key)) form[key] = value === "1";
-    else if (Object.hasOwn(TEXT, key)) form[key] = value.slice(0, 20);
-  }
-  form["overtime"] = (params.get("overtime") ?? "").split("!").filter(Boolean).slice(0, MAX_OVERTIME).map((text): OvertimeRow => {
+  const overtime = (params.get("overtime") ?? "").split("!").filter(Boolean).slice(0, MAX_OVERTIME).map((text): OvertimeRow => {
     const [hours = "", per = "", kind = "", rate = "", weeks = "", paysSuper = ""] = text.split("~");
     return {
       hours: hours.slice(0, 8), rate: rate.slice(0, 12), weeks: weeks.slice(0, 5), paysSuper: paysSuper === "1",
@@ -164,7 +136,40 @@ export function formFromLink(fragment: string): PayForm {
       kind: ["1", "1.5", "2", "2.5", "rate"].includes(kind) ? (kind as OvertimeRow["kind"]) : "1.5",
     };
   });
-  return form as unknown as PayForm;
+  return { ...formFromParams(params, DEFAULT_FORM, CHOICES), overtime };
+}
+
+/** The four ways a pay is set up. Each one asks only for what it needs. */
+export type PayKind = "salary" | "part" | "hour" | "day";
+export const payKind = (form: PayForm): PayKind =>
+  (form.per === "hour" || form.per === "day" ? form.per : form.partTime && form.per === "year" ? "part" : "salary");
+
+/** How many times a year each period is paid, for the hours and days in the form. */
+const timesAYear = (form: PayForm, per: PayForm["per"]) =>
+  ({ year: 1, month: 12, fortnight: 26, week: 52, day: 52 * (readNumber(form.days, 7) || 5), hour: 52 * (readNumber(form.hours, 168) || 38) })[per];
+/** Outside these, in dollars, a figure was plainly typed for some other period. */
+const LIKELY: Record<PayForm["per"], readonly [number, number]> =
+  { year: [1_000, Infinity], month: [100, Infinity], fortnight: [50, Infinity], week: [25, Infinity], day: [0, 5_000], hour: [0, 500] };
+const exampleIn = (form: PayForm, per: PayForm["per"]) => money(Math.round(readMoney(DEFAULT_FORM.amount)! / timesAYear(form, per))).replace("$", "");
+
+/**
+ * Change how often a pay is counted. The example, or a figure that can't be right for the new period
+ * ($90,000 an hour), turns into the same pay in that period. Anything else stays as it was typed.
+ */
+export function changePer(form: PayForm, per: PayForm["per"]): Partial<PayForm> {
+  const cents = readMoney(form.amount);
+  if (!cents || per === form.per) return { per };
+  if (form.amount === exampleIn(form, form.per)) return { per, amount: exampleIn(form, per) };
+  const [least, most] = LIKELY[per];
+  if (cents >= least * 100 && cents <= most * 100) return { per };
+  const same = (cents * timesAYear(form, form.per)) / timesAYear(form, per);
+  return { per, amount: money(per === "year" ? Math.round(same / 100) * 100 : Math.round(same)).replace("$", "") };
+}
+export function changeKind(form: PayForm, kind: PayKind): Partial<PayForm> {
+  if (kind === "hour" || kind === "day") return changePer(form, kind);
+  const hours = kind === "part" && form.hours === form.fullTimeHours ? { hours: "30" } : {};
+  const stays = kind === "salary" && form.per !== "hour" && form.per !== "day";
+  return { ...(stays ? {} : changePer(form, "year")), partTime: kind === "part", ...hours };
 }
 
 const PER_WORDS = { year: "a year", month: "a month", fortnight: "a fortnight", week: "a week", day: "a day", hour: "an hour" } as const;
@@ -173,11 +178,6 @@ export function payName(form: PayForm): string {
   const cents = readMoney(form.amount) ?? 0;
   return `${money(cents)} ${PER_WORDS[form.per]}`;
 }
-/** Whole dollars without ".00"; cents only when there are some. */
-export function money(cents: number): string {
-  return aud(cents).replace(/\.00$/, "");
-}
-
 /** Raise the typed amount by a percentage, to the cent, for the pay rise keys. */
 export function raiseForm(form: PayForm, percent: number): PayForm {
   const cents = readMoney(form.amount) ?? 0;
@@ -203,16 +203,7 @@ export function eachDollar(result: PayResult): readonly DollarPart[] {
     { id: "medicare", label: taxTime.surcharge > 0 ? "Medicare levy and surcharge" : "Medicare levy", cents: taxTime.medicare + taxTime.surcharge },
     { id: "loan", label: "Study loan", cents: taxTime.loan },
   ] as const;
-  const total = parts.reduce((sum, part) => sum + part.cents, 0);
-  if (total <= 0 || parts.some((part) => part.cents < 0)) return [];
-  const exact = parts.map((part) => (part.cents / total) * 100);
-  const shares = exact.map(Math.floor);
-  const order = exact.map((value, index) => [value - Math.floor(value), index] as const).toSorted((a, b) => b[0] - a[0]);
-  for (let left = 100 - shares.reduce((sum, share) => sum + share, 0), at = 0; left > 0; left -= 1, at += 1) {
-    const index = order[at]![1];
-    shares[index] = shares[index]! + 1;
-  }
-  return parts.flatMap((part, index) => (part.cents > 0 ? [{ ...part, share: shares[index]! }] : []));
+  return shareDollar(parts);
 }
 
 export interface PayRow { readonly id: string; readonly label: string; readonly kind?: "total" | "aside"; readonly values: Record<PayCycle | "year", number> }
@@ -280,11 +271,9 @@ export function paysSoFar(year: PayYear, cycle: PayCycle, first: string, to: str
   return (toYear - fromYear) * 12 + toMonth - fromMonth + (toDay >= Math.min(fromDay, lastDay) ? 1 : 0);
 }
 
-const csvCell = (value: string) => (/[",\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value);
-/** Opens in Excel, Numbers or Google Sheets. Amounts are plain numbers so they can be added up. */
 export function payToCsv(form: PayForm, result: PayResult): string {
-  const plain = (cents: number) => (cents / 100).toFixed(2);
-  const lines: string[][] = [
+  const plain = plainAmount;
+  return toCsv([
     ["Tammy pay calculator", payName(form), `${form.year} income year`],
     ["An estimate, not tax advice"],
     [],
@@ -299,6 +288,5 @@ export function payToCsv(form: PayForm, result: PayResult): string {
     ["Employer", plain(result.super.employer)], ["Before-tax extra", plain(result.super.sacrificed)],
     ["After-tax extra", plain(result.super.afterTax)], ["Contributions tax", plain(-result.super.contributionsTax)],
     ["Government top-ups", plain(result.super.coContribution + result.super.lowIncomeOffset)], ["Into your fund", plain(result.super.intoFund)],
-  ];
-  return lines.map((line) => line.map(csvCell).join(",")).join("\r\n") + "\r\n";
+  ]);
 }

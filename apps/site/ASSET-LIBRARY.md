@@ -18,7 +18,7 @@ The generated illustration follows the explicitly requested local Imagegen skill
 - Keep all headings, invoice numbers, numeric results, filters and actions in semantic HTML.
 - Do not embed screenshots containing fictional customer data as authoritative product UI.
 - Keep the ledger hero as a single authored visual moment, not an animated screensaver.
-- Make the index searchable and filterable without a network call; all thirteen destination routes remain rendered in the default state.
+- Make the index searchable and filterable without a network call; all fourteen destination routes remain rendered in the default state.
 - Focus and reset are visible and operable using keyboard alone.
 - Respect reduced-motion settings. Do not tween or count up prices or results; a result is shown or replaced whole. A landing instrument may move the bar, line or highlight that explains a result, once.
 - Keep the original `DESIGN.md` palette and reading typography; do not add external fonts to the public site.

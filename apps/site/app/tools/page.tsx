@@ -28,7 +28,7 @@ export default function ToolsPage() {
       <section className="tools-hero tools-index-hero">
         <div>
           <h1>Free business tools</h1>
-          <p>Create an invoice or quote, calculate GST, or plan cash flow. Use all thirteen tools in your browser, without an account.</p>
+          <p>Create an invoice or quote, calculate GST, or plan cash flow. Use all fourteen tools in your browser, without an account.</p>
         </div>
         <div className="tools-hero-art" aria-hidden="true"><img className="tools-hero-illustration" src="/assets/tammy-tools-desk.webp" srcSet="/assets/tammy-tools-desk-small.webp 480w, /assets/tammy-tools-desk.webp 900w" sizes="(max-width: 760px) 0px, 320px" width="900" height="600" alt="" /></div>
       </section>

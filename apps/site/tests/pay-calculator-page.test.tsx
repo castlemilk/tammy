@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { PayCalculator } from "../components/pay-calculator";
 import { calculatePay } from "../lib/tools/pay/calculate";
 import {
-  DEFAULT_FORM, eachDollar, formFromLink, formToLink, keptFromNextThousand, paysSoFar, payslipRows, payToCsv, raiseForm, readForm, readMoney, taxTimeRows,
+  changeKind, changePer, DEFAULT_FORM, eachDollar, formFromLink, formToLink, keptFromNextThousand, paysSoFar, payslipRows, payToCsv, raiseForm, readForm, readMoney, taxTimeRows,
   type PayForm,
 } from "../lib/tools/pay/form";
 import { textOf } from "./support/site";
@@ -27,6 +27,22 @@ describe("what people type", () => {
   it("takes a bonus as a share of base pay", () => {
     expect(run({ amount: "100k", bonus: "10", bonusPer: "percent" }).bonusPay).toBe(1_000_000);
     expect(run({ amount: "112,000", includesSuper: true, bonus: "10", bonusPer: "percent" }).bonusPay).toBe(1_000_000);
+  });
+  it("turns the example, or a figure that can't be right, into the same pay in the new period", () => {
+    const change = (patch: Partial<PayForm>, per: PayForm["per"]) => ({ ...DEFAULT_FORM, ...patch, ...changePer({ ...DEFAULT_FORM, ...patch }, per) }).amount;
+    expect(change({}, "hour")).toBe("45.55");
+    expect(change({ amount: "45.55", per: "hour" }, "year")).toBe("90,000");
+    expect(change({ amount: "120,000" }, "hour")).toBe("60.73");
+    expect(change({ amount: "32.50", per: "hour", hours: "20" }, "year")).toBe("33,800");
+    expect([change({ amount: "32" }, "hour"), change({ amount: "8,000" }, "month"), change({ amount: "lots" }, "hour")]).toEqual(["32", "8,000", "lots"]);
+  });
+  it("sets part-time hours only until someone has typed their own", () => {
+    expect(changeKind(DEFAULT_FORM, "part")).toMatchObject({ partTime: true, hours: "30" });
+    expect(changeKind({ ...DEFAULT_FORM, hours: "24" }, "part")).not.toHaveProperty("hours");
+    expect(changeKind({ ...DEFAULT_FORM, partTime: true }, "salary")).toEqual({ partTime: false });
+  });
+  it("leaves an overtime row nobody filled in out of the link", () => {
+    expect(formToLink({ ...DEFAULT_FORM, overtime: [{ hours: "", per: "week", kind: "1.5", rate: "", weeks: "", paysSuper: false }] })).toBe("");
   });
   it("puts everything in a link and gets it back, ignoring what it doesn't know", () => {
     const form: PayForm = { ...DEFAULT_FORM, amount: "42.50", per: "hour", cover: false, year: "2024-25", overtime: [{ hours: "4", per: "week", kind: "rate", rate: "60", weeks: "10", paysSuper: true }] };
@@ -127,11 +143,52 @@ describe("the page", () => {
     press("Use the rest of the cap");
     expect(screen.getByText("$16,900 before tax")).toBeTruthy();
   });
+  it("asks only for what each kind of pay needs, and gives a typed figure back", () => {
+    render(<PayCalculator />);
+    const kind = (name: string) => fireEvent.click(screen.getByRole("radio", { name }));
+    const amount = () => screen.getByLabelText<HTMLInputElement>("Your pay").value;
+    type("Your pay", "95,000");
+    kind("Hourly");
+    expect(amount()).toBe("48.08");
+    expect(screen.getByLabelText("Weeks without pay")).toBeTruthy();
+    kind("Salary");
+    expect(amount()).toBe("95,000");
+    expect(screen.queryByLabelText("Weeks without pay")).toBeNull();
+    kind("Part time");
+    expect(screen.getByLabelText("Your hours a week")).toBeTruthy();
+    expect(screen.queryByLabelText("Paid")).toBeNull();
+  });
+  it("opens a key ready to type in, lights it, and clears it", () => {
+    render(<PayCalculator />);
+    const key = () => screen.getByRole("button", { name: /^Bonus or commission/ });
+    fireEvent.click(key());
+    expect(key().getAttribute("aria-expanded")).toBe("true");
+    const field = screen.getByRole("textbox", { name: "Bonus or commission" });
+    expect(document.activeElement).toBe(field);
+    fireEvent.change(field, { target: { value: "5000" } });
+    expect(textOf(key())).toContain("$5,000");
+    expect(within(screen.getByRole("list", { name: "What this answer counts" })).getByText("Bonus or commission")).toBeTruthy();
+    press("Clear Bonus or commission");
+    expect(key().hasAttribute("data-lit")).toBe(false);
+    press("Done with Bonus or commission");
+    expect(key().getAttribute("aria-expanded")).toBe("false");
+    expect(document.activeElement).toBe(key());
+  });
+  it("goes to the amount when a pay is kept to compare, and tidies what's typed", () => {
+    render(<PayCalculator />);
+    press("Compare with another pay");
+    const amount = screen.getByLabelText<HTMLInputElement>("Your pay");
+    expect(document.activeElement).toBe(amount);
+    expect(screen.getByText(/You kept \$90,000 a year/)).toBeTruthy();
+    type("Your pay", "105k");
+    fireEvent.keyDown(amount, { key: "Enter" });
+    expect(amount.value).toBe("105,000");
+  });
   it("adds and removes overtime", () => {
     render(<PayCalculator />);
     press("Add overtime");
     type("Hours", "5");
-    expect(screen.getByText(/overtime$/, { selector: ".pay-group-state" })).toBeTruthy();
+    expect(screen.getByText(/^\$[\d,.]+$/, { selector: ".pay-group-state" })).toBeTruthy();
     press("Remove overtime 1");
     expect(screen.queryByLabelText("Hours")).toBeNull();
   });

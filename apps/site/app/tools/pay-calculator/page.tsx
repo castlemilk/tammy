@@ -48,6 +48,7 @@ export default function PayCalculatorPage() {
       </ul>
     </section>
     <aside className="tools-related" aria-label="Related resources">
+      <a href="/tools/sole-trader-tax-calculator">Work for yourself? See what to set aside <LinkArrow /></a>
       <a href="/tools/sole-trader-tax-checklist">Get your tax return records ready <LinkArrow /></a>
       <a href="/tools/invoice-generator">Bill for your own work <LinkArrow /></a>
     </aside>

@@ -26,6 +26,7 @@ export default function TaxReturnChecklistPage() {
     </section>
     <aside className="tools-related" aria-label="Related resources">
       <a href="/blog/lodge-sole-trader-tax-return-mytax">Self-lodgement walkthrough <LinkArrow /></a>
+      <a href="/tools/sole-trader-tax-calculator">Estimate your tax and GST <LinkArrow /></a>
       <a href="/tools/bas-workpaper">Prepare a BAS workpaper <LinkArrow /></a>
     </aside>
     <ToolStructuredData name="Sole trader tax return preparation checklist" description="Private browser checklist to organise business income, receipts, deductions, GST/PAYG checks and review before ATO myTax self-lodgement." path="/tools/sole-trader-tax-checklist" />
