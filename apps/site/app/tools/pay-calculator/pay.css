@@ -176,7 +176,8 @@
   .pay-actions > button { flex: 1 1 auto; }
 }
 @media (max-width: 359px) {
-  .pay-children, .pay-pair-status { grid-template-columns: minmax(0, 1fr); }
+  .pay-children, .pay-pair-status, .pay-amount { grid-template-columns: minmax(0, 1fr); }
+  .pay-amount > .pay-field:nth-child(2) { padding-top: 0; }
   .pay-pair-status > .pay-field + .pay-field { margin-top: 18px; }
 }
 @media (min-width: 1000px) {

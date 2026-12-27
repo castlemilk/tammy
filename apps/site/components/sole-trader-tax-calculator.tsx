@@ -143,7 +143,7 @@ function Display({ tools, result, payment }: { readonly tools: SoleTools; readon
       <div className="pay-lines-year"><dt>Yours after costs and tax</dt><dd>{minus(result.kept)}</dd></div>
     </dl>
     <DollarBar title="Where each dollar goes" parts={eachDollarIn(result)} />
-    <p className="pay-next">Of the next $1,000 a customer pays you, you keep <strong>{money(Math.max(0, next))}</strong>.</p>
+    <p className="pay-next">Of the next $1,000 a customer pays you, you keep <strong>{about(Math.max(0, next))}</strong>.</p>
   </section>;
 }
 

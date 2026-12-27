@@ -6,6 +6,10 @@
 .sole .sole-costs select { font-size: 14px; }
 .sole .sole-under { margin-top: -10px; }
 
+/* Two more parts of the dollar, told apart by pattern as well as by name. */
+.sole [data-part="costs"] { --part: repeating-linear-gradient(135deg, #ecece8 0 2px, #3a3c40 2px 6px); }
+.sole [data-part="gst"] { --part: repeating-linear-gradient(90deg, #ecece8 0 3px, #74777d 3px 6px); }
+
 /* One payment, split the moment it lands. */
 .sole-paid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4px 20px; align-items: end; padding: 16px 0; border-block: 1px solid var(--t-line); }
 .sole-paid label { color: var(--t-ink); }
@@ -20,6 +24,7 @@
 .sole-dues td small { display: block; color: var(--t-muted); font-size: 13px; }
 .sole-dues tbody :is(th, td:last-child) { white-space: nowrap; }
 .sole .sole-dues tr[data-kind="total"] small { font-weight: 400; }
+.sole-next { background: var(--tammy-oat); }
 .sole-next strong { display: block; }
 
 @media (max-width: 719px) {
@@ -27,6 +32,8 @@
 }
 @media (max-width: 359px) {
   .sole-paid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .sole .pay-main > .pay-pair-even { grid-template-columns: minmax(0, 1fr); }
+  .sole .pay-main > .pay-pair-even > .pay-field + .pay-field { margin-top: 18px; }
 }
 @media print {
   .sole-paid { display: none; }
