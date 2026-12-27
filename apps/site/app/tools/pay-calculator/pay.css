@@ -177,6 +177,7 @@
 }
 @media (max-width: 359px) {
   .pay-children, .pay-pair-status { grid-template-columns: minmax(0, 1fr); }
+  .pay-pair-status > .pay-field + .pay-field { margin-top: 18px; }
 }
 @media (min-width: 1000px) {
   .pay-bench { grid-template-columns: minmax(0, 1fr) minmax(0, 440px); grid-template-rows: auto 1fr; gap: 24px; align-items: start; }
