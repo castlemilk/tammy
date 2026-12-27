@@ -194,7 +194,7 @@ func (r *Repository) loadPayments(ctx context.Context, posting *tammyv1.Purchase
 	sqlText := `SELECT id,accounting_version,payment_date,amount_minor,currency_code,bank_account_id,journal_id,reference,payment_proto,source_hash,actor_user_id,created_at FROM purchase_payments_v1 WHERE posting_id=? AND organisation_id=? ORDER BY accounting_version,id`
 	args := []any{posting.Id, posting.OrganisationId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingPaymentReplayQuery(posting.OrganisationId, posting.Id))
+		sqlText, args = r.replaySQL(purchaseReportingPaymentReplayQuery(posting.OrganisationId, posting.Id))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
@@ -241,7 +241,7 @@ func (r *Repository) verifyPaymentAllocations(ctx context.Context, posting *tamm
 	sqlText := `SELECT sequence,posting_allocation_sequence,gross_minor,supplier_gst_minor,eligible_gst_minor,use_kind,bas_classification,cash_flow_classification,allocation_proto FROM purchase_payment_allocations_v1 WHERE payment_id=? AND posting_id=? AND organisation_id=? ORDER BY sequence`
 	args := []any{p.Id, posting.Id, posting.OrganisationId}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingPaymentAllocationReplayQuery(posting.OrganisationId, posting.Id, p.Id))
+		sqlText, args = r.replaySQL(purchaseReportingPaymentAllocationReplayQuery(posting.OrganisationId, posting.Id, p.Id))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {
@@ -283,7 +283,7 @@ func (r *Repository) paymentEvents(ctx context.Context, posting *tammyv1.Purchas
 	sqlText := `SELECT operation_key,posting_id,document_id,opening_payable_id,accounting_version,command_type,financial_revision,ledger_revision,tax_source_revision,settlement_revision,result_proto,result_sha256,journal_id,created_at FROM purchase_accounting_events_v1 WHERE organisation_id=? AND scope_kind='POSTING' AND scope_id=? AND accounting_version>1 ORDER BY accounting_version`
 	args := []any{posting.OrganisationId, posting.Id}
 	if r.reportingRootOwners {
-		sqlText, args = postingReportingReadSQL(purchaseReportingEventReplayQuery(posting.OrganisationId, posting.Id, false))
+		sqlText, args = r.replaySQL(purchaseReportingEventReplayQuery(posting.OrganisationId, posting.Id, false))
 	}
 	rows, err := r.executor.QueryContext(ctx, sqlText, args...)
 	if err != nil {

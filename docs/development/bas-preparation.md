@@ -79,6 +79,8 @@ New workspaces use the exact checksum of the bundled GST rule source. For existi
 
 Capture reservations are bounded before body hydration: 1,000 candidate roots, 1,000 receipts, 16,384 physical keys, and 8 MiB of retained source payload. Calculations and frozen snapshots have separate 4 MiB and 8 MiB read budgets; local IPC permits up to 16 MiB to carry those accepted responses and their wrappers. These transport limits do not increase source or storage budgets. Eleven explicit retained-proof reads use a 30-second default while preserving caller-supplied deadlines, cancellation, headers and authenticated capability; the four shallow catalogue/calendar/period reads and fourteen BAS commands retain the five-second general Core transport default. Workspace creation keeps its separate thirty-second budget, and existing SBR-specific budgets are unchanged.
 
+A capture first proves, in one read, that every modern purchase family in the organisation passes its whole-books owner and reference guard. Each per-purchase replay read still carries its complete guard; SQLite skips evaluating it only while the connection's `total_changes()` equals the value read with that proof, so any later write brings the full guard back, and books that fail the proof are read and rejected exactly as before. The SQLCipher driver keeps up to 64 finished statements inside one transaction, so repeated reads bind new values without compiling the same SQL again. A new per-purchase read must stay bounded by that purchase's own rows: `TestBASCaptureWorkPerPurchaseDoesNotGrowWithTheBooks` holds the number of reads per purchase constant.
+
 ## Verification
 
 The pure foundation checks can be run without SQLCipher or a packaged application:

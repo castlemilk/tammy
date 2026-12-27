@@ -230,6 +230,7 @@ func (item *connector) destroy() {
 type sqliteConn struct {
 	database *C.sqlite3
 	mu       sync.Mutex
+	kept     *transactionStatements
 }
 
 func (connection *sqliteConn) initialize(ctx context.Context) error {
@@ -336,6 +337,7 @@ func (connection *sqliteConn) BeginTx(ctx context.Context, options driver.TxOpti
 	if _, err := connection.ExecContext(ctx, statement, nil); err != nil {
 		return nil, err
 	}
+	connection.keepStatements()
 	return &sqliteTx{connection: connection}, nil
 }
 
@@ -351,20 +353,19 @@ func (connection *sqliteConn) Ping(ctx context.Context) error {
 }
 
 func (connection *sqliteConn) ExecContext(ctx context.Context, query string, values []driver.NamedValue) (driver.Result, error) {
-	statement, err := connection.PrepareContext(ctx, query)
+	statement, err := connection.takeStatement(ctx, query)
 	if err != nil {
 		return nil, err
 	}
-	defer statement.Close()
-	return statement.(driver.StmtExecContext).ExecContext(ctx, values)
+	defer connection.returnStatement(statement)
+	return statement.ExecContext(ctx, values)
 }
 
 func (connection *sqliteConn) QueryContext(ctx context.Context, query string, values []driver.NamedValue) (driver.Rows, error) {
-	prepared, err := connection.PrepareContext(ctx, query)
+	statement, err := connection.takeStatement(ctx, query)
 	if err != nil {
 		return nil, err
 	}
-	statement := prepared.(*sqliteStmt)
 	rows, err := statement.query(ctx, values, true)
 	if err != nil {
 		_ = statement.Close()
@@ -416,6 +417,7 @@ func (connection *sqliteConn) scalarString(ctx context.Context, query string) (s
 type sqliteStmt struct {
 	connection *sqliteConn
 	mu         sync.Mutex
+	reuseKey   string // set only while a transaction may reuse the statement
 	statement  *C.sqlite3_stmt
 }
 
@@ -594,7 +596,7 @@ func (rows *sqliteRows) Close() error {
 	}
 	rows.closed = true
 	if rows.finalize {
-		return rows.statement.Close()
+		return rows.statement.connection.returnStatement(rows.statement)
 	}
 	rows.statement.mu.Lock()
 	defer rows.statement.mu.Unlock()
@@ -669,6 +671,7 @@ func (transaction *sqliteTx) Commit() error {
 		return errors.New("sqlcipher: transaction is complete")
 	}
 	transaction.done = true
+	transaction.connection.dropStatements()
 	_, err := transaction.connection.ExecContext(context.Background(), "COMMIT", nil)
 	return err
 }
@@ -678,6 +681,7 @@ func (transaction *sqliteTx) Rollback() error {
 		return errors.New("sqlcipher: transaction is complete")
 	}
 	transaction.done = true
+	transaction.connection.dropStatements()
 	_, err := transaction.connection.ExecContext(context.Background(), "ROLLBACK", nil)
 	return err
 }
