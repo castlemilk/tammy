@@ -23,8 +23,13 @@ import (
 const (
 	maxTaxFactReportingFacts        = 1000
 	maxTaxFactReportingJournalLines = 1000
-	maxTaxFactReportingCaptureBytes = 8 * 1024 * 1024
-	taxFactReportingFingerprintTag  = "tammy/accounting/tax-fact-reporting-capture/v1"
+	// One capture's retained rows and journals. A BAS shares this budget across
+	// invoices, purchases and accounting; it leaves room for the 1,000 roots
+	// and 1,000 receipts those sources allow.
+	maxTaxFactReportingCaptureBytes = 64 * 1024 * 1024
+	// Identifiers read before any of those rows.
+	maxTaxFactReportingKeyBytes    = 8 * 1024 * 1024
+	taxFactReportingFingerprintTag = "tammy/accounting/tax-fact-reporting-capture/v1"
 )
 
 // BLOB matches enter owner validation only; accepted identities stay TEXT.

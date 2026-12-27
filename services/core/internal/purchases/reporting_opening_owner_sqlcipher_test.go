@@ -128,7 +128,7 @@ func TestPurchaseOpeningReaderRetainsCanonicalReplacementAndReview(t *testing.T)
 	review := coverageReviewOpening(t, f, payableID)
 	capture := captureCoverage(t, f.repo(tx), ctx)
 	if hex.EncodeToString(capture.Fingerprint) != "1a550ad37a5406c66c59c810403ba8be7000870c001d7c7d55bd6bffb528a853" ||
-		capture.PayloadBytes != 22811 || capture.RootCount != 4 || capture.ReceiptCount != 0 {
+		capture.PayloadBytes != 22649 || capture.RootCount != 4 || capture.ReceiptCount != 0 {
 		t.Fatalf("canonical opening capture changed: hash=%x bytes=%d roots=%d receipts=%d", capture.Fingerprint,
 			capture.PayloadBytes, capture.RootCount, capture.ReceiptCount)
 	}

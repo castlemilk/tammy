@@ -390,9 +390,11 @@ func TestInvoiceReportingCaptureRejectsCandidateReceiptAndRetainedPayloadBounds(
 		if err != nil {
 			t.Fatal(err)
 		}
-		capture, err := port.CaptureBAS(fixture.ctx, orgID, invoiceReportingPeriod())
+		// The invoice limit is reached before that many real drafts fill the
+		// whole byte budget, so this uses a smaller one.
+		capture, err := port.CaptureBASWithPayloadBudget(fixture.ctx, orgID, invoiceReportingPeriod(), 8*1024*1024)
 		if capture != nil || !errors.Is(err, ErrSourceBound) {
-			t.Fatalf("large-payload capture = %#v, %v; want nil capture and ErrSourceBound for the 8 MiB limit", capture, err)
+			t.Fatalf("large-payload capture = %#v, %v; want nil capture and ErrSourceBound for an 8 MiB budget", capture, err)
 		}
 	})
 }

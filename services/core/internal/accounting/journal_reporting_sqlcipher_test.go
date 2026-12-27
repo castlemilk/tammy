@@ -16,7 +16,7 @@ import (
 	"google.golang.org/protobuf/proto"
 )
 
-const journalReportingCaptureByteLimit = 8 * 1024 * 1024
+const journalReportingCaptureByteLimit = 64 * 1024 * 1024
 
 func TestJournalRepositoryGetForReportingCapturesCompleteNoFactJournal(t *testing.T) {
 	fixture := newTaxFactReportingFixture(t)

@@ -7,6 +7,7 @@ import (
 	"database/sql"
 	"encoding/hex"
 	"errors"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -75,7 +76,7 @@ type purchaseCoverageConversionHeader struct {
 }
 
 func (r *Repository) CaptureCoverageForBAS(ctx context.Context, organisationID string) (*PurchaseCoverageReportingCapture, error) {
-	return r.CaptureCoverageForBASWithPayloadBudget(ctx, organisationID, maximumPostingReportingPayloadSize)
+	return r.CaptureCoverageForBASWithPayloadBudget(ctx, organisationID, maximumCoverageReportingPayloadSize)
 }
 
 // PurchaseCoverageReportingPreflight describes the exact bounded reservation
@@ -203,8 +204,8 @@ func (r *Repository) reserveCoverageForBAS(
 	if err := ctx.Err(); err != nil {
 		return nil, errors.Join(ErrRepository, err)
 	}
-	if maximumPayloadBytes > maximumPostingReportingPayloadSize {
-		maximumPayloadBytes = maximumPostingReportingPayloadSize
+	if maximumPayloadBytes > maximumCoverageReportingPayloadSize {
+		maximumPayloadBytes = maximumCoverageReportingPayloadSize
 	}
 
 	// This is the public source-root census. A document with a modern posting
@@ -291,6 +292,9 @@ func (r *Repository) reserveCoverageForBAS(
 		return nil, &SourceBoundError{Resource: "capture bytes", Limit: maximumPayloadBytes}
 	}
 	remaining -= edgePayload
+	if err := preflightPurchaseReceipts(ctx, r.executor, organisationID); err != nil {
+		return nil, purchaseReportingReadError(ctx, err)
+	}
 	preflightSizes, preflightCounts, reserved, err := purchaseCoveragePreflightQueries(ctx, r.executor, baseQueries, &remaining, maximumPayloadBytes)
 	if err != nil {
 		return nil, purchaseReportingReadError(ctx, err)
@@ -355,8 +359,8 @@ func (r *Repository) reserveCoverageForBAS(
 			return nil, &SourceBoundError{Resource: "capture bytes", Limit: maximumPayloadBytes}
 		}
 		taxFactCount, ok = addPostingReportingBytes(taxFactCount, factAccountCounts[index])
-		if !ok || taxFactCount > maximumPostingReportingPayloadSize/postingReportingRowOverhead {
-			return nil, &SourceBoundError{Resource: "tax facts", Limit: maximumPostingReportingPayloadSize / postingReportingRowOverhead}
+		if !ok || taxFactCount > maximumCoverageReportingPayloadSize/postingReportingRowOverhead {
+			return nil, &SourceBoundError{Resource: "tax facts", Limit: maximumCoverageReportingPayloadSize / postingReportingRowOverhead}
 		}
 	}
 	journalRepository, err := accounting.NewJournalRepository(r.executor)
@@ -495,14 +499,21 @@ func (r *Repository) CaptureCoverageForBASWithPayloadBudget(
 	journalPayloadReserved := reservation.journalPayloadReserved
 	journalPayloadByID := reservation.journalPayloadByID
 	remaining := reservation.remaining
-	baseRows, loadedPayload, err := purchaseCoverageLoadQueries(ctx, r.executor, baseQueries, preflightSizes, preflightCounts, maximumPayloadBytes)
+
+	// Prove the books once, before the first body is read. Every later read of
+	// this capture still rejects a row changed since.
+	reader := *r
+	reader.reportingRootOwners = true
+	reader.reportingOwnerProof = reader.proveReportingOwners(ctx, organisationID)
+	reader.reportingReceipts = make(map[string]purchaseReceiptVerified, len(documentIDs))
+	baseRows, loadedPayload, err := reader.loadCoverageQueries(ctx, organisationID, baseQueries, preflightSizes, preflightCounts, maximumPayloadBytes)
 	if err != nil {
 		return nil, purchaseReportingReadError(ctx, err)
 	}
 	if loadedPayload != reserved {
 		return nil, ErrRepository
 	}
-	factAccountRows, factAccountPayload, err := purchaseCoverageLoadQueries(ctx, r.executor, allFactAccountQueries,
+	factAccountRows, factAccountPayload, err := reader.loadCoverageQueries(ctx, organisationID, allFactAccountQueries,
 		factAccountSizes, factAccountCounts, maximumPayloadBytes)
 	if err != nil {
 		return nil, purchaseReportingReadError(ctx, err)
@@ -638,14 +649,11 @@ func (r *Repository) CaptureCoverageForBASWithPayloadBudget(
 	// Accounting's mature proof is now bounded and complete. Repository reads
 	// below recheck the captured state through the caller's transaction; their
 	// additional bounded copies are intentionally not counted as a heap estimate.
-	reader := *r
 	readAsOf := r.now().UTC()
 	if readAsOf.IsZero() {
 		return nil, ErrRepository
 	}
 	reader.now = func() time.Time { return readAsOf }
-	reader.reportingRootOwners = true
-	reader.reportingOwnerProof = reader.proveReportingOwners(ctx, organisationID)
 	postings := make([]PostingReportingRecord, 0, int(modernPostingCount))
 	for _, documentID := range postingReportingRootDocumentIDs(baseRows) {
 		if err := ctx.Err(); err != nil {
@@ -1226,7 +1234,11 @@ func purchaseCoverageLegacyReviewQuery(organisationID string) postingReportingQu
 }
 
 func purchaseCoverageDocumentQueries(organisationID string, documentIDs []string) []postingReportingQuery {
-	return postingReportingDocumentQueries(organisationID, documentIDs)
+	queries := postingReportingDocumentQueries(organisationID, documentIDs)
+	for index := range queries {
+		queries[index].receiptColumn, queries[index].receiptSQL = "original_bytes", "NULL"
+	}
+	return queries
 }
 
 func purchaseCoverageOpeningQueries(organisationID string, conversionIDs []string) []postingReportingQuery {
@@ -1316,9 +1328,8 @@ func purchaseCoveragePreflightQueries(ctx context.Context, executor interface {
 	return sizes, counts, total, nil
 }
 
-func purchaseCoverageLoadQueries(ctx context.Context, executor interface {
-	QueryContext(context.Context, string, ...any) (*sql.Rows, error)
-}, queries []postingReportingQuery, sizes, counts []int64, limit int64) ([]PurchaseReportingRetainedRow, int64, error) {
+func (r *Repository) loadCoverageQueries(ctx context.Context, organisationID string,
+	queries []postingReportingQuery, sizes, counts []int64, limit int64) ([]PurchaseReportingRetainedRow, int64, error) {
 	if len(queries) != len(sizes) || len(queries) != len(counts) {
 		return nil, 0, ErrRepository
 	}
@@ -1328,7 +1339,7 @@ func purchaseCoverageLoadQueries(ctx context.Context, executor interface {
 		if err := ctx.Err(); err != nil {
 			return nil, 0, errors.Join(ErrRepository, err)
 		}
-		loaded, err := loadPostingReportingQuery(ctx, executor, query)
+		loaded, err := loadPostingReportingQuery(ctx, r.executor, query)
 		if err != nil {
 			return nil, 0, err
 		}
@@ -1339,6 +1350,11 @@ func purchaseCoverageLoadQueries(ctx context.Context, executor interface {
 		total, ok = addPostingReportingBytes(total, loaded.payloadSize)
 		if !ok || total > limit {
 			return nil, 0, &SourceBoundError{Resource: "capture bytes", Limit: limit}
+		}
+		if column := slices.Index(query.columns, query.receiptColumn); column >= 0 {
+			if err := r.loadReceipts(ctx, organisationID, loaded.rows, column); err != nil {
+				return nil, 0, err
+			}
 		}
 		rows = append(rows, loaded.rows...)
 	}

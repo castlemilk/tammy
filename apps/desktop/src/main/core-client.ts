@@ -433,6 +433,16 @@ export function createCoreClient(
       rawBasPreparationClient.regenerateBasPreparation,
     ),
     createBasRevision: withBasLongRunningCommandTimeout(rawBasPreparationClient.createBasRevision),
+    // These three read the whole source again to confirm that nothing changed.
+    validateBasPreparation: withBasLongRunningCommandTimeout(
+      rawBasPreparationClient.validateBasPreparation,
+    ),
+    acknowledgeBasWarnings: withBasLongRunningCommandTimeout(
+      rawBasPreparationClient.acknowledgeBasWarnings,
+    ),
+    freezeBasForManualHandoff: withBasLongRunningCommandTimeout(
+      rawBasPreparationClient.freezeBasForManualHandoff,
+    ),
   });
 
   const coreRequest = async <Response>(

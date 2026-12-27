@@ -50,7 +50,7 @@ func purchaseReportingDocumentOwnerGuard(organisationID string, documentIDs []st
 func postingReportingReadSQL(query postingReportingQuery) (string, []any) {
 	columns := make([]string, len(query.columns))
 	for index, column := range query.columns {
-		columns[index] = query.alias + "." + column
+		columns[index] = query.selected(column)
 	}
 	if query.ownerGuard == nil {
 		return "SELECT " + strings.Join(columns, ",") + " FROM " + query.from + " WHERE " + query.where +

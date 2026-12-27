@@ -26,8 +26,11 @@ const (
 	maximumPostingReportingRoots       = 1000
 	maximumPostingReportingPayments    = 1000
 	maximumPostingReportingPayloadSize = int64(8 * 1024 * 1024)
-	postingReportingRowOverhead        = int64(512)
-	postingReportingFingerprintTag     = "tammy/purchases/posting-reporting/v1"
+	// maximumCoverageReportingPayloadSize is the BAS capture's share of the
+	// books: every retained row and journal, but not the receipt files.
+	maximumCoverageReportingPayloadSize = int64(64 * 1024 * 1024)
+	postingReportingRowOverhead         = int64(512)
+	postingReportingFingerprintTag      = "tammy/purchases/posting-reporting/v1"
 )
 
 // SourceBoundError identifies a finite modern purchase reporting bound.
@@ -105,6 +108,16 @@ type postingReportingQuery struct {
 	// whole-organisation guard; rowGuard adds a rejection for the selected row.
 	owners   purchaseReportingOwnerSet
 	rowGuard *postingReportingOwnerGuard
+	// receiptColumn names a stored receipt file that this query must not load
+	// as it stands. receiptSQL is what it selects for that cell instead.
+	receiptColumn, receiptSQL string
+}
+
+func (query postingReportingQuery) selected(column string) string {
+	if column == query.receiptColumn {
+		return query.receiptSQL
+	}
+	return query.alias + "." + column
 }
 
 type postingReportingRowsResult struct {
@@ -582,7 +595,7 @@ func preflightPostingReportingQuery(
 	if remaining == nil || *remaining < 0 || len(query.columns) == 0 || query.from == "" || query.where == "" {
 		return 0, 0, ErrRepository
 	}
-	size := postingReportingPayloadSizeSQL(query.alias, query.columns)
+	size := query.payloadSizeSQL()
 	sqlText := `SELECT count(*),total(payload_bytes) FROM (SELECT ` + size + ` AS payload_bytes FROM ` + query.from + ` WHERE ` + query.where + `)`
 	args := query.args
 	var invalidOwner int64
@@ -633,6 +646,19 @@ func postingReportingPayloadSizeSQL(alias string, columns []string) string {
 		parts = append(parts, "coalesce(length(CAST("+alias+"."+column+" AS BLOB)),0)")
 	}
 	return strings.Join(parts, "+")
+}
+
+func (query postingReportingQuery) payloadSizeSQL() string {
+	if query.receiptColumn == "" {
+		return postingReportingPayloadSizeSQL(query.alias, query.columns)
+	}
+	columns := make([]string, 0, len(query.columns))
+	for _, column := range query.columns {
+		if column != query.receiptColumn {
+			columns = append(columns, column)
+		}
+	}
+	return postingReportingPayloadSizeSQL(query.alias, columns) + "+" + purchaseReceiptPayloadSQL(query.alias+"."+query.receiptColumn)
 }
 
 func loadPostingReportingQuery(

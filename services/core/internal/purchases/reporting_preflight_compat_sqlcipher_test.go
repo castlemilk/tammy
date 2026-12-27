@@ -29,7 +29,7 @@ func TestPurchaseCoveragePublicPreflightPreservesPreviousFingerprint(t *testing.
 	capture := captureCoverage(t, f.repo(tx), ctx)
 	// Recorded through the previous reader before the public preflight refactor.
 	const previousFingerprint = "2e032c3b84dc37334b0c87190544922376582579e46526794a82c59450a937a3"
-	if got := fmt.Sprintf("%x", capture.Fingerprint); got != previousFingerprint || capture.PayloadBytes != 40979 {
-		t.Fatalf("fingerprint=%s payload=%d; want previous fingerprint %s and payload 40979", got, capture.PayloadBytes, previousFingerprint)
+	if got := fmt.Sprintf("%x", capture.Fingerprint); got != previousFingerprint || capture.PayloadBytes != 40871 {
+		t.Fatalf("fingerprint=%s payload=%d; want previous fingerprint %s and payload 40871", got, capture.PayloadBytes, previousFingerprint)
 	}
 }

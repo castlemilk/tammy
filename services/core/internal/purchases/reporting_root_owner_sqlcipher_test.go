@@ -8,6 +8,7 @@ import (
 	"database/sql"
 	"errors"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
@@ -55,6 +56,19 @@ func purchaseRootOwnerRowsPayloadBytes(t *testing.T, rows []purchases.PurchaseRe
 				t.Fatalf("retained row %s column %s has unsupported kind %q", row.Table, row.Columns[index], value.Kind)
 			}
 			total += int64(cellBytes)
+		}
+	}
+	return total
+}
+
+// purchaseRootOwnerCoveragePayloadBytes leaves out the receipt files, which a
+// coverage capture charges to their own budget.
+func purchaseRootOwnerCoveragePayloadBytes(t *testing.T, rows []purchases.PurchaseReportingRetainedRow) int64 {
+	t.Helper()
+	total := purchaseRootOwnerRowsPayloadBytes(t, rows)
+	for _, row := range rows {
+		if index := slices.Index(row.Columns, "original_bytes"); row.Table == "documents" && index >= 0 {
+			total -= int64(len(row.Values[index].Bytes))
 		}
 	}
 	return total
@@ -287,7 +301,7 @@ func TestPurchaseReportingRootOwnerCanonicalWriterControls(t *testing.T) {
 				t.Fatalf("preflight journal IDs/map/count=%d/%d/%d", len(preflight.JournalIDs), len(preflight.JournalPayloadBytes), preflight.JournalCount)
 			}
 			journalCharge := purchaseRootOwnerJournalPayloadBytes(t, preflight.JournalPayloadBytes)
-			coverageRowCharge := purchaseRootOwnerRowsPayloadBytes(t, coverage.Rows)
+			coverageRowCharge := purchaseRootOwnerCoveragePayloadBytes(t, coverage.Rows)
 			if coverage.BasePayloadBytes != coverageRowCharge ||
 				coverage.PayloadBytes != coverageRowCharge+journalCharge ||
 				preflight.PayloadBytes != coverageRowCharge+journalCharge {

@@ -30,8 +30,8 @@ func preflightPurchaseTaxFactReuse(
 ) (BASPurchaseTaxFactReuseProof, error) {
 	if ctx == nil || executor == nil || !ids.IsCanonicalV7(organisationID) ||
 		len(queries) != len(queryCounts) || len(queries) != len(queryPayloadBytes) ||
-		expectedCount < 0 || expectedCount > maximumPostingReportingPayloadSize/postingReportingRowOverhead ||
-		expectedPayloadBytes < 0 || expectedPayloadBytes > maximumPostingReportingPayloadSize ||
+		expectedCount < 0 || expectedCount > maximumCoverageReportingPayloadSize/postingReportingRowOverhead ||
+		expectedPayloadBytes < 0 || expectedPayloadBytes > maximumCoverageReportingPayloadSize ||
 		expectedPayloadBytes < expectedCount*postingReportingRowOverhead {
 		return BASPurchaseTaxFactReuseProof{}, ErrRepository
 	}
@@ -50,7 +50,7 @@ func preflightPurchaseTaxFactReuse(
 			return BASPurchaseTaxFactReuseProof{}, ErrRepository
 		}
 		reservedBytes, ok = addPostingReportingBytes(reservedBytes, queryPayloadBytes[index])
-		if !ok || reservedBytes > maximumPostingReportingPayloadSize {
+		if !ok || reservedBytes > maximumCoverageReportingPayloadSize {
 			return BASPurchaseTaxFactReuseProof{}, ErrRepository
 		}
 	}
@@ -145,9 +145,9 @@ func preflightPurchaseTaxFactReuse(
 			charged < 0 || math.IsNaN(charged) || math.IsInf(charged, 0) || math.Trunc(charged) != charged {
 			return BASPurchaseTaxFactReuseProof{}, ErrRepository
 		}
-		if charged > float64(maximumPostingReportingPayloadSize-proof.PayloadBytes) {
+		if charged > float64(maximumCoverageReportingPayloadSize-proof.PayloadBytes) {
 			return BASPurchaseTaxFactReuseProof{}, &SourceBoundError{
-				Resource: "capture bytes", Limit: maximumPostingReportingPayloadSize,
+				Resource: "capture bytes", Limit: maximumCoverageReportingPayloadSize,
 			}
 		}
 		charge := int64(charged)

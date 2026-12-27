@@ -11,8 +11,10 @@ import {
 import type { ConnectTransportOptions } from "@connectrpc/connect-node";
 import { ListAccountsRequestSchema } from "@tammy/connect-client/tammy/v1/accounting_pb.js";
 import {
+  AcknowledgeBasWarningsRequestSchema,
   BasPreparationService,
   CreateBasRevisionRequestSchema,
+  FreezeBasForManualHandoffRequestSchema,
   GetBasCalculationRequestSchema,
   GetBasExternalDisputeResolutionRequestSchema,
   GetBasExternalObservationRequestSchema,
@@ -26,6 +28,7 @@ import {
   ListBasPreparationsRequestSchema,
   ListFrozenBasRequestSchema,
   RegenerateBasPreparationRequestSchema,
+  ValidateBasPreparationRequestSchema,
 } from "@tammy/connect-client/tammy/v1/bas_preparation_pb.js";
 import {
   IngestDocumentRequestSchema,
@@ -399,6 +402,42 @@ function fakeTransport(
               return {};
             },
             createBasRevision: async (_request, context) => {
+              methods.push(context.method);
+              const call = {
+                method: context.method,
+                timeoutMs: context.timeoutMs(),
+                headers: new Headers(context.requestHeader),
+              };
+              receivedHeaders.push(call.headers);
+              receivedBasCommandCalls.push(call);
+              await waitForRpcDelay();
+              return {};
+            },
+            validateBasPreparation: async (_request, context) => {
+              methods.push(context.method);
+              const call = {
+                method: context.method,
+                timeoutMs: context.timeoutMs(),
+                headers: new Headers(context.requestHeader),
+              };
+              receivedHeaders.push(call.headers);
+              receivedBasCommandCalls.push(call);
+              await waitForRpcDelay();
+              return {};
+            },
+            acknowledgeBasWarnings: async (_request, context) => {
+              methods.push(context.method);
+              const call = {
+                method: context.method,
+                timeoutMs: context.timeoutMs(),
+                headers: new Headers(context.requestHeader),
+              };
+              receivedHeaders.push(call.headers);
+              receivedBasCommandCalls.push(call);
+              await waitForRpcDelay();
+              return {};
+            },
+            freezeBasForManualHandoff: async (_request, context) => {
               methods.push(context.method);
               const call = {
                 method: context.method,
@@ -916,6 +955,27 @@ describe("createCoreClient", () => {
       expect(cancelled?.timeoutMs).toBeGreaterThan(29_000);
       expect(cancelled?.timeoutMs).toBeLessThanOrEqual(30_000);
       for (const call of calls) expect(call.headers.get("X-Tammy-Capability")).toBe(CAPABILITY);
+    }
+  });
+
+  it("allows 30 seconds for the BAS review commands that read the whole source again", async () => {
+    const { factory, receivedBasCommandCalls } = fakeTransport();
+    const preparation = createCoreClient(READINESS, factory).basPreparation;
+    if (!preparation) throw new Error("BAS preparation client is unavailable.");
+
+    await preparation.validateBasPreparation(create(ValidateBasPreparationRequestSchema));
+    await preparation.acknowledgeBasWarnings(create(AcknowledgeBasWarningsRequestSchema));
+    await preparation.freezeBasForManualHandoff(create(FreezeBasForManualHandoffRequestSchema));
+
+    expect(receivedBasCommandCalls.map((call) => call.method)).toEqual([
+      BasPreparationService.method.validateBasPreparation,
+      BasPreparationService.method.acknowledgeBasWarnings,
+      BasPreparationService.method.freezeBasForManualHandoff,
+    ]);
+    for (const call of receivedBasCommandCalls) {
+      expect(call.timeoutMs).toBeGreaterThan(29_000);
+      expect(call.timeoutMs).toBeLessThanOrEqual(30_000);
+      expect(call.headers.get("X-Tammy-Capability")).toBe(CAPABILITY);
     }
   });
 
