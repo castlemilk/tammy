@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { SoleTraderTaxCalculator } from "../components/sole-trader-tax-calculator";
 import { calculateSoleTrader } from "../lib/tools/sole-trader/calculate";
 import {
-  DEFAULT_SOLE_TRADER_FORM, eachDollarIn, keptFromNextThousand, putAway, readSoleTraderForm, soleTraderCsv, soleTraderFromLink, soleTraderLink, taxSteps,
+  changePeriod, DEFAULT_SOLE_TRADER_FORM, eachDollarIn, keptFromNextThousand, putAway, readSoleTraderForm, soleTraderCsv, soleTraderFromLink, soleTraderLink, taxSteps,
   type SoleTraderForm,
 } from "../lib/tools/sole-trader/form";
 import { textOf } from "./support/site";
@@ -19,6 +19,11 @@ describe("what people type", () => {
     expect(sales({ sales: "2,000", salesPer: "week" })).toBe(9_600_000);
     expect(sales({ sales: "2,000", salesPer: "week", weeks: "40" })).toBe(8_000_000);
     expect([sales({ sales: "8k", salesPer: "month" }), sales({ sales: "25k", salesPer: "quarter" })]).toEqual([9_600_000, 10_000_000]);
+  });
+  it("shows the example in the new period, and leaves a typed amount alone", () => {
+    expect(changePeriod(DEFAULT_SOLE_TRADER_FORM, "sales", "month")).toEqual({ salesPer: "month", sales: "8,250" });
+    expect(changePeriod({ ...DEFAULT_SOLE_TRADER_FORM, costs: "343.75", costsPer: "week" }, "costs", "year")).toEqual({ costsPer: "year", costs: "16,500" });
+    expect(changePeriod({ ...DEFAULT_SOLE_TRADER_FORM, sales: "2,000" }, "sales", "week")).toEqual({ salesPer: "week" });
   });
   it("names each mistake, and won't take more GST-free sales than sales", () => {
     const { errors, input } = readSoleTraderForm({ ...DEFAULT_SOLE_TRADER_FORM, costs: "lots", kilometres: "5,000", salesNoGst: "200,000" });

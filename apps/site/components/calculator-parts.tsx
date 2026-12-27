@@ -130,11 +130,11 @@ export function KeyPad({ title, keys, startAgain }: { readonly title: string; re
           <span>{key.title}</span>{key.state && <span className="pay-group-state">{key.state}</span>}<i aria-hidden="true" />
         </button>,
         <fieldset key={`${key.id}-panel`} className="pay-panel" id={id} aria-labelledby={`${id}-title`} data-open={isOpen ? "" : undefined}>
-          <h3 className="tools-panel-subtitle" id={`${id}-title`}>{key.title}</h3>
+          <h3 className="sr-only" id={`${id}-title`}>{key.title}</h3>
           {key.body}
           <div className="pay-panel-foot">
-            <Button variant="outline" size="sm" onClick={() => done(key)}>Done<span className="sr-only"> with {key.title}</span></Button>
-            {key.state && <Button variant="ghost" size="sm" onClick={key.clear}>Clear<span className="sr-only"> {key.title}</span></Button>}
+            <Button variant="outline" size="sm" aria-label={`Done with ${key.title}`} onClick={() => done(key)}>Done</Button>
+            {key.state && <Button variant="ghost" size="sm" aria-label={`Clear ${key.title}`} onClick={key.clear}>Clear</Button>}
           </div>
         </fieldset>,
       ];
