@@ -252,7 +252,7 @@ func TestPurchaseCoverageTaxFactReuseProofRejectsLateOwnerAndOversizedCellDriftB
 			name: "late oversized raw cell",
 			mutate: func(t *testing.T, f *postingFixture) {
 				mutatePurchaseBASScalar(t, f, "tax_facts",
-					`UPDATE tax_facts SET tax_code=hex(zeroblob(4718593)) WHERE source_id=?`, f.document.Id)
+					`UPDATE tax_facts SET tax_code=hex(zeroblob(33554433)) WHERE source_id=?`, f.document.Id)
 			},
 			bound: true,
 		},

@@ -9,7 +9,11 @@ import (
 	"github.com/tammyapp/tammy/services/core/internal/purchases"
 )
 
-const maximumBASSourcePayloadBytes = int64(8 * 1024 * 1024)
+// maximumBASSourcePayloadBytes bounds everything one BAS retains from the books,
+// apart from the receipt files, which purchases bounds on their own. A purchase
+// takes about 22 KB and one candidate, and about as much again once it is paid,
+// so maximumBASRecordCandidates is usually what stops larger books.
+const maximumBASSourcePayloadBytes = int64(64 * 1024 * 1024)
 
 type BASPayloadModuleSizes struct {
 	BasePayloadBytes int64

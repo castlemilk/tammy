@@ -114,7 +114,7 @@ func TestJournalRepositoryTaxFactSharedBudgetRejectsJournalDriftAfterPreflight(t
 	}
 }
 
-const maxTaxFactSharedBudgetBytes = 8 * 1024 * 1024
+const maxTaxFactSharedBudgetBytes = 64 * 1024 * 1024
 
 type taxFactSharedBudgetExtraProbe struct {
 	*sqlcipher.Transaction

@@ -19,7 +19,7 @@ import (
 	"github.com/tammyapp/tammy/services/core/internal/testkit"
 )
 
-const purchaseCoverageDraftPayloadLimit = int64(8 * 1024 * 1024)
+const purchaseCoverageDraftPayloadLimit = int64(64 * 1024 * 1024)
 
 func TestPurchaseCoveragePublicPreflightReportsCompleteReservation(t *testing.T) {
 	ctx := context.Background()

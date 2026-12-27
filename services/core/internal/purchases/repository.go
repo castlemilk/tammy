@@ -37,6 +37,9 @@ type Repository struct {
 	// reportingVerified is the posting a read-only capture has just verified in
 	// full, so reading its claims next does not verify the same rows again.
 	reportingVerified *tammyv1.PurchaseAccounting
+	// reportingReceipts records the receipts a read-only capture has already
+	// read and hashed, by document.
+	reportingReceipts map[string]purchaseReceiptVerified
 }
 
 func NewRepository(executor app.CommandSQLExecutor, now func() time.Time, newID func() (string, error)) (*Repository, error) {

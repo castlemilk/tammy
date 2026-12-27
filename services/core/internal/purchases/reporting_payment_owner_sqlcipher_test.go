@@ -313,7 +313,7 @@ func TestPurchaseReportingPaymentOwnerCanonicalWriterControls(t *testing.T) {
 		}
 	}
 
-	coverageRows := purchaseRootOwnerRowsPayloadBytes(t, coverage.Rows)
+	coverageRows := purchaseRootOwnerCoveragePayloadBytes(t, coverage.Rows)
 	coverageJournalBytes := purchaseRootOwnerJournalPayloadBytes(t, preflight.JournalPayloadBytes)
 	if preflight.PayloadBytes != coverageRows+coverageJournalBytes ||
 		coverage.BasePayloadBytes != coverageRows || coverage.PayloadBytes != coverageRows+coverageJournalBytes ||

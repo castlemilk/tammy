@@ -225,7 +225,7 @@ func TestPurchaseBASPostingAllocationOwnerCanonicalWriterControls(t *testing.T) 
 			}
 			fullRows := purchasePostingAllocationOwnerRawRows(t, coverage.Rows, posted.Posting.Id)
 			assertPurchasePostingAllocationOwnerRawRows(t, coverage.Rows, posted.Posting)
-			fullRowCharge := purchaseRootOwnerRowsPayloadBytes(t, coverage.Rows)
+			fullRowCharge := purchaseRootOwnerCoveragePayloadBytes(t, coverage.Rows)
 			journalCharge := purchaseRootOwnerJournalPayloadBytes(t, coverage.JournalPayloadBytes)
 			if coverage.BasePayloadBytes != fullRowCharge || coverage.PayloadBytes != fullRowCharge+journalCharge ||
 				preflight.PayloadBytes != fullRowCharge+journalCharge {

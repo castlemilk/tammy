@@ -605,7 +605,7 @@ func TestPurchaseReportingModernOwnerCanonicalWriterPreservesKeysRowsChargesAndO
 		t.Fatalf("canonical fingerprints have lengths %d/%d, want SHA-256", len(coverage.Fingerprint), len(modern.Fingerprint))
 	}
 	t.Logf("canonical modern owner oracle: coverage=%x bytes=%d; modern=%x bytes=%d", coverage.Fingerprint, coverage.PayloadBytes, modern.Fingerprint, modern.PayloadBytes)
-	if hex.EncodeToString(coverage.Fingerprint) != "bb50e03e16fda492f6dde519f2527f01f511f76af391ea25e416922668f8111b" || coverage.PayloadBytes != 49660 ||
+	if hex.EncodeToString(coverage.Fingerprint) != "bb50e03e16fda492f6dde519f2527f01f511f76af391ea25e416922668f8111b" || coverage.PayloadBytes != 49552 ||
 		hex.EncodeToString(modern.Fingerprint) != "01ff014e04b3f2d20a79861c61f0206323b7d0d48866cd912b80b53ba2c11e68" || modern.PayloadBytes != 48306 {
 		t.Fatal("canonical full/modern fingerprint or selected-cell charge differs from the pre-implementation oracle")
 	}
@@ -617,7 +617,7 @@ func TestPurchaseReportingModernOwnerCanonicalWriterPreservesKeysRowsChargesAndO
 		t.Fatal("writer-created deferral/attribution identity did not appear exactly once in retained raw rows")
 	}
 
-	coverageRowBytes := purchaseRootOwnerRowsPayloadBytes(t, coverage.Rows)
+	coverageRowBytes := purchaseRootOwnerCoveragePayloadBytes(t, coverage.Rows)
 	coverageJournalBytes := purchaseRootOwnerJournalPayloadBytes(t, preflight.JournalPayloadBytes)
 	if coverage.BasePayloadBytes != coverageRowBytes || coverage.PayloadBytes != coverageRowBytes+coverageJournalBytes ||
 		coverage.PayloadBytes != preflight.PayloadBytes {

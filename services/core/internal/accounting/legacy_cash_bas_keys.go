@@ -16,8 +16,8 @@ const (
 	maxBASLegacyCashSources           = 1000
 	maxBASLegacyCashJournalsPerSource = 1000
 	maxBASLegacyCashClosurePairs      = maxBASLegacyCashSources * maxBASLegacyCashJournalsPerSource
-	maxBASLegacyCashRows              = maxTaxFactReportingCaptureBytes / 512
-	maxBASLegacyCashBytes             = maxTaxFactReportingCaptureBytes
+	maxBASLegacyCashRows              = maxTaxFactReportingKeyBytes / 512
+	maxBASLegacyCashBytes             = maxTaxFactReportingKeyBytes
 	basLegacyCashClosureSentinel      = maxBASLegacyCashClosurePairs + 1
 )
 

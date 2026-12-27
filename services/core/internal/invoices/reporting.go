@@ -22,7 +22,8 @@ import (
 const (
 	maxBASReportingInvoices = 1000
 	maxBASReportingReceipts = 1000
-	maxBASReportingBytes    = 8 * 1024 * 1024
+	maxBASReportingBytes    = 64 * 1024 * 1024 // retained rows and journals
+	maxBASReportingKeyBytes = 8 * 1024 * 1024  // identifiers read before them
 	basReportingHashTag     = "tammy/invoices/bas-reporting-capture/v1"
 )
 

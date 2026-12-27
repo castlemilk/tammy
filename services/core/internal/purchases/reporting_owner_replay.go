@@ -42,11 +42,16 @@ func (r *Repository) proveReportingOwners(ctx context.Context, organisationID st
 // replaySQL renders one guarded replay read. Only guards made up entirely of
 // proved families may use the proof; row-specific guards always run.
 func (r *Repository) replaySQL(query postingReportingQuery) (string, []any) {
-	if r.reportingOwnerProof != nil && query.ownerGuard != nil && query.owners != 0 && query.owners&^purchaseOwnersReplayed == 0 {
-		query.ownerGuard = &postingReportingOwnerGuard{
-			invalid: "CASE WHEN total_changes()=? THEN 0 ELSE (" + query.ownerGuard.invalid + ") END",
-			args:    append([]any{r.reportingOwnerProof.changes}, query.ownerGuard.args...),
-		}
-	}
+	query.ownerGuard = r.provedOwnerGuard(query.ownerGuard, query.owners)
 	return postingReportingReadSQL(query)
+}
+
+func (r *Repository) provedOwnerGuard(guard *postingReportingOwnerGuard, owners purchaseReportingOwnerSet) *postingReportingOwnerGuard {
+	if r.reportingOwnerProof == nil || guard == nil || owners == 0 || owners&^purchaseOwnersReplayed != 0 {
+		return guard
+	}
+	return &postingReportingOwnerGuard{
+		invalid: "CASE WHEN total_changes()=? THEN 0 ELSE (" + guard.invalid + ") END",
+		args:    append([]any{r.reportingOwnerProof.changes}, guard.args...),
+	}
 }

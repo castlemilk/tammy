@@ -358,14 +358,14 @@ func TestJournalRepositoryTaxFactReportingKeepsOrganisationCapturesIsolated(t *t
 }
 
 func TestJournalRepositoryTaxFactReportingPayloadBoundReturnsNoPartialCapture(t *testing.T) {
-	const captureByteLimit = 8 * 1024 * 1024
+	const captureByteLimit = 64 * 1024 * 1024
 	for _, field := range []string{"journal description", "line memo", "fact source"} {
 		t.Run(field, func(t *testing.T) {
 			fixture := newTaxFactReportingFixture(t)
 			journalID := taxFactReportingID(10001)
 			lineID := taxFactReportingID(10002)
 			factSourceID := "raw-evidence"
-			// Fewer than 8 MiB characters, but more than 8 MiB UTF-8 bytes.
+			// Fewer characters than the limit, but more UTF-8 bytes.
 			largeText := strings.Repeat("界", captureByteLimit/3+1)
 			if field == "fact source" {
 				factSourceID = largeText
@@ -395,7 +395,7 @@ func TestJournalRepositoryTaxFactReportingPayloadBoundReturnsNoPartialCapture(t 
 
 func TestJournalRepositoryTaxFactReportingPayloadBoundCountsUniqueParentsTogether(t *testing.T) {
 	fixture := newTaxFactReportingFixture(t)
-	const captureByteLimit = 8 * 1024 * 1024
+	const captureByteLimit = 64 * 1024 * 1024
 	// Each parent is below the capture budget; their combined retained bytes
 	// exceed it despite having only two facts and four journal lines.
 	for index := 0; index < 2; index++ {
@@ -406,7 +406,7 @@ func TestJournalRepositoryTaxFactReportingPayloadBoundCountsUniqueParentsTogethe
 			taxFactReportingID(11004+index*10), "ADJUSTMENT", nil)
 		if _, err := fixture.tx.ExecContext(fixture.ctx,
 			`UPDATE journals SET description=? WHERE id=? AND state='DRAFT'`,
-			strings.Repeat("x", 5*1024*1024), journalID); err != nil {
+			strings.Repeat("x", 40*1024*1024), journalID); err != nil {
 			t.Fatal(err)
 		}
 		capture, err := fixture.repository.CaptureTaxFactsForReporting(fixture.ctx, accountTestOrganisationID)

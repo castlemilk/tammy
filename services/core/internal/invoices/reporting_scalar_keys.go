@@ -13,7 +13,7 @@ import (
 	"github.com/tammyapp/tammy/services/core/internal/platform/ids"
 )
 
-const maxBASScalarKeys = maxBASReportingBytes / 512
+const maxBASScalarKeys = maxBASReportingKeyBytes / 512
 
 type BASScalarKeyKind int64
 
@@ -181,8 +181,8 @@ func (port *ReportingPort) SummarizeBASKeys(ctx context.Context, organisationID 
 	if scalarBytes < 0 || math.IsNaN(scalarBytes) || math.IsInf(scalarBytes, 0) || math.Trunc(scalarBytes) != scalarBytes {
 		return nil, fmt.Errorf("%w: invalid invoice scalar byte total", ErrRepository)
 	}
-	if scalarBytes > maxBASReportingBytes {
-		return nil, &SourceBoundError{Resource: "BAS scalar bytes", Limit: maxBASReportingBytes}
+	if scalarBytes > maxBASReportingKeyBytes {
+		return nil, &SourceBoundError{Resource: "BAS scalar bytes", Limit: maxBASReportingKeyBytes}
 	}
 	if invalid != 0 {
 		return nil, fmt.Errorf("%w: invoice scalar keys contain invalid storage or parent links", ErrRepository)

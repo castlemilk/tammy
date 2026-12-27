@@ -71,7 +71,7 @@ func validateInvoiceBASNominationKeys(ctx context.Context, expected BASScalarSum
 		{expected.ReceiptCount, maxBASReportingReceipts, "receipts"},
 		{expected.ScalarKeyCount, maxBASScalarKeys, "BAS scalar keys"},
 		{int64(len(keys)), maxBASScalarKeys, "BAS scalar keys"},
-		{expected.ScalarBytes, maxBASReportingBytes, "BAS scalar bytes"},
+		{expected.ScalarBytes, maxBASReportingKeyBytes, "BAS scalar bytes"},
 	} {
 		if bound.count > bound.limit {
 			return &SourceBoundError{Resource: bound.resource, Limit: bound.limit}
@@ -113,7 +113,7 @@ func validateInvoiceBASNominationKeys(ctx context.Context, expected BASScalarSum
 		}
 		seen[id] = true
 		if !addBASReportingRowPayload(&actual.ScalarBytes, len(key.OrganisationID), len(key.InvoiceID), receiptBytes, journalBytes, len(key.SourceHash)) {
-			return &SourceBoundError{Resource: "BAS scalar bytes", Limit: maxBASReportingBytes}
+			return &SourceBoundError{Resource: "BAS scalar bytes", Limit: maxBASReportingKeyBytes}
 		}
 		actual.ScalarKeyCount++
 		switch key.Kind {

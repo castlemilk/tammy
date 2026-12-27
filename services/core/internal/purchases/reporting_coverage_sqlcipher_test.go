@@ -851,7 +851,7 @@ func (probe *coverageCaptureProbe) QueryContext(ctx context.Context, query strin
 	return rows, nil
 }
 
-func TestPurchaseCoverageCapturePreflightsOversizedLinkedDocumentBeforeOriginalByteHydration(t *testing.T) {
+func TestPurchaseCoverageCaptureAcceptsLargeLinkedDocumentAfterSizePreflight(t *testing.T) {
 	ctx := context.Background()
 	workspace := testkit.NewEncryptedWorkspaceAtVersion(t, 13)
 	tx, err := workspace.Database.BeginEncryptedTx(ctx, nil)
@@ -862,21 +862,23 @@ func TestPurchaseCoverageCapturePreflightsOversizedLinkedDocumentBeforeOriginalB
 	f := newPostingFixture(t, tx, tammyv1.GstBasis_GST_BASIS_NON_CASH)
 	legacySource := proto.Clone(f.document).(*tammyv1.Document)
 	prior := f.seedPriorJournal(legacySource.Id, tammyv1.JournalSource_JOURNAL_SOURCE_MANUAL, postingExpense, postingExpense)
-	oversized := bytes.Repeat([]byte{'x'}, 8*1024*1024+1)
-	largeSupport := newPurchaseReportingSupportDocument(t, f, "OVERSIZED-COVERAGE-SUPPORT", oversized)
+	large := bytes.Repeat([]byte{'x'}, 8*1024*1024+1)
+	largeSupport := newPurchaseReportingSupportDocument(t, f, "LARGE-COVERAGE-SUPPORT", large)
 	request := legacyRequest(t, f, tammyv1.LegacyPurchaseDisposition_LEGACY_PURCHASE_DISPOSITION_NONCREDITABLE)
 	request.Review.SupportingEvidence = []*tammyv1.PurchaseRetainedSourceRef{{
 		SourceId: largeSupport.Id, SourceVersion: largeSupport.Version, SourceHash: append([]byte(nil), largeSupport.Sha256...),
 	}}
 	if _, err := legacyRepo(t, f, tx).ResolveLegacy(ctx, request); err != nil {
-		t.Fatalf("retain valid oversized support-source fixture: %v", err)
+		t.Fatalf("retain large support-source fixture: %v", err)
 	}
 	_ = prior
 	probe := &coverageCaptureProbe{CommandSQLExecutor: tx}
 	capture, err := f.repo(probe).CaptureCoverageForBAS(ctx, postingOrg)
-	assertPurchaseSourceBound(t, err, 8*1024*1024)
-	if capture != nil || !probe.documentSizePreflighted || probe.originalBytesHydrated || probe.hydrationBeforePreflight {
-		t.Fatalf("oversized linked document was not rejected before original-byte hydration: capture=%v preflight=%t original_bytes=%t before=%t body-columns=%v", capture != nil, probe.documentSizePreflighted, probe.originalBytesHydrated, probe.hydrationBeforePreflight, probe.bodyOutputColumns)
+	if err != nil || capture == nil {
+		t.Fatalf("large linked document stopped the capture: %v", err)
+	}
+	if !probe.documentSizePreflighted || !probe.originalBytesHydrated || probe.hydrationBeforePreflight {
+		t.Fatalf("large linked document was read before its size was checked: preflight=%t original_bytes=%t before=%t body-columns=%v", probe.documentSizePreflighted, probe.originalBytesHydrated, probe.hydrationBeforePreflight, probe.bodyOutputColumns)
 	}
 }
 

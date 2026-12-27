@@ -12,7 +12,7 @@ import (
 	"github.com/tammyapp/tammy/services/core/internal/platform/ids"
 )
 
-const maxTaxFactBASScalarKeys = maxTaxFactReportingCaptureBytes / 512
+const maxTaxFactBASScalarKeys = maxTaxFactReportingKeyBytes / 512
 
 // TaxFactBASScalarSummary reserves only the candidate identity projection.
 // Accounting facts are neither invoice/purchase roots nor receipts. Their
@@ -80,7 +80,7 @@ func (repository *JournalRepository) SummarizeTaxFactBASKeys(
 	if err := ctx.Err(); err != nil {
 		return nil, errors.Join(ErrJournalRepository, err)
 	}
-	remaining := int64(maxTaxFactReportingCaptureBytes)
+	remaining := int64(maxTaxFactReportingKeyBytes)
 	count, charged, err := repository.reserveTaxFactReportingPayloadDetails(ctx, &remaining,
 		"BAS scalar keys", maxTaxFactBASScalarKeys,
 		`/* BAS tax fact scalar summary */
@@ -119,8 +119,8 @@ func (repository *JournalRepository) ReadTaxFactBASKeys(
 	if maximumKeyCount > maxTaxFactBASScalarKeys {
 		maximumKeyCount = maxTaxFactBASScalarKeys
 	}
-	if maximumScalarBytes > maxTaxFactReportingCaptureBytes {
-		maximumScalarBytes = maxTaxFactReportingCaptureBytes
+	if maximumScalarBytes > maxTaxFactReportingKeyBytes {
+		maximumScalarBytes = maxTaxFactReportingKeyBytes
 	}
 	if expected.ScalarKeyCount > maximumKeyCount {
 		return nil, &TaxFactReportingBoundError{Resource: "BAS scalar keys", Limit: int(maximumKeyCount)}
