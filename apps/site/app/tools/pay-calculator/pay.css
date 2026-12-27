@@ -38,7 +38,7 @@
 .pay-amount :is(input, select) { min-height: 60px; }
 .pay-amount label { font-size: 15px; line-height: 21px; }
 .pay-amount input { font-size: 26px; font-weight: 600; letter-spacing: -.02em; }
-.pay-amount .pay-affix[data-unit="$"] input { padding-left: 34px; }
+.pay-amount .pay-affix[data-unit="$"] input { padding-left: 34px; padding-right: 6px; }
 .pay-amount .pay-affix > span { font-size: 22px; }
 .pay-amount select { font-size: 16px; font-weight: 600; }
 .pay-switches { display: flex; flex-wrap: wrap; gap: 4px 24px; }
