@@ -1,5 +1,5 @@
 /** Public, browser-only Tammy utilities. Curated rather than scraped SEO inventory. */
-export type ToolCategory = "invoicing" | "gst" | "tax" | "bookkeeping" | "pricing" | "cashflow";
+export type ToolCategory = "invoicing" | "gst" | "pay" | "tax" | "bookkeeping" | "pricing" | "cashflow";
 
 export interface PublicTool {
   readonly href: string;
@@ -17,7 +17,8 @@ export const toolCategories: ReadonlyArray<{ id: ToolCategory | "all"; label: st
   { id: "all", label: "All tools", description: "Every free tool, grouped by business task." },
   { id: "invoicing", label: "Invoicing", description: "Invoices, quotes and payment terms." },
   { id: "gst", label: "GST & BAS", description: "GST amounts, ABNs and a BAS workpaper." },
-  { id: "tax", label: "Tax returns", description: "Records to gather before an individual return." },
+  { id: "pay", label: "Pay", description: "Take-home pay, tax and super on a wage or salary." },
+  { id: "tax", label: "Tax", description: "What to set aside as a sole trader, and records for your return." },
   { id: "bookkeeping", label: "Bookkeeping", description: "Receipts and expenses, kept in your browser." },
   { id: "pricing", label: "Pricing", description: "Margin, markup and break-even." },
   { id: "cashflow", label: "Cash flow", description: "Weekly forecasts and cash runway." },
@@ -61,10 +62,24 @@ export const publicTools: readonly PublicTool[] = [
     note: "Preparation only", keywords: "BAS self lodge activity statement worksheet 1A 1B G1",
   },
   {
+    href: "/tools/pay-calculator",
+    name: "Pay calculator",
+    summary: "See take-home pay, tax, super and your likely refund, and compare two pays.",
+    category: "pay", categoryLabel: "Pay", icon: "pay-slip",
+    note: "2021–22 to 2027–28", keywords: "income tax salary wage take home net gross PAYG withholding HECS HELP super Medicare refund hourly payslip novated lease",
+  },
+  {
+    href: "/tools/sole-trader-tax-calculator",
+    name: "Sole trader tax calculator",
+    summary: "See what share of every payment to put away for tax and GST, and when it falls due.",
+    category: "tax", categoryLabel: "Tax", icon: "tax-jar",
+    note: "2024–25 to 2027–28", keywords: "income tax self employed freelancer contractor ABN set aside GST PAYG instalments small business offset side hustle Medicare HECS HELP",
+  },
+  {
     href: "/tools/sole-trader-tax-checklist",
     name: "Sole trader tax checklist",
     summary: "Print and review the business records needed before lodging your individual myTax return.",
-    category: "tax", categoryLabel: "Tax returns", icon: "review",
+    category: "tax", categoryLabel: "Tax", icon: "review",
     note: "Printable, local only", keywords: "myTax income tax return sole trader deduction records lodge",
   },
   {

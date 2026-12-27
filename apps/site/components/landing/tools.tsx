@@ -1,6 +1,6 @@
 /* oxlint-disable next/no-html-link-for-pages -- Vinext serves static same-origin routes. */
 /*
- * Free business tools: the band shell and the tray of twelve.
+ * Free business tools: the band shell and the tray of fourteen.
  *
  * Every worked answer in the tray is computed here, at render, by the tool's
  * own pure function, from fixed example inputs. Nothing is typed in as a
@@ -15,6 +15,9 @@ import { calculateBreakEven } from "../../lib/tools/break-even";
 import { addCalendarDays, aud, australianDate, gstBreakdown } from "../../lib/tools/calculations";
 import { computeCashForecast, exampleForecast } from "../../lib/tools/cash-forecast";
 import { estimateCashRunway, formatRunway } from "../../lib/tools/cash-runway";
+import { calculatePay, DEFAULT_INPUT } from "../../lib/tools/pay/calculate";
+import { money } from "../../lib/tools/calculator-form";
+import { calculateSoleTrader, DEFAULT_SOLE_TRADER } from "../../lib/tools/sole-trader/calculate";
 import { calculateMargin, formatPercent } from "../../lib/tools/margins";
 import { compileQuote } from "../../lib/tools/quote";
 import { prepareSimpleBas } from "../../lib/tools/simpler-bas";
@@ -115,6 +118,9 @@ function trayCells(): Cell[] {
   const runway = estimateCashRunway(2_400_000, 600_000, 1_000_000);
 
   const forecast = computeCashForecast(FORECAST_START, FORECAST_OPENING_CENTS, exampleForecast(FORECAST_START));
+  const pay = calculatePay(DEFAULT_INPUT);
+  const soleTrader = calculateSoleTrader(DEFAULT_SOLE_TRADER);
+
   const lowestWeek = forecast.weeks.find((week) => week.closingCents === forecast.lowestClosingCents);
   const tallestCents = Math.max(1, ...forecast.weeks.map((week) => week.closingCents));
 
@@ -226,7 +232,7 @@ function trayCells(): Cell[] {
     },
     {
       href: "/tools/profit-margin-calculator",
-      spans: [5, 3, 1],
+      spans: [4, 3, 1],
       summary: "Profit, margin and markup from one cost and one price.",
       answer: (
         <>
@@ -246,7 +252,7 @@ function trayCells(): Cell[] {
     },
     {
       href: "/tools/break-even-calculator",
-      spans: [3, 2, 1],
+      spans: [4, 2, 1],
       summary: "The units to sell before fixed costs are covered.",
       answer:
         breakEven.status === "possible" ? (
@@ -261,7 +267,7 @@ function trayCells(): Cell[] {
     },
     {
       href: "/tools/cash-runway-calculator",
-      spans: [3, 2, 1],
+      spans: [4, 2, 1],
       summary: "How many months the cash lasts at the current burn.",
       answer:
         runway.status === "decreasing" ? (
@@ -275,8 +281,34 @@ function trayCells(): Cell[] {
       limit: "Constant rate",
     },
     {
+      href: "/tools/pay-calculator",
+      spans: [4, 2, 1],
+      summary: "What a wage or salary leaves in hand after tax.",
+      answer: (
+        <>
+          <Fig>{money(pay.grossPay)}</Fig> a year is <Fig>{money(pay.payslips.fortnight.net)}</Fig> a fortnight in hand
+        </>
+      ),
+      tag: "Compare, CSV, print",
+      keeps: true,
+      limit: "An estimate",
+    },
+    {
+      href: "/tools/sole-trader-tax-calculator",
+      spans: [4, 3, 1],
+      summary: "What to put away from each payment for tax and GST.",
+      answer: (
+        <>
+          Put away <Fig>{soleTrader.percent}%</Fig> of <Fig>{money(soleTrader.received)}</Fig> in sales
+        </>
+      ),
+      tag: "Due dates, CSV, print",
+      keeps: true,
+      limit: "An estimate",
+    },
+    {
       href: "/tools/cash-flow-forecast",
-      spans: [3, 2, 2],
+      spans: [4, 3, 2],
       summary: "Put dated money in and out on a calendar and see the lowest week.",
       answer: lowestWeek ? (
         <>
@@ -311,7 +343,7 @@ function trayCells(): Cell[] {
     },
     {
       href: "/tools/expense-organiser",
-      spans: [3, 3, 1],
+      spans: [4, 3, 1],
       summary: "Record receipts, note the GST evidence and export a worksheet.",
       answer: (
         <>
@@ -324,7 +356,7 @@ function trayCells(): Cell[] {
     },
     {
       href: "/tools/sole-trader-tax-checklist",
-      spans: [3, 3, 1],
+      spans: [4, 3, 1],
       summary: "The business records to review before your individual return.",
       answer: (
         <>
@@ -393,7 +425,7 @@ export function Tools() {
     >
       <div className="lp-frame">
         <header className="lp-tools-head">
-          <span className="lp-tools-twelve" aria-hidden="true">12</span>
+          <span className="lp-tools-count" aria-hidden="true">{publicTools.length}</span>
           <h2 className="lp-h2" id="landing-tools-heading">Free business tools</h2>
           <p className="lp-deck">They work in your browser today. Nothing to sign up for.</p>
           <Note className="lp-tools-boundary">
@@ -406,7 +438,7 @@ export function Tools() {
 
         <div className="lp-tools-drawer">
           <div className="lp-tools-drawer-head">
-            <h3 className="lp-h3" id="tools-tray-heading">All twelve, each with a worked answer</h3>
+            <h3 className="lp-h3" id="tools-tray-heading">All fourteen, each with a worked answer</h3>
             <p className="lp-small">Example figures in, each tool&apos;s own answer out.</p>
           </div>
           <ul className="lp-tools-tray" aria-labelledby="tools-tray-heading" data-scene="">

@@ -32,7 +32,7 @@ The web interface does not expose the desktop's invoices, purchases, complete BA
 
 ## Independent browser tools
 
-The [public catalogue](apps/site/lib/tool-library.ts) contains twelve tools. Inputs and calculations remain in the browser; explicit exports create local files. Browser tools do not connect to the native workspace, issue a native invoice, post a ledger entry, deliver a customer document or lodge a tax return. The hosted website itself is online. Guides and the Journal provide reading material, not accounting execution.
+The [public catalogue](apps/site/lib/tool-library.ts) contains fourteen tools. Inputs and calculations remain in the browser; explicit exports create local files. Browser tools do not connect to the native workspace, issue a native invoice, post a ledger entry, deliver a customer document or lodge a tax return. The hosted website itself is online. Guides and the Journal provide reading material, not accounting execution.
 
 | Tool | Actual output and boundary | Primary repo reference |
 | --- | --- | --- |
@@ -41,6 +41,8 @@ The [public catalogue](apps/site/lib/tool-library.ts) contains twelve tools. Inp
 | GST calculator | Add or extract standard 10% GST from an entered AUD amount. Does not decide tax treatment. | [Calculator](apps/site/components/gst-calculator.tsx) |
 | Simpler BAS workpaper | Illustrative G1/1A/1B figures from already classified inputs and quarterly reference dates. Does not verify eligibility, attribution, adjustments or other labels; not ready to lodge. | [Workpaper](apps/site/components/bas-workpaper.tsx) |
 | Sole trader tax checklist | Local printable preparation checklist. No personal-tax calculation, deduction assessment, transmission or lodgement. | [Checklist route](apps/site/app/tools/sole-trader-tax-checklist/page.tsx) |
+| Pay calculator | Take-home pay, PAYG withholding, annual tax, study loan, super, salary packaging and 2026–27 Family Tax Benefit estimates from published ATO and DSS rates, with a two-pay comparison and CSV. An estimate; no advice, payroll run, lodgement or stored data. A copied link carries the figures in its fragment. | [Calculator](apps/site/components/pay-calculator.tsx), [rates and sources](apps/site/lib/tools/pay/rates.ts) |
+| Sole trader tax calculator | Share of each payment to set aside for GST, income tax, Medicare and a study loan, with a wage, losses, super, set-rate car and home claims, and activity statement and tax bill dates, 2024–25 to 2027–28. Shares the pay calculator’s rates. An estimate; no advice, BAS, lodgement, deduction assessment or stored data. A copied link carries the figures in its fragment. | [Calculator](apps/site/components/sole-trader-tax-calculator.tsx), [rules and sources](apps/site/lib/tools/sole-trader/rates.ts) |
 | ABN checker | Local 11-digit format/checksum validation. Does not query the ABR or verify registration. | [Checker](apps/site/components/abn-checker.tsx) |
 | Invoice due-date calculator | Calendar-day due date from an issue date and agreed terms. | [Calculator](apps/site/components/invoice-due-date-calculator.tsx) |
 | Profit margin calculator | Gross profit, markup and margin from entered per-unit cost and price. Costs not entered are not estimated. | [Calculator](apps/site/components/profit-margin-calculator.tsx) |
