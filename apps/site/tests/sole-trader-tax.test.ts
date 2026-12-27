@@ -26,7 +26,7 @@ describe("figures the ATO publishes", () => {
     expect([18_199, 18_200, 44_999, 45_000, 135_000, 190_000].map(step)).toEqual([0, 15, 15, 30, 37, 45]);
   });
 
-  it("agrees with the two PAYG instalment examples, which use the 2020–21 brackets", () => {
+  it("agrees with the two PAYG instalment examples, whose undated amounts fit the 2020–21 brackets", () => {
     // Rob: $49,500 taxable, $7,544 of tax. Danielle: $90,000 from a $100,000 business, $20,437 after that year's $1,080 offset.
     const tax = (taxable: number) => bracketTax(taxable, RATES["2021-22"].resident)
       + medicareLevy({ year: "2021-22", taxable, senior: false, exemption: "none", partner: false, partnerIncome: 0, children: 0 }).levy;
