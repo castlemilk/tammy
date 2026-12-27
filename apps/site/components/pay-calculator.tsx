@@ -131,7 +131,7 @@ function Extras({ tools, result }: { readonly tools: FormTools; readonly result:
   const family = input.under5 + input.from5 + input.from13;
   const hourly = form.per === "hour" || form.per === "day";
   return <section className="pay-extras" aria-labelledby="pay-extras-heading">
-    <h2 className="tools-panel-title" id="pay-extras-heading">Make it yours</h2>
+    <h2 className="tools-panel-title" id="pay-extras-heading">More about your pay</h2>
     <p className="tools-help">Open only what applies. The answer changes as you type.</p>
     <Group title="Hours and leave" state={list(form.partTime && !hourly && `${input.hoursPerWeek} of ${input.fullTimeHours} hours`, input.unpaidWeeks > 0 && hourly && `${input.unpaidWeeks} weeks unpaid`, input.purchasedLeaveWeeks > 0 && `${input.purchasedLeaveWeeks} weeks bought`)}>
       {form.per === "year" && <>
@@ -301,9 +301,10 @@ function Compare({ kept, now, clear, back }: { readonly kept: { readonly form: P
       <thead><tr><th scope="col"><span className="sr-only">Amount</span></th>
         <th scope="col">Kept<span>{payName(kept.form)}</span></th><th scope="col">Now<span>{same ? "With your changes" : payName(now.form)}</span></th><th scope="col">Difference</th></tr></thead>
       <tbody>{rows.map(([label, read]) => {
-        const before = Math.round(read(kept.result) / 100), after = Math.round(read(now.result) / 100);
-        const change = after - before;
-        return <tr key={label}><th scope="row">{label}</th><td>{wholeDollars(before * 100)}</td><td>{wholeDollars(after * 100)}</td>
+        const before = read(kept.result), after = read(now.result);
+        // Rounded from the exact difference, so it agrees with the display.
+        const change = Math.round((after - before) / 100);
+        return <tr key={label}><th scope="row">{label}</th><td>{wholeDollars(before)}</td><td>{wholeDollars(after)}</td>
           <td>{change === 0 ? "Same" : `${wholeDollars(Math.abs(change) * 100)} ${change > 0 ? "more" : "less"}`}</td></tr>;
       })}</tbody>
     </table>
