@@ -1,6 +1,6 @@
 # Sole trader tax calculator, 27 December 2026
 
-A fourteenth free tool at `/tools/sole-trader-tax-calculator`: the share of every payment to put away for GST, income tax, Medicare and a study loan, and the dates it falls due, for 2024–25 to 2027–28. It sits on the [pay calculator](2026-12-27-pay-calculator.md) and shares its rates, fields and sheets, so it adds no palette, control or motion pattern.
+A fourteenth free tool at `/tools/sole-trader-tax-calculator`: the share of every payment to put away for GST, income tax, Medicare and a study loan, and the dates it falls due, for 2024–25 to 2027–28. It sits on the [pay calculator](2026-12-27-pay-calculator.md) and shares its rates, fields and sheets, so it adds no palette, control or motion pattern. The setup was reworked later the same day: see [Setting up the two tax calculators](2026-12-27-tax-calculators-setup.md).
 
 ## Baseline
 
