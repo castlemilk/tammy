@@ -39,7 +39,7 @@ Known limits, said on the page: the 2026–27 home-hours rate isn't listed yet, 
 
 ## Shared code
 
-The pay calculator's fields, drawers, dollar bar, tax ladder, copy and dock moved to `components/calculator-parts.tsx`, and its reading, link and CSV helpers to `lib/tools/calculator-form.ts`. Its figures and tests are unchanged. One visible change: below 360px its pay amount now takes the full width, because `90,000` was cut off.
+The pay calculator's fields, drawers, dollar bar, tax ladder, copy and dock moved to `components/calculator-parts.tsx`, and its reading, link and CSV helpers to `lib/tools/calculator-form.ts`. Its figures and tests are unchanged.
 
 ## Before and after
 
