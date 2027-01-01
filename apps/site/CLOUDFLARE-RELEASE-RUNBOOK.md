@@ -112,25 +112,11 @@ Cloudflare supports external CI deployments using an account ID and API token wi
 
 The account's `workers.dev` subdomain enables deployment without onboarding `tammy.tax`. Use the literal returned Worker URL rather than constructing an unverified hostname. [Cloudflare workers.dev](https://developers.cloudflare.com/workers/configuration/routing/workers-dev/).
 
-## 4. CI deployment contract
+## 4. Checks and deployment
 
-The **Tammy website** workflow (`.github/workflows/tammy-site.yml`) groups both targets and separates validation/build/artifact preparation from the credential-bearing `deploy-cloudflare` job. Run titles identify the PR or branch and whether the run verifies or deploys. PR events validate branch changes; push events are restricted to `master`, avoiding duplicate branch-push runs. Existing path filters still apply. That job depends on `verify-site` and requires repository `castlemilk/tammy`, ref `refs/heads/master`, and either a push or manual `deploy_cloudflare: true`. `workflow_dispatch` defaults that boolean to `false`. Pull requests and manual runs against other branches cannot publish and never receive deployment credentials.
+The **Tammy website** workflow no longer builds or deploys this Worker, because tammy.tax doesn't use it. The Worker keeps serving the version it last received. To update it, run the build and deployment commands above by hand, with the owner's approval. The repository secret `CLOUDFLARE_API_TOKEN` and variable `CLOUDFLARE_ACCOUNT_ID` were only for the old job.
 
-After the existing credentials and runner prerequisites are satisfied, an explicitly requested manual deployment uses:
-
-```sh
-gh workflow run tammy-site.yml --repo castlemilk/tammy --ref master -f deploy_cloudflare=true
-```
-
-The deploy job downloads `tammy-cloudflare-preparation-<GitHub SHA>` from the **same workflow run**, verifies the exact commit/provenance and deploys that artifact. It includes `source.tar.gz`, `dist/`, source/build/release manifests and the dry-run record. The Sites artifact remains `tammy-site-preparation-<GitHub SHA>`; the deployment record artifact is `tammy-cloudflare-deployment-<GitHub SHA>-<run attempt>`. Worker deployment concurrency is serialized as `tammy-cloudflare-tammy-site-direct` with cancellation disabled; do not cancel an active deployment and assume no publication occurred.
-
-Both validation and deployment run on the existing Cuttlefish lane `[self-hosted, linux, ARM64, tammy-linux-ci]`, with `cf-vm-*` identity and `aarch64`. Preserve the fork guard, read-only GitHub token permissions and pinned toolchain. No GitHub-hosted fallback is part of this route. [PR #46](https://github.com/castlemilk/tammy/pull/46) and [issue #47](https://github.com/castlemilk/tammy/issues/47) track independent runner registration/qualification; do not merge, register, or weaken runner security as a release workaround.
-
-Only the deployment step receives repository secret `CLOUDFLARE_API_TOKEN` and repository variable `CLOUDFLARE_ACCOUNT_ID`. No GitHub environment is created or required by this workflow. A workflow in the repository does not establish that the secret, variable or runner pool exists. Read the final run/job result and actual runner identity before calling CI qualified or automatic deployment operational. Missing setup remains an explicit blocker; creating credentials, access or runner infrastructure needs its own authorized scope.
-
-After confirmed publication, `verify-direct-deployment.mjs` checks the exact receipt's repository, revision, account, Worker, URL and hashes, then requests twelve public routes. It requires the direct Worker to serve those routes itself while retaining the canonical origin imported from `lib/site-config.ts` (currently `https://tammy.tax`). It writes a separate `live-verification.json`; it never rewrites `deployment-record.json` or republishes. CI retains only those two JSON files, and its summary distinguishes published, unhealthy and unconfirmed outcomes. A failed health check fails the job but does not roll back an already-published Worker. HTTP checks do not establish browser/PDF behavior or independently prove the active Cloudflare version; retain that readback separately.
-
-Read-only setup inspection on 7 November 2026 found **zero registered repository runners**, **no repository Actions secrets**, and **no `CLOUDFLARE_ACCOUNT_ID` repository variable**. PR #48's `f3c426ab` site job was queued; its foundation jobs passed on Ubuntu and Windows while macOS was cancelled. This is a setup blocker, not successful Cuttlefish execution. PR #46 remains the independently gated pool rollout. The existing authorized local Wrangler session is a separate release path and is not a substitute for CI qualification.
+After confirmed publication, `verify-direct-deployment.mjs` checks the exact receipt's repository, revision, account, Worker, URL and hashes, then requests twelve public routes. It requires the direct Worker to serve those routes itself while retaining the canonical origin imported from `lib/site-config.ts` (currently `https://tammy.tax`). It writes a separate `live-verification.json`; it never rewrites `deployment-record.json` or republishes. A failed health check does not roll back an already-published Worker. HTTP checks do not establish browser/PDF behavior or independently prove the active Cloudflare version; retain that readback separately.
 
 ## 5. Live acceptance and fallback
 

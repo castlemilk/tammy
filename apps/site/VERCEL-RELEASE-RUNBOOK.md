@@ -1,6 +1,6 @@
 # Tammy: Vercel releases for tammy.tax
 
-On 14 November 2026 the owner asked for tammy.tax to move to Vercel. The domain is registered with Vercel and its DNS is Vercel's, so the move needs no nameserver change. Since then Vercel serves `https://tammy.tax`. The ChatGPT Sites project keeps serving its own origin (`https://tammy-accounting.castlemilk.chatgpt.site`) and is the rollback target. The direct Cloudflare Worker keeps publishing to workers.dev from CI.
+On 14 November 2026 the owner asked for tammy.tax to move to Vercel. The domain is registered with Vercel and its DNS is Vercel's, so the move needs no nameserver change. Since then Vercel serves `https://tammy.tax`. The ChatGPT Sites project keeps serving its own origin (`https://tammy-accounting.castlemilk.chatgpt.site`) and is the rollback target. The direct Cloudflare Worker on workers.dev is no longer updated by merges.
 
 ## Target
 
@@ -9,7 +9,7 @@ On 14 November 2026 the owner asked for tammy.tax to move to Vercel. The domain 
 | Vercel team | gamma systems, slug `document-analyser`, ID `team_xE5DMN3hIo8aPqyHNkBybg8r` |
 | Project | `tammy-site`, ID `prj_zlt5QLKUW3QrdkrHuHq7wkqVkU4j` |
 | Build | `TAMMY_DEPLOY_TARGET=vercel`: vinext static export (`output: "export"`). Every route is prerendered HTML; invoice and quote PDFs are generated in the browser. No server code is deployed |
-| Output | Build Output API v3, prebuilt: `.vercel/output/static/` plus `config.json`. Nothing is built on Vercel: the project has no Git connection, Git deployments are disabled, and its build command deliberately fails, so only `vercel deploy --prebuilt` can publish |
+| Output | Build Output API v3, prebuilt: `.vercel/output/static/` plus `config.json`. Nothing is compiled on Vercel: the project has no Git connection, Git deployments are disabled, and its saved build command deliberately fails. Keep it that way. A release carries its own settings, which apply to that deployment only |
 | CLI | `vercel@56.4.1` through `npx`, credentials from the environment only |
 | Canonical origin | `https://tammy.tax` since 14 November 2026 (`SITE_ORIGIN` in `lib/site-config.ts`). The desktop app's privacy and support links, its packaging checks and the macOS App Store evidence tooling use it too |
 
@@ -19,7 +19,24 @@ On 14 November 2026 the owner asked for tammy.tax to move to Vercel. The domain 
 
 Commit and attest first, exactly as in [AGENTS.md](../../AGENTS.md): finish source and documentation, commit, run `proto:descriptors:evidence` with `TAMMY_SOURCE_REVISION` set to that commit, commit only the manifest as its immediate child, verify again. The candidate is the evidence commit, pushed to GitHub.
 
-Every release to tammy.tax is built and deployed by the Cuttlefish CI job below on merge to master (or a manual `deploy_vercel` dispatch). The commands in this section are what that job runs, and are for diagnosis or a break-glass release only; a release from a workstation needs the owner's say-so and a recorded reason.
+A merge releases nothing. Each release needs the owner's yes, and Vercel charges for at least one minute of build time for every upload: about 1.4 US cents, the preview included.
+
+1. From a clean checkout of master's newest commit, on any Linux computer with the pinned Node and pnpm, run:
+
+   ```sh
+   node scripts/site-cloud-release.mjs --output /abs/tammy-release --push
+   ```
+
+   It runs every website check, builds the site once, and pushes the finished files to the branch `site-release/<commit>`. It writes `deployment.json`, the whole request to Vercel. Leave out `--push` to check and build only.
+
+2. Send `deployment.json` to Vercel's `create_deployment`, through the Vercel connector. That makes a private preview. Vercel fetches the files at one fixed commit and checks the archive and every file against its SHA-256. It stops on any difference, and otherwise logs `TAMMY_OUTPUT_MATCHES`.
+3. Compare the preview with `vercel/.vercel/output/static`: `/`, `/tools`, the pages that changed and a missing page. Vercel adds its own toolbar script to previews.
+4. Check that master hasn't moved and no other release is running. Send the same request with `"target": "production"` in `requestBody`.
+5. Check tammy.tax the same way, then go through Acceptance below. Delete the `site-release/<commit>` branch.
+
+Record the commit, the deployment ID and the one it replaced. The command needs no key or token: the connector signs in to Vercel as the owner.
+
+If the connector can't be used, a break-glass release with the Vercel CLI needs the owner's say-so and a recorded reason.
 
 From a clean checkout of the candidate, with the pinned toolchain (`mise exec --`):
 
@@ -71,29 +88,19 @@ vercel dns add tammy.tax @ A 162.159.143.30 --scope document-analyser
 
 To roll back to an earlier Vercel release instead, promote its deployment: `vercel promote <deployment-url> --scope document-analyser`.
 
-## Automatic releases from master
+## Checks on pull requests
 
-The **Tammy website** workflow has a `deploy-vercel` job. On every master push (or a manual run with `deploy_vercel: true`), `verify-site` also exports the `vercel` target, builds and verifies it, and uploads `tammy-vercel-preparation-<sha>`. `deploy-vercel` then:
+The **Tammy website** workflow checks a pull request on the Cuttlefish lane with the same build that a release publishes. It starts nothing on a merge and holds no credentials. Until this changed, a `deploy-vercel` job released every merge to master. The repository secret `VERCEL_TOKEN` and the variables `VERCEL_ORG_ID` and `VERCEL_PROJECT_ID` were only for that job.
 
-1. checks it runs on the Cuttlefish lane;
-2. downloads that exact artifact and rechecks its revision, target and hashes;
-3. writes the reviewed output;
-4. runs `vercel-deploy` with the token in that one step only;
-5. runs `vercel-verify-live` to confirm tammy.tax serves those exact bytes;
-6. runs `live-site-preflight.mjs https://tammy.tax`.
+## App Store evidence
 
-It never rebuilds, uploads only `deployment-record.json` and `live-verification.json`, and cannot be cancelled mid-publish.
-
-The job needs the repository secret `VERCEL_TOKEN` and the variables `VERCEL_ORG_ID` (`team_xE5DMN3hIo8aPqyHNkBybg8r`) and `VERCEL_PROJECT_ID` (`prj_zlt5QLKUW3QrdkrHuHq7wkqVkU4j`); it is skipped while `VERCEL_PROJECT_ID` is unset. All three were configured on 14 November 2026, and the first CI deployment (a `deploy_vercel` dispatch of master `755cc9b0`) passed every step: Cuttlefish build, prebuilt upload, the tammy.tax byte check and the preflight.
-
-After a deployment that changes `PRIVACY.md` or the origin, record it as App Store public-site evidence from a clean checkout of master, using the job's `tammy-vercel-deployment-<sha>-<attempt>` artifact:
+After a deployment that changes `PRIVACY.md` or the origin, record it as App Store public-site evidence from a clean checkout of master. The recorder needs the `deployment-record.json` and `live-verification.json` that `vercel-deploy` and `vercel-verify-live` write, so make that release with the break-glass commands above, on a computer that can reach tammy.tax:
 
 ```sh
-gh run download <run-id> --repo castlemilk/tammy --name tammy-vercel-deployment-<sha>-<attempt> --dir /abs/vercel-record
-mise exec -- node scripts/check-public-site.mjs --origin https://tammy.tax --record-vercel-deployment /abs/vercel-record/deployment-record.json
+mise exec -- node scripts/check-public-site.mjs --origin https://tammy.tax --record-vercel-deployment /abs/tammy-vercel-output/deployment-record.json
 ```
 
-It requires the job's `live-verification.json` from the same artifact (proof that tammy.tax served that deployment's exact bytes), the `tammy-site` project, the `castlemilk/tammy` repository and a deployed commit on the checked-out branch. It then re-runs the three-route check, takes `policySha256` from `PRIVACY.md` at the deployed commit (which must equal the working tree's), writes `docs/release/public-site/deployments/<dpl id>.json` and points `current.json` at it; a retry after a partial write resumes. Commit those two files with descriptor attestation. They sit outside the site workflow's path filter, so that commit does not trigger another deployment. Deployments made before this recorder existed have no `deployed_at` and cannot be recorded.
+It requires the `live-verification.json` beside it (proof that tammy.tax served that deployment's exact bytes), the `tammy-site` project, the `castlemilk/tammy` repository and a deployed commit on the checked-out branch. It then re-runs the three-route check, takes `policySha256` from `PRIVACY.md` at the deployed commit (which must equal the working tree's), writes `docs/release/public-site/deployments/<dpl id>.json` and points `current.json` at it; a retry after a partial write resumes. Commit those two files with descriptor attestation. Deployments made before this recorder existed have no `deployed_at` and cannot be recorded.
 
 Until the record exists, `current.json` is a `pending-deployment` pointer and every App Store release command stops with `MACOS_PUBLIC_SITE_PENDING`. Later site deployments that leave `PRIVACY.md` and the origin unchanged do not need a new record.
 
