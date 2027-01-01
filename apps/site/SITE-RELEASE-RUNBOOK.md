@@ -24,7 +24,7 @@ The 6 November **Sites preparation** was save-only: source, tests, build output 
 
 ## What is automated
 
-`.github/workflows/tammy-site.yml` watches the site, shared invoice package, root dependency/configuration inputs, patches, release scripts and its own workflow. It checks the source and prepares a downloadable release artifact on the isolated Cuttlefish lane. It has read-only repository permissions and no Sites credentials or Sites publication step. Its separate direct Cloudflare target/job is documented in the [direct release runbook](CLOUDFLARE-RELEASE-RUNBOOK.md#4-ci-deployment-contract).
+`.github/workflows/tammy-site.yml` checks pull requests that touch the site, its shared invoice package, root dependency/configuration inputs, patches, release scripts or the workflow itself. It builds the tammy.tax export only: prepare a Sites candidate with the commands below. It has read-only repository permissions, no credentials and no publication step.
 
 The runner contract is `[self-hosted, linux, ARM64, tammy-linux-ci]`, with `RUNNER_NAME` matching `cf-vm-*` and `uname -m` reporting `aarch64`. Fork pull requests do not execute on this pool. Local validation is useful evidence, but does not qualify the Cuttlefish runner.
 
